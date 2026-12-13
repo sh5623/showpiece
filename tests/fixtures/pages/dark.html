@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>dark</title>
+<style>
+/* No background colour on html or body: the dark page colour comes from color-scheme alone. */
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 sans-serif}
+main{max-width:680px;margin:0 auto;padding:48px 24px}
+h1{font:700 64px/1 sans-serif;margin:0 0 24px;color:#fafafa}
+p{margin:0 0 16px}
+.card{margin-top:24px;padding:24px;border-radius:8px;background:rgba(255,255,255,.06);color:#d4d4d8}
+.strip{margin-top:24px;padding:12px 24px;background:linear-gradient(90deg,#a7f3d0,#6ee7b7);color:#052e16}
+button{min-height:48px;padding:0 24px;border:0;border-radius:6px;background:#fbbf24;color:#111;font:600 16px sans-serif;transition:background-color 180ms ease-out}
+</style></head><body>
+<main>
+<h1>Night shift</h1>
+<p>This paragraph uses the default text colour of a dark colour scheme on the default dark page colour.</p>
+<p>The log keeps every handover note from the last week, newest first, and marks the ones that still need an answer.</p>
+<div class="card">
+<p>Three notes are waiting. The oldest one is from Tuesday night and asks about the backup schedule.</p>
+<button type="button">Open notes</button>
+</div>
+<p class="strip">Backups ran at 02:00.</p>
+</main>
+</body></html>

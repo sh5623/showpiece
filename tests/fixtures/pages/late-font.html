@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>late font</title>
+<style>
+body{margin:0;background:#fafaf9;color:#1c1917;font:16px/1.7 "Late Serif", monospace}
+main{max-width:640px;margin:0 auto;padding:56px 24px}
+h1{font-size:40px;line-height:1.05;font-weight:400;margin:0 0 24px}
+p{margin:0 0 16px}
+</style>
+<script>
+// A web font that arrives after the page has loaded: the text first renders in the monospace
+// fallback, then switches. The face is built from a serif already on the machine, so nothing
+// is fetched from the network and no font file is kept with the fixture.
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const face = new FontFace('Late Serif', 'local("Georgia"), local("Times New Roman"), local("DejaVu Serif"), local("Liberation Serif"), local("Noto Serif")');
+    document.fonts.add(face);
+    face.load().catch(() => {});
+  }, 100);
+});
+</script>
+</head><body>
+<main>
+<h1>Notes from a slow afternoon</h1>
+<p>The heading on this page is only two and a half times the body size. A quiet direction can lower the heading ratio it asks for, and the numbers should follow that choice.</p>
+<p>The type is set in a serif that loads a moment after the page itself, so the measurement has to wait for it.</p>
+</main>
+</body></html>
