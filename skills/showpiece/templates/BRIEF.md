@@ -21,7 +21,7 @@ _TODO_
 _TODO_
 
 ## Mood words
-<!-- Three to five words for the feel. -->
+<!-- Up to three words for the feel. -->
 _TODO_
 
 ## Dislikes
