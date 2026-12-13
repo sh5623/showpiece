@@ -4,7 +4,7 @@
 // reported as needs-reason (fix it or write down why), never as a failure.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isMain } from './lib/is-main.mjs';
 import { loadPlaywright, launchChromium, explain } from './lib/browser.mjs';
 import { DIRECTION_DEFAULTS } from './gate.mjs';
 
@@ -626,4 +626,4 @@ async function main() {
   process.stdout.write(table(report));
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+if (isMain(import.meta.url)) await main();

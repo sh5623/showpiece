@@ -3,8 +3,9 @@
 //   exit 0 fonts found (printed best first), 1 no font fits, 2 usage
 // Order: fonts not marked overused come first, then the earlier the mood sits in a font's moods, the earlier the font.
 // When no font carries the mood, the search widens once through the mood's near list in moods.json, closest first.
-import { readFileSync, realpathSync } from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { isMain } from './lib/is-main.mjs';
 
 export const SCRIPTS = ['latin', 'hangul'];
 export const ROLES = ['display', 'body', 'label'];
@@ -118,16 +119,6 @@ function main(argv) {
   return 0;
 }
 
-// Node loads the main module from its real path, so compare real paths: run through a symlink
-// (a linked skill folder, or macOS /var -> /private/var), the CLI must still start.
-function isMain() {
-  try {
-    return pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url;
-  } catch {
-    return false;
-  }
-}
-
-if (process.argv[1] && isMain()) {
+if (isMain(import.meta.url)) {
   process.exitCode = main(process.argv.slice(2));
 }

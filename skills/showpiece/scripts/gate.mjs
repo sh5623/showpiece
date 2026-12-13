@@ -2,7 +2,7 @@
 // Usage: node gate.mjs <scout|concepts|build|review> <jobDir>   (exit 0 pass, 1 missing, 2 usage)
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isMain } from './lib/is-main.mjs';
 import { parseSections, isFilled, stripComments } from './lib/md.mjs';
 
 export const BRIEF_HEADINGS = ["Product verb","Users and frequency","Screen purpose","Functions and content","Screens","Mood words","Dislikes","Loved references","Assets","Required states","Languages","Stack and constraints","Failure conditions"];
@@ -93,6 +93,6 @@ function main(argv) {
   return 1;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   process.exitCode = main(process.argv.slice(2));
 }

@@ -96,3 +96,15 @@ Read each stage file when you reach that stage, not all at once.
 | 5. review | [stages/review.md](stages/review.md) | `REVIEW.md`, `captures/` |
 
 Each stage file opens with its gate (brief opens with "Before you ask") and ends with "Hand off", which names the next stage file.
+
+## When the agent lacks a capability
+
+Agents differ. Check what you have and follow this table. Whatever you cannot do, say so in your report instead of presenting the result as complete.
+
+| Missing | What to do |
+|---|---|
+| No sub-agents | Run the review as a separate pass: reread only the captures, `BRIEF.md`, `DIRECTION.md` and the chosen concept, and judge against the checklist before you look at the code. |
+| No browser | Do the reduced review and list the checks that could not run. Never mark them passed. |
+| No web search | Scout with the references the user gives you, and say that no search was done. |
+
+Install commands, the way to ask the user, the way to open a local page and Playwright setup for each agent are in [references/agents/](references/agents/): [claude-code.md](references/agents/claude-code.md), [codex.md](references/agents/codex.md), [other-agents.md](references/agents/other-agents.md).

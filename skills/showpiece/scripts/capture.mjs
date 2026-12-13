@@ -2,7 +2,7 @@
 // Multi-width screenshots: full page, scroll steps, optional dense range, optional reduced-motion set.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { isMain } from './lib/is-main.mjs';
 import { loadPlaywright, launchChromium, explain } from './lib/browser.mjs';
 
 const VIEW_H = 900;
@@ -146,4 +146,4 @@ async function main() {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+if (isMain(import.meta.url)) await main();

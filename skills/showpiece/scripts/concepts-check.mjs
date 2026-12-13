@@ -3,7 +3,8 @@
 //   exit 0 pass (prints the board path), 1 problems (prints them, writes no board), 2 usage
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { isMain } from './lib/is-main.mjs';
 import { parseSections, isFilled } from './lib/md.mjs';
 
 export const AXES = ['layout', 'typeVoice', 'colorAnchor', 'wowType', 'density', 'motionLevel'];
@@ -238,6 +239,6 @@ function main(argv) {
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMain(import.meta.url)) {
   process.exitCode = main(process.argv.slice(2));
 }
