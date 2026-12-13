@@ -131,7 +131,8 @@ The rest of the folder is yours to keep or delete. Keep `DIRECTION.md` and `dire
 - No Figma. It neither reads designs from Figma nor writes to it.
 - No native mobile apps. It designs web screens, phone widths included.
 - No back end. Servers, databases and sign-in are out of scope. The functions you ask for work on screen, with sample data where there is no real data.
-- It installs nothing without asking you, and it does not call or depend on other design skills.
+- It never installs Playwright on its own. Before it adds a library to your project, it tells you the name, the reason and the license.
+- It does not call or depend on other design skills.
 
 ## Agent support
 
