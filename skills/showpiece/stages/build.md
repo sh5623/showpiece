@@ -28,7 +28,7 @@ Then read, in the job folder:
 
 ## Signature move first
 
-1. Build the first view of the primary screen with its signature move before anything else. It carries the most risk, and everything around it should be built to support it. When the screens of this job stay quiet, as the Extend path can decide, start with the first view of the primary screen.
+1. Build the first view of the primary screen with its signature move before anything else. It carries the most risk, and everything around it should be built to support it. Choose how to build the move from the tables listed under "Pick the technique" below: its type in [wow-types.md](../library/wow-types.md), and the scroll technique table in [motion-ux.md](../library/motion-ux.md). When the screens of this job stay quiet, as the Extend path can decide, start with the first view of the primary screen.
 2. As soon as the first view and the signature move run, check them once in the browser. Start the project's dev server, check that the project's `.gitignore` has `.showpiece/*/captures/` (add it if not), and capture the page:
 
    ```

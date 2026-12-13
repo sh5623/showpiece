@@ -8,7 +8,7 @@ Every entry carries one grade, the license it rests on, and the date the officia
 
 | Grade | Means | What to do |
 |---|---|---|
-| free | A permissive open-source license (MIT, ISC, Apache-2.0). | Use it. Keep the license notice that comes with the code. |
+| free | A permissive open-source license (MIT, ISC, Apache-2.0), or a feature built into the browser. | Use it. Keep the license notice that comes with the code. |
 | conditional | Free for ordinary websites and apps, including commercial ones, with restrictions on redistribution or competing products. | Use it in the user's site or app. Do not use it in work that redistributes it: templates, UI kits, themes for sale, open-source component libraries. |
 | check-each | Each item carries its own license, set by its author. | Read the license of each item when you take it, and record it. |
 | paid | Needs a purchase or a paid account. | Use it only when the user already has it or decides to buy it. Never buy anything for the user. |
@@ -86,7 +86,7 @@ How to choose between the scroll techniques, with their mobile and accessibility
 - **When to use:** simple scroll effects, and single-file concepts that must not load a library.
 - **When not to:** complex pinned sequences, or scrubbing that needs smoothing.
 - **Overused, it becomes:** parallax on everything and the same reveal on every section.
-- **License:** a web platform feature; there is nothing to license or install.
+- **License:** a web platform feature built into browsers; there is nothing to license or install. Grade: free. Verified on 2026-12-14.
 - **Install:** [MDN guide](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations)
 
 ### View Transitions API
@@ -96,7 +96,7 @@ How to choose between the scroll techniques, with their mobile and accessibility
 - **When not to:** scroll effects, transitions that run long, actions repeated many times in a row.
 - **Overused, it becomes:** slow morphs on every click.
 - **Support:** MDN's compatibility data (checked on 2026-12-14) lists same-document transitions from Chrome 111, Safari 18 and Firefox 144, and transitions between pages (the `@view-transition` rule) from Chrome 126, Safari 18.2 and Firefox 162.
-- **License:** a web platform feature; there is nothing to license or install.
+- **License:** a web platform feature built into browsers; there is nothing to license or install. Grade: free. Verified on 2026-12-14.
 - **Install:** [MDN guide](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API)
 
 ### Motion
@@ -141,7 +141,7 @@ How to choose between the scroll techniques, with their mobile and accessibility
 - **When to use:** the user has a `.riv` file made in the Rive editor.
 - **When not to:** there is no source file. An agent cannot make one; draw the piece with SVG and CSS instead.
 - **Overused, it becomes:** a mascot reacting on every screen.
-- **License:** the web runtime is MIT ([LICENSE](https://github.com/rive-app/rive-wasm/blob/master/LICENSE)). Grade: free. Verified on 2026-12-14. The Rive editor is a separate product whose plans were not checked.
+- **License:** the web runtime is MIT ([LICENSE](https://github.com/rive-app/rive-wasm/blob/master/LICENSE)). Grade: free. Verified on 2026-12-14. The Rive editor, where `.riv` files are made, is a separate product: license not verified — check before use.
 - **Install:** [web runtime guide](https://rive.app/docs/runtimes/web/web-js)
 
 ### Lottie (lottie-web and dotLottie)
@@ -155,31 +155,14 @@ How to choose between the scroll techniques, with their mobile and accessibility
 
 ## Spacing and size
 
-### A 4 or 8 px grid
+These are practices rather than products. Only Utopia is a tool, and it installs nothing in the project.
 
-- **Good for:** rhythm and alignment. Every gap is a multiple of 4 px, mostly of 8 px.
-- **When to use:** product screens, dashboards, forms and tables, where alignment matters.
-- **When not to:** the large gaps of a marketing page, which read better as fluid steps.
-
-### Fluid type and space
-
-- **Good for:** sizes and gaps that grow smoothly between a minimum and a maximum width with `clamp()`, so you do not rewrite sizes at every breakpoint. [Utopia](https://utopia.fyi) calculates a type scale and a matching space scale as CSS custom properties.
-- **When to use:** landing and editorial pages, where headings should be much larger on wide screens.
-- **When not to:** data screens whose density must stay fixed: text that grows with the window makes tables shift.
-- **Notes:** sizes in `cqi` units need an ancestor with `container-type: inline-size`; without one they are measured against the viewport.
-- **License:** Utopia is a web calculator; nothing is installed.
-
-### Container queries
-
-- **Good for:** a component that changes its layout by the size of its container instead of the window (`container-type` and `@container`). MDN's compatibility data lists size queries from Chrome 105, Safari 16 and Firefox 110 (checked on 2026-12-14).
-- **When to use:** the same card in a narrow sidebar and a wide main column; reusable components.
-- **When not to:** the page's overall skeleton, which belongs to media queries and the grid.
-
-### Section spacing
-
-- **Good for:** marking chapters on a long page. Large gaps between sections, around 140 to 160 px at 1440 px wide, and switching between light and dark sections tell the reader a new part has begun.
-- **When to use:** landing pages and stories. Change the form from section to section as well: the same layout twice in a row reads as a template.
-- **When not to:** product screens, which keep to the grid steps.
+| Practice | Good for | When to use | When not to |
+|---|---|---|---|
+| A 4 or 8 px grid | Rhythm and alignment: every gap is a multiple of 4 px, mostly of 8 px. | Product screens, dashboards, forms and tables, where alignment matters. | The large gaps of a marketing page, which read better as fluid steps. |
+| Fluid type and space | Sizes and gaps that grow smoothly between a minimum and a maximum width with `clamp()`, so you do not rewrite sizes at every breakpoint. [Utopia](https://utopia.fyi), a web calculator, outputs a type scale and a matching space scale as CSS custom properties; Utopia: license not verified — check before use. Sizes in `cqi` units need an ancestor with `container-type: inline-size`; without one they are measured against the viewport. | Landing and editorial pages, where headings should be much larger on wide screens. | Data screens whose density must stay fixed: text that grows with the window makes tables shift. |
+| Container queries | A component that changes its layout by the size of its container instead of the window (`container-type` and `@container`), built into browsers. MDN's compatibility data lists size queries from Chrome 105, Safari 16 and Firefox 110 (checked on 2026-12-14). | The same card in a narrow sidebar and a wide main column; reusable components. | The page's overall skeleton, which belongs to media queries and the grid. |
+| Section spacing | Marking chapters on a long page: large gaps between sections, around 140 to 160 px at 1440 px wide, and switching between light and dark sections. | Landing pages and stories. Change the form from section to section as well: the same layout twice in a row reads as a template. | Product screens, which keep to the grid steps. |
 
 ## Paid add-ons
 

@@ -240,3 +240,40 @@ test('ASSET-ORDER template asks for every order field and build.md says where as
   for (const f of ['Scene', 'Size, ratio and format', 'Count', 'Color and mood', 'Where to get it']) assert.ok(t.includes(f), f);
   assert.ok(read('skills/showpiece/stages/build.md').includes('asset-sources.md'));
 });
+
+const UNVERIFIED = 'license not verified — check before use';
+
+// True when a license entry names its grade and the date its license was read, or says plainly it was not verified.
+const hasLicenseStamp = (text) =>
+  text.includes(UNVERIFIED) || (/Grade: (free|conditional|check-each|paid)\b/.test(text) && /Verified on \d{4}-\d{2}-\d{2}/.test(text));
+
+// "### " entries of a markdown file, each with its name and its text up to the next "##" or "###" heading.
+const h3Entries = (md) =>
+  stripFences(md)
+    .split(/^(?=#{2,3} )/m)
+    .filter((c) => c.startsWith('### '))
+    .map((c) => ({ name: c.slice(4, c.indexOf('\n')).trim(), text: c }));
+
+// Body rows of the table in the "## <heading>" section.
+const tableRows = (md, heading) => {
+  const section = stripFences(md).split(/^(?=## )/m).find((c) => c.startsWith(`## ${heading}\n`)) ?? '';
+  return section.split('\n').filter((l) => l.startsWith('|')).slice(2);
+};
+
+test('every resources.md entry carries a license grade and a verified date, or says it is not verified', () => {
+  const t = read('skills/showpiece/library/resources.md');
+  const entries = h3Entries(t);
+  assert.ok(entries.length >= 14, 'entries found');
+  for (const e of entries) assert.ok(hasLicenseStamp(e.text), e.name);
+  assert.ok(entries.find((e) => e.name === 'Rive').text.includes(UNVERIFIED), 'Rive editor');
+  assert.match(t, new RegExp('Utopia[^\\n]*' + UNVERIFIED));
+});
+
+test('every icon set and color tool row carries a license grade and a verified date, or says it is not verified', () => {
+  const sets = tableRows(read('skills/showpiece/library/icons.md'), 'Sets');
+  assert.ok(sets.length >= 8, 'icon rows found');
+  for (const row of sets) assert.ok(hasLicenseStamp(row), row.split('|')[1]);
+  const tools = tableRows(read('skills/showpiece/library/color.md'), 'Tools');
+  assert.ok(tools.length >= 4, 'color tool rows found');
+  for (const row of tools) assert.ok(hasLicenseStamp(row), row.split('|')[1]);
+});
