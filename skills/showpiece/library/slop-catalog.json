@@ -1,0 +1,231 @@
+[
+  {
+    "id": "gradient-text",
+    "generation": 1,
+    "title": "Gradient-filled headline text",
+    "why": "Clipping a gradient into the letters became the default way to make a headline look designed, so it now reads as template styling.",
+    "pattern": "background-clip\\s*:\\s*text|\\bbg-clip-text\\b",
+    "fileTypes": [
+      ".html",
+      ".css",
+      ".scss",
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue",
+      ".svelte",
+      ".astro"
+    ]
+  },
+  {
+    "id": "purple-blue-gradient",
+    "generation": 1,
+    "title": "Purple-to-blue gradient",
+    "why": "A purple or indigo gradient fading to blue, pink or teal is the most repeated generated-page backdrop, so it says nothing about this product.",
+    "pattern": "(?:linear|radial|conic)-gradient\\([^;{}]*?\\b(?:purple|indigo|violet|#(?:6366f1|4f46e5|8b5cf6|7c3aed|a855f7|9333ea|667eea|764ba2|5b21b6|6d28d9))[^;{}]*?\\b(?:blue|pink|cyan|teal|magenta|#(?:3b82f6|2563eb|06b6d4|ec4899|f472b6|22d3ee|0ea5e9|60a5fa|4facfe|00f2fe|f093fb|f5576c))|\\bfrom-(?:purple|indigo|violet)-\\d+\\b[^\"'`]*?\\b(?:via|to)-(?:blue|pink|cyan|sky|teal|fuchsia)-\\d+\\b",
+    "fileTypes": [
+      ".html",
+      ".css",
+      ".scss",
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue",
+      ".svelte",
+      ".astro"
+    ]
+  },
+  {
+    "id": "transition-all",
+    "generation": 1,
+    "title": "Transition on every property",
+    "why": "Writing \"transition: all\" is a shortcut that animates properties nobody meant to animate, which makes interaction feel unconsidered and can cost performance.",
+    "pattern": "transition\\s*:\\s*all\\b|\\btransition-all\\b",
+    "fileTypes": [
+      ".html",
+      ".css",
+      ".scss",
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue",
+      ".svelte",
+      ".astro"
+    ]
+  },
+  {
+    "id": "glass-overuse",
+    "generation": 1,
+    "title": "Frosted glass on many surfaces",
+    "why": "Blurred translucent panels look striking once, but repeated across a page they lose hierarchy and make text harder to read.",
+    "pattern": "(?<!-webkit-)backdrop-filter|\\bbackdrop-blur",
+    "minCount": 4,
+    "fileTypes": [
+      ".html",
+      ".css",
+      ".scss",
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue",
+      ".svelte",
+      ".astro"
+    ]
+  },
+  {
+    "id": "emoji-bullet",
+    "generation": 1,
+    "title": "Emoji as list or heading marker",
+    "why": "Starting list items and headings with an emoji is a quick way to fake an icon set and makes the page look generated.",
+    "flags": "iu",
+    "pattern": "<(?:li|h[1-6])\\b[^>]*>\\s*(?:<[^>]+>\\s*)?(?![\\u{a9}\\u{ae}\\u{2122}])\\p{Extended_Pictographic}",
+    "fileTypes": [
+      ".html",
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue",
+      ".svelte",
+      ".astro"
+    ]
+  },
+  {
+    "id": "inter-default",
+    "generation": 1,
+    "title": "Inter as the first font",
+    "why": "Inter is the font a page ends up with when no typeface was chosen, so leading with it signals that no one picked a voice.",
+    "pattern": "font-family\\s*:\\s*['\"]?Inter['\"]?\\s*[,;}]",
+    "fileTypes": [
+      ".html",
+      ".css",
+      ".scss",
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue",
+      ".svelte",
+      ".astro"
+    ]
+  },
+  {
+    "id": "uniform-fade-up",
+    "generation": 1,
+    "title": "Same fade-up on every block",
+    "why": "When every section rises into view with the same fade, the motion stops pointing at anything and only slows the page down.",
+    "pattern": "\\b(?:fade[-_]?in[-_]?up|fade[-_]?up|slide[-_]?up)\\b",
+    "minCount": 6,
+    "sameMatch": true,
+    "fileTypes": [
+      ".html",
+      ".css",
+      ".scss",
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue",
+      ".svelte",
+      ".astro"
+    ]
+  },
+  {
+    "id": "numbered-eyebrow",
+    "generation": 2,
+    "title": "Numbered section label",
+    "why": "Tagging sections \"01 / 02\" or \"01 -\" has become a stock way to make a layout feel editorial without any real sequence behind it.",
+    "pattern": "(?<![\\w.,$#-])0[1-9]\\s*(?:\\/\\s*0?[1-9]\\b(?!\\/)|[\\u{2014}\\u{2013}]\\s)",
+    "flags": "iu",
+    "fileTypes": [
+      ".html",
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue",
+      ".svelte",
+      ".astro"
+    ]
+  },
+  {
+    "id": "mono-uppercase-label",
+    "generation": 2,
+    "title": "Uppercase monospace label",
+    "why": "Small spaced-out uppercase monospace labels are the current shorthand for \"technical and refined\", and they now appear on nearly every generated page.",
+    "pattern": "class(?:Name)?\\s*=\\s*\\{?\\s*[\"'`](?=[^\"'`]*\\buppercase\\b)(?=[^\"'`]*\\bfont-mono\\b)(?=[^\"'`]*\\btracking-)|\\{(?=[^{}]*text-transform\\s*:\\s*uppercase)(?=[^{}]*(?:monospace|\\b(?:JetBrains|IBM Plex|Space|Geist|DM|Roboto|Fira|Source Code) Mono|Fira Code|Menlo|SF Mono))(?=[^{}]*letter-spacing)[^{}]*\\}",
+    "fileTypes": [
+      ".html",
+      ".css",
+      ".scss",
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue",
+      ".svelte",
+      ".astro"
+    ]
+  },
+  {
+    "id": "italic-serif-accent",
+    "generation": 2,
+    "title": "Italic serif accent word in a headline",
+    "why": "Setting one word of a headline in an italic serif is the newest default for adding \"personality\", so it reads as a recipe rather than a choice.",
+    "pattern": "<h[1-6]\\b[^>]*>(?:(?!<\\/h[1-6]>)[\\s\\S])*?<(?:em|i|span)\\b[^>]*(?:class(?:Name)?\\s*=\\s*\\{?\\s*[\"'`](?=[^\"'`]*\\bitalic\\b)(?=[^\"'`]*\\bfont-(?:serif|display)\\b)|style\\s*=\\s*\"[^\"]*font-family\\s*:[^\"]*(?:(?<!sans-)serif|Playfair|Fraunces|Instrument Serif|Cormorant|Newsreader|Georgia))|\\bh[1-6]\\b[^{},]*\\b(?:em|i)\\s*\\{[^}]*(?:(?<!sans-)serif|Playfair|Fraunces|Instrument Serif|Cormorant|Newsreader|Georgia)",
+    "fileTypes": [
+      ".html",
+      ".css",
+      ".scss",
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue",
+      ".svelte",
+      ".astro"
+    ]
+  },
+  {
+    "id": "cream-terracotta",
+    "generation": 2,
+    "title": "Cream background with terracotta accent",
+    "why": "A warm cream page with a clay or terracotta accent is the standard reply to purple gradients, which makes it the next look everyone shares.",
+    "pattern": "#(?:faf7f2|f5f1e8|fdf6e3|faf5ee|f4efe6|f7f3ec|fbf8f3|f5f0e8|f7f1e3|f3ede2|faf6ef|fffdf7|fdfbf7|f5f5dc|f4ecd8|faf3e7|f8f4ec|f2ebdc|efe8da)\\b|--(?:color-)?(?:cream|ivory|beige|parchment)\\b|\\bbg-(?:cream|ivory|beige|parchment|(?:amber|orange|stone)-50)\\b",
+    "alsoPattern": "#(?:c8553d|c2623f|e2725b|cb6843|d4694a|c65d3b|b85c38|d2691e|c1440e|bc5a3c|d9623f|e07a5f|cc5a3a|a8482e|c4572f)\\b|\\bterra-?cotta\\b|--(?:color-)?(?:rust|clay|terracotta|sienna)\\b",
+    "fileTypes": [
+      ".html",
+      ".css",
+      ".scss",
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue",
+      ".svelte",
+      ".astro"
+    ]
+  },
+  {
+    "id": "default-shadcn-radius",
+    "generation": 2,
+    "title": "Large rounded corners everywhere",
+    "why": "Using rounded-xl or rounded-2xl on most elements is the stock component-kit look, so the shape language is inherited instead of designed.",
+    "pattern": "\\brounded-(?:xl|2xl)\\b",
+    "minCount": 12,
+    "fileTypes": [
+      ".html",
+      ".js",
+      ".jsx",
+      ".ts",
+      ".tsx",
+      ".vue",
+      ".svelte",
+      ".astro"
+    ]
+  }
+]
