@@ -174,6 +174,12 @@ test('concepts.md names the values and commands the concepts check expects', () 
   assert.ok(!t.includes('<job dir>/concepts/ --json'));
 });
 
+test('concepts.md scans a redrawn mix in chosen/ and takes acceptedPatterns from it', () => {
+  const t = stageDoc('concepts');
+  assert.ok(t.includes('slop-scan.mjs "<job dir>/chosen/" --json'));
+  assert.match(t, /commonPatterns` in `chosen\/concept\.json`/);
+});
+
 test('concepts.md tells how to choose type from the atlas', () => {
   const t = stageDoc('concepts');
   for (const s of ['pick-type.mjs', '--script hangul', '](../library/type-atlas.json)', '](../library/moods.json)', 'Mood words', 'Languages', '`fonts`', 'DIRECTION.md']) assert.ok(t.includes(s), s);

@@ -122,7 +122,13 @@ Write the pattern ids the scan found in each concept into its `commonPatterns`, 
 ## The user picks
 
 - The user picks in their own words. Keep their exact words: they go into `DIRECTION.md`.
-- A mix is fine, such as "B with A's type". Redraw the mix once, straight into `chosen/` as `chosen/index.html` with a `chosen/concept.json` that describes the mix. Show it and ask the user to confirm it before you lock the direction.
+- A mix is fine, such as "B with A's type". Redraw the mix once, straight into `chosen/` as `chosen/index.html` with a `chosen/concept.json` that describes the mix. A mix can carry common patterns that neither concept's scan showed, so scan it the same way:
+
+  ```
+  node <skill dir>/scripts/slop-scan.mjs "<job dir>/chosen/" --json
+  ```
+
+  Write the ids it finds into `commonPatterns` in `chosen/concept.json`, or `[]` when it finds none. Show the mix with those patterns named, and ask the user to confirm it before you lock the direction.
 - When `Screens` in `BRIEF.md` lists more than one screen, draw every other screen as a still concept in the chosen direction, one HTML file per screen in `chosen/` (for example `chosen/settings.html`). Show them all at once and get the user's confirmation before build, so that no screen appears for the first time in the code.
 - Never start building before the user has picked.
 
@@ -145,7 +151,7 @@ Use this when the job follows a direction that already exists: the Extend path, 
 
 Once the user has picked:
 
-1. Copy the chosen concept folder to `chosen/` in the job folder, so that it holds `chosen/index.html` and `chosen/concept.json`. For a mix, `chosen/` already holds the redrawn mix.
+1. Copy the chosen concept folder to `chosen/` in the job folder, so that it holds `chosen/index.html` and `chosen/concept.json`. For a mix, `chosen/` already holds the redrawn mix and its scanned `commonPatterns`.
 2. Copy the [DIRECTION template](../templates/DIRECTION.md) to `DIRECTION.md` and fill every section:
 
    | Section | What to write |
@@ -158,7 +164,7 @@ Once the user has picked:
    | Scale and spacing | The type scale and the spacing steps. |
    | Motion budget | The motion level, what moves and for how long (reactions within 400 ms), and what remains under `prefers-reduced-motion`. |
    | Layout principles | The layout rules every screen keeps. |
-   | Accepted patterns | The common patterns of the chosen concept that the user accepted, each with the reason. Write "None" when there are none. |
+   | Accepted patterns | The common patterns in `chosen/concept.json` that the user accepted, each with the reason. Write "None" when there are none. |
    | Not doing | What this direction leaves out on purpose, including the common patterns the user did not accept. |
 
 3. Copy the [direction.json template](../templates/direction.json) to `direction.json` and fill it:
@@ -166,7 +172,7 @@ Once the user has picked:
    | Field | What to write |
    |---|---|
    | `accentColors` | The accent color values, starting with `colors.accent` of the chosen concept. |
-   | `acceptedPatterns` | The ids from the chosen concept's `commonPatterns` that the user accepted. |
+   | `acceptedPatterns` | The ids from `commonPatterns` in `chosen/concept.json` that the user accepted. For a mix they come from the scan of `chosen/`, not from the concepts it mixes. |
    | `fixedAxes` | `typeVoice` when the brand typeface is fixed, `colorAnchor` when the brand colors are fixed, `[]` when neither is. |
    | `primaryScreen` | The primary screen named under `Screens` in `BRIEF.md`. |
    | `headingRatioMin`, `headingLineHeightMax`, `motionMaxMs`, `accentAreaWarn`, `widths` | Keep the defaults unless the direction needs other numbers, and give the reason in `DIRECTION.md`. |
