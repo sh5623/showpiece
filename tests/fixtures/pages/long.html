@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>long</title>
+<style>
+body{margin:0;font:16px/1.5 system-ui,sans-serif}
+section{height:1300px;padding:24px}
+.sticky-zone{height:1400px;background:#eef}
+.sticky-zone h2{position:sticky;top:0;margin:0;padding:12px;background:#cde}
+.pulse{width:80px;height:80px;background:#c33;animation:pulse 2s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.5)}}
+</style></head><body>
+<section><h1>Top</h1><div class="pulse"></div></section>
+<section class="sticky-zone"><h2>Sticky heading</h2><p>Middle part with a sticky heading.</p></section>
+<section><h2>Bottom</h2><p>End of page.</p></section>
+</body></html>
