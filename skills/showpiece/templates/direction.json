@@ -1,0 +1,15 @@
+{
+  "accentColors": [],
+  "headingRatioMin": 4,
+  "headingLineHeightMax": 1.05,
+  "motionMaxMs": 400,
+  "accentAreaWarn": 0.15,
+  "widths": [
+    1440,
+    768,
+    390
+  ],
+  "acceptedPatterns": [],
+  "fixedAxes": [],
+  "primaryScreen": ""
+}
