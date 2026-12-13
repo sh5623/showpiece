@@ -191,3 +191,52 @@ test('REFERENCES template hint names the card fields scout.md uses', () => {
   for (const f of fields) assert.ok(t.includes(f), f);
   assert.doesNotMatch(t, /install method/i);
 });
+
+test('build.md starts with its gate, builds the signature move first, and never points at slop-catalog', () => {
+  const t = read('skills/showpiece/stages/build.md');
+  assert.match(t, /gate\.mjs build/);
+  assert.match(t, /signature move first/i);
+  assert.ok(!t.includes('slop-catalog'));
+  for (const s of ['ASSET-ORDER','Required states','license']) assert.ok(t.includes(s));
+});
+
+test('wow-types.md defines the six types with assets needed', () => {
+  const t = read('skills/showpiece/library/wow-types.md');
+  for (const id of ['product-demo','scroll-narrative','object-3d','type-led','material','frame-break']) assert.ok(t.includes(id));
+});
+
+test('motion-ux.md defines M0–M3, the budget numbers and the UX principles', () => {
+  const t = read('skills/showpiece/library/motion-ux.md');
+  for (const s of ['M0','M1','M2','M3','400ms','150–250ms','prefers-reduced-motion']) assert.ok(t.includes(s));
+});
+
+test('color.md states mood-first, three roles, 60-30-10 with reason-if-different, OKLCH', () => {
+  const t = read('skills/showpiece/library/color.md');
+  assert.match(t, /mood first/i);
+  for (const role of ['base', 'support', 'accent']) assert.match(t, new RegExp('\\b' + role + '\\b', 'i'), role);
+  assert.ok(t.includes('60-30-10'));
+  assert.match(t, /write (down )?the reason/i);
+  assert.ok(t.includes('OKLCH'));
+  // The mood words come from moods.json, which the type atlas task adds; until then it is named, not linked.
+  assert.ok(t.includes('moods.json'));
+});
+
+test('resources.md grades every listed library and bundles no code', () => {
+  const t = read('skills/showpiece/library/resources.md');
+  for (const s of ['React Bits','Magic UI','Motion Primitives','Aceternity','GSAP','Lenis']) assert.ok(t.includes(s));
+  assert.match(t, /Verified on \d{4}-\d{2}-\d{2}/);
+  assert.ok(!/```(jsx|tsx)/.test(t));
+});
+
+test('icons.md keeps one set per screen and dates every license', () => {
+  const t = read('skills/showpiece/library/icons.md');
+  assert.match(t, /one set per screen/i);
+  for (const s of ['Lucide', 'Phosphor', 'Tabler', 'Heroicons', 'Iconoir']) assert.ok(t.includes(s), s);
+  assert.match(t, /Verified on \d{4}-\d{2}-\d{2}/);
+});
+
+test('ASSET-ORDER template asks for every order field and build.md says where assets come from', () => {
+  const t = read('skills/showpiece/templates/ASSET-ORDER.md');
+  for (const f of ['Scene', 'Size, ratio and format', 'Count', 'Color and mood', 'Where to get it']) assert.ok(t.includes(f), f);
+  assert.ok(read('skills/showpiece/stages/build.md').includes('asset-sources.md'));
+});

@@ -166,4 +166,4 @@ Once the user has picked:
 
    It must print `OK build`. Each `MISSING` line names a file or section to finish. Never fill one with filler just to pass.
 2. Tell the user in a few lines the chosen direction, its signature move and the patterns they accepted.
-3. Go to the next stage: read `build.md` in this folder.
+3. Go to the next stage: read [build.md](build.md) in this folder.

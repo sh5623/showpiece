@@ -44,6 +44,7 @@ A job is a set of screens whose direction is decided together: one landing page,
   DIRECTION.md     concepts  the chosen direction, with the user's own words
   direction.json   concepts  the numbers the review measures against
   chosen/          concepts  a copy of the chosen concept
+  ASSET-ORDER.md   build     assets the user must supply (only when some are missing)
   REVIEW.md        review    results and what is left
   captures/        review    screenshots of the built screens (never commit)
 ```
@@ -91,7 +92,7 @@ Read each stage file when you reach that stage, not all at once.
 | 1. brief | [stages/brief.md](stages/brief.md) | `BRIEF.md` |
 | 2. scout | [stages/scout.md](stages/scout.md) | `REFERENCES.md`, `refs/` |
 | 3. concepts | [stages/concepts.md](stages/concepts.md) | `concepts/`, `DIRECTION.md`, `direction.json`, `chosen/` |
-| 4. build | `stages/build.md` | the code in the user's project |
+| 4. build | [stages/build.md](stages/build.md) | the code in the user's project, `ASSET-ORDER.md` when assets are missing |
 | 5. review | `stages/review.md` | `REVIEW.md`, `captures/` |
 
 Each stage file opens with its gate (brief opens with "Before you ask") and ends with "Hand off", which names the next stage file.
