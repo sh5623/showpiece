@@ -52,6 +52,15 @@ test('parseSections and isFilled', () => {
   assert.equal(isFilled('text _TODO_'), false);
   assert.equal(isFilled(undefined), false);
 });
+test('isFilled ignores _TODO_ inside comments but not outside them', () => {
+  assert.equal(isFilled('Real text.\n<!-- replace the _TODO_ marker -->'), true);
+  assert.equal(isFilled('<!-- hint -->\n_TODO_'), false);
+});
+test('only chosen/index.html missing sends back to concepts', () => {
+  const r = checkGate('build', makeJob(fullJob({ omit: ['chosen/index.html'] })));
+  assert.deepEqual(r.missing, ['chosen/index.html']);
+  assert.equal(r.goBackTo, 'concepts');
+});
 
 test('scout gate passes when every BRIEF section is filled', () => {
   assert.deepEqual(checkGate('scout', makeJob({ 'BRIEF.md': filledBrief() })), { ok: true, missing: [], goBackTo: null });

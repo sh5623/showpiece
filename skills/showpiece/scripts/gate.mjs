@@ -65,7 +65,7 @@ function checkDirection(jobDir) {
     }
   }
   if (!ok) out.push({ item: 'direction.json', goBack: 'concepts' });
-  if (!existsSync(path.join(jobDir, 'chosen', 'index.html'))) out.push({ item: 'chosen/index.html', goBack: 'build' });
+  if (!existsSync(path.join(jobDir, 'chosen', 'index.html'))) out.push({ item: 'chosen/index.html', goBack: 'concepts' });
   return out;
 }
 

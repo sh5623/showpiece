@@ -31,6 +31,6 @@ export function parseSections(markdown) {
 // A body is filled when, after removing HTML comments and whitespace, something is left and no _TODO_ remains.
 export function isFilled(body) {
   if (typeof body !== 'string') return false;
-  if (body.includes('_TODO_')) return false;
-  return stripComments(body).trim() !== '';
+  const text = stripComments(body);
+  return text.trim() !== '' && !text.includes('_TODO_');
 }
