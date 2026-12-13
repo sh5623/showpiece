@@ -22,7 +22,7 @@ Then:
 
 Start with what the user gave you, then add live sites until you have enough to choose from. Go without references only when neither gives you anything.
 
-1. **User-provided.** Start with `Loved references` in `BRIEF.md` and anything else the user gives you: links, captures, links to public boards. They say the most about the user's taste. If the brief does not say what the user likes in one of them, ask.
+1. **User-provided.** Start with `Loved references` in `BRIEF.md` and anything else the user gives you: links, captures, links to public boards. They say the most about the user's taste. If the brief does not say what the user likes in one of them, do not ask: write your best guess on its card, starting with "Assumption:".
 2. **Live sites.** Search the web for sites that are live and in real use. Find 6 to 10 site addresses in gallery listings and write-ups, then open the sites themselves, not the gallery's thumbnails. Prefer shipped products to concept shots. [reference-sources.md](../library/reference-sources.md) lists the galleries, what each is good for, and which ones an agent can read without signing in. For a gallery you cannot read, ask the user to look and give you addresses.
 3. **No references.** When neither tier gives you anything worth adopting, because the user has none and the search is blocked or finds nothing usable, tell the user you are going ahead without references. Fill the `No references` section of `REFERENCES.md` with the reason. In the concepts stage, start the concepts far apart on the six axes in [concepts.md](concepts.md).
 

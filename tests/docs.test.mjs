@@ -177,3 +177,17 @@ test('asset-sources.md lists Lummi and Melius with cautions', () => {
   const t = read('skills/showpiece/library/asset-sources.md');
   for (const s of ['Lummi','Melius','AI-generated','user approval']) assert.ok(t.includes(s));
 });
+
+// First-column names of the card table in scout.md ("| Field | Write | Do not write |").
+function scoutCardFields() {
+  const m = read('skills/showpiece/stages/scout.md').match(/^\| Field \| Write \| Do not write \|\n\|[-|]+\|\n((?:\|.*\|\n?)+)/m);
+  return m ? [...m[1].matchAll(/^\| ([^|]+?) \|/gm)].map((x) => x[1]) : [];
+}
+
+test('REFERENCES template hint names the card fields scout.md uses', () => {
+  const fields = scoutCardFields();
+  assert.ok(fields.includes('In our product'), 'scout.md card table found');
+  const t = read('skills/showpiece/templates/REFERENCES.md');
+  for (const f of fields) assert.ok(t.includes(f), f);
+  assert.doesNotMatch(t, /install method/i);
+});

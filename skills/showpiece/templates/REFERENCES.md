@@ -1,7 +1,7 @@
 # References
 
 ## Adopted
-<!-- One "### <name>" card per reference you adopt: link, what is taken from it, install method, license. Never paste others' code, fonts or captures. -->
+<!-- One "### <name>" card per reference you adopt, with these fields: Name, link, date collected; Signature; Structure; Type; Color; Motion; In our product. The scout stage says what goes in each. Never paste others' code, fonts or captures. -->
 _TODO_
 
 ## No references
