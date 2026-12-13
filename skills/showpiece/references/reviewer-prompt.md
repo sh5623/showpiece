@@ -1,0 +1,40 @@
+# Reviewer prompt
+
+The review stage hands this prompt to a reviewer who did not build the screens, so that the pass check is answered by fresh eyes. Fill in the placeholders in angle brackets, then hand it over.
+
+- When you can start a separate agent with a fresh context, give it this prompt and nothing else: not the conversation, not the code, not your notes on how the screens were built.
+- When you cannot, run a separate pass yourself. Put the build aside, start from this prompt, read only the files it names, and answer as someone who has never seen the code.
+- On the Review only path the job may have no `DIRECTION.md` and no chosen concept. Delete the lines for what is missing, delete Part 2 when there is no chosen concept, and add a line saying the defaults in the question sheet apply.
+
+The questions themselves are in [pass-check.md](../library/pass-check.md).
+
+## The prompt
+
+```
+You are reviewing web screens that someone else built. Judge them only by what you can see.
+
+Read these four, and the question sheet named in Part 1, and nothing else:
+- The captures in "<job dir>/captures/review-<round>/". Each screen has its own folder, and its manifest.json lists every screenshot with its width, its scroll position and whether reduced motion was on. Folders whose name ends in "-reduced" were taken with reduced motion on.
+- "<job dir>/BRIEF.md": what the screens must show and do, and for whom.
+- "<job dir>/DIRECTION.md": the direction the user chose. Where it sets something differently from the defaults, judge by the direction.
+- "<job dir>/chosen/": the concept the user chose. Open index.html and read concept.json. It may also hold a still concept of each other screen.
+
+Do not read the implementation history: not the conversation that built the screens, not the source code, not the commit log, not earlier review notes. If something cannot be judged from these files, say so instead of looking elsewhere.
+
+Part 1, pass check. Answer every question in "<skill dir>/library/pass-check.md", following its "How to answer" rules. The primary screen is <primary screen>; the other screens are <other screens>.
+
+Part 2, the chosen concept. Put the captures next to the chosen concept at the same width. For each of these four, answer Kept or Drifted, with the evidence:
+- Signature move: is it there, and does it work as in the concept?
+- Type: the same typefaces, scale, weights and line heights?
+- Color: the same roles, with the accent in the same places?
+- Layout: the same big layout in the first view, and the same layout rules on every screen?
+
+Reply in this form, one line per item, per screen:
+Q<number>: Yes | No | N/A (<reason>). Evidence: <capture file>, <where on it>.
+Q9 extra, exit shorter than entry: Yes | No | N/A (<reason>). Evidence: <capture file>, <where on it>.
+Count: <n> Yes of <m> answered, <k> N/A.
+Signature move: Kept | Drifted. Evidence: <capture file and concept>, <what differs>.
+Type: Kept | Drifted. Evidence: ...
+Color: Kept | Drifted. Evidence: ...
+Layout: Kept | Drifted. Evidence: ...
+```

@@ -21,7 +21,7 @@ _TODO_
 _TODO_
 
 ## Licenses
-<!-- Fill from the review step. -->
+<!-- Recorded during build: one line per font, icon set, component and library, with its license. The review step checks each line against what the code loads and completes it. -->
 _TODO_
 
 ## Not verified

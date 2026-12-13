@@ -82,4 +82,4 @@ One line per item: the name, what it is used for, how it was installed, the lice
 
    It must print `OK review`. Each `MISSING` line names a file or section to finish. Never fill one with filler just to pass.
 2. Tell the user in a few lines how to open the result, what the signature move is and how to try it, which parts are placeholders waiting for assets, and the new dependencies with their licenses.
-3. Go to the next stage: read `review.md` in this folder.
+3. Go to the next stage: read [review.md](review.md) in this folder.

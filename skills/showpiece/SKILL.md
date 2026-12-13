@@ -72,7 +72,7 @@ node <skill dir>/scripts/gate.mjs <stage> <job dir>
 - **Exit 1** prints one `MISSING <file>#<section>` line per gap and then `GO BACK TO: <stage>`. Stop. Tell the user what is missing and that you are going back to that stage, then go back and do that stage's work. Never fill a section with filler just to pass. A section counts as empty while it still contains `_TODO_` or holds nothing but HTML comments.
 - **Exit 2** means the command was wrong. Fix the stage name or the job path and run it again.
 
-Brief has no gate because it is the first stage. Review only skips the gate; `stages/review.md` explains how to start without the earlier files.
+Brief has no gate because it is the first stage. Review only skips the gate; [stages/review.md](stages/review.md) explains how to start without the earlier files.
 
 The gate only works if you run it. Skipping it is the failure this skill exists to prevent.
 
@@ -93,6 +93,6 @@ Read each stage file when you reach that stage, not all at once.
 | 2. scout | [stages/scout.md](stages/scout.md) | `REFERENCES.md`, `refs/` |
 | 3. concepts | [stages/concepts.md](stages/concepts.md) | `concepts/`, `DIRECTION.md`, `direction.json`, `chosen/` |
 | 4. build | [stages/build.md](stages/build.md) | the code in the user's project, `ASSET-ORDER.md` when assets are missing |
-| 5. review | `stages/review.md` | `REVIEW.md`, `captures/` |
+| 5. review | [stages/review.md](stages/review.md) | `REVIEW.md`, `captures/` |
 
 Each stage file opens with its gate (brief opens with "Before you ask") and ends with "Hand off", which names the next stage file.

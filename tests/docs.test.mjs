@@ -277,3 +277,41 @@ test('every icon set and color tool row carries a license grade and a verified d
   assert.ok(tools.length >= 4, 'color tool rows found');
   for (const row of tools) assert.ok(hasLicenseStamp(row), row.split('|')[1]);
 });
+
+test('pass-check.md has 12 numbered questions and the three answers', () => {
+  const t = read('skills/showpiece/library/pass-check.md');
+  assert.equal((t.match(/^\d+\. /gm) || []).length, 12);
+  for (const a of ['Yes','No','N/A']) assert.ok(t.includes(a));
+  assert.match(t, /questions 1[–-]3 apply to the primary screen only/i);
+});
+
+test('review.md runs the four checks in order and caps rounds at 3', () => {
+  const t = read('skills/showpiece/stages/review.md');
+  assert.match(t, /gate\.mjs review/);
+  const order = ['measure.mjs','slop-scan.mjs','pass-check.md','chosen/'].map(s => t.indexOf(s));
+  assert.ok(order.every((v, i) => v > -1 && (i === 0 || v > order[i - 1])));
+  assert.match(t, /at most 3 rounds/i);
+});
+
+test('review.md defines the reduced review and forbids calling it a pass', () => {
+  const t = read('skills/showpiece/stages/review.md');
+  assert.match(t, /exit code 3/i);
+  assert.match(t, /browser review was not done/i);
+  assert.match(t, /do not (say|report) (it )?pass/i);
+});
+
+test('review.md does not undo accepted patterns', () => {
+  assert.match(read('skills/showpiece/stages/review.md'), /--accepted/);
+});
+
+test('reviewer-prompt.md gives the reviewer only captures, BRIEF, DIRECTION and the chosen concept', () => {
+  const t = read('skills/showpiece/references/reviewer-prompt.md');
+  for (const s of ['captures/', 'BRIEF.md', 'DIRECTION.md', 'chosen/']) assert.ok(t.includes(s), s);
+  assert.match(t, /do not read the implementation history/i);
+});
+
+test('REVIEW template says build records the licenses and review completes them', () => {
+  const section = read('skills/showpiece/templates/REVIEW.md').split(/^(?=## )/m).find((c) => c.startsWith('## Licenses\n')) ?? '';
+  assert.match(section, /during build/i);
+  assert.match(section, /review[^\n]*(checks|completes)/i);
+});
