@@ -2,7 +2,7 @@
 
 Agent-specific notes for running showpiece in Claude Code. The skill files themselves never name these tools.
 
-Verified on 2026-12-14: `npx skills --help` (skills CLI, run without installing anything globally), the skills CLI agent table at `vercel-labs/skills` (`docs/agents.md`), and the Claude Code docs pages "Create a marketplace" and "Install and manage plugins" at code.claude.com. The GitHub repository sh5623/showpiece is private until the owner decides, so installs from it work only for people with access.
+Verified on 2026-12-14: `npx skills --help` (skills CLI, run without installing anything globally), the skills CLI agent table at `vercel-labs/skills` (`docs/agents.md`), and the Claude Code docs pages "Create a marketplace" and "Install and manage plugins" at code.claude.com.
 
 ## Install
 

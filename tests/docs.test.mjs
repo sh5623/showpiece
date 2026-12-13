@@ -67,9 +67,9 @@ function decode(target) {
   }
 }
 
-function brokenLinks() {
+function brokenLinks(files = skillMarkdownFiles()) {
   const broken = [];
-  for (const rel of skillMarkdownFiles()) {
+  for (const rel of files) {
     for (const target of relativeLinks(rel)) {
       if (!existsSync(path.resolve(ROOT, path.dirname(rel), decode(target)))) broken.push(`${rel} -> ${target}`);
     }
@@ -336,4 +336,36 @@ test('REVIEW template says build records the licenses and review completes them'
   const section = read('skills/showpiece/templates/REVIEW.md').split(/^(?=## )/m).find((c) => c.startsWith('## Licenses\n')) ?? '';
   assert.match(section, /during build/i);
   assert.match(section, /review[^\n]*(checks|completes)/i);
+});
+
+const README_AND_EVALS = ['README.md', 'README.ko.md', 'evals/task-1-app.md', 'evals/task-2-landing.md'];
+
+test('README explains the six-step flow, install for two agents, requirements and limits', () => {
+  const t = read('README.md');
+  for (const s of ['brief', 'scout', 'concepts', 'build', 'review', 'Node 20', 'Playwright', 'npx skills add', 'MIT']) assert.ok(t.includes(s), s);
+  assert.match(t, /does not generate (images|assets)/i);
+});
+
+test('README.ko.md covers the same sections', () => {
+  const en = headings(read('README.md'));
+  assert.ok(en.length > 0, 'README.md has sections');
+  assert.equal(headings(read('README.ko.md')).length, en.length);
+});
+
+test('each eval has a request, expected artifacts and pass criteria', () => {
+  for (const f of ['evals/task-1-app.md', 'evals/task-2-landing.md']) {
+    const t = read(f);
+    for (const h of ['## Request', '## Expected artifacts', '## Pass criteria']) assert.ok(t.includes(h), `${f} ${h}`);
+  }
+});
+
+test('every relative link in the READMEs and evals resolves to a file', () => {
+  assert.deepEqual(brokenLinks(README_AND_EVALS), []);
+});
+
+// The access status changes over time, so it lives in the READMEs, not in notes that ship inside the skill.
+test('agent notes do not state the repository access status', () => {
+  for (const f of ['claude-code.md', 'codex.md', 'other-agents.md']) {
+    assert.doesNotMatch(read(`skills/showpiece/references/agents/${f}`), /\bprivate\b/i, f);
+  }
 });
