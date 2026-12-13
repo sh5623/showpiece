@@ -157,6 +157,8 @@ function row(c) {
   const cells = [
     `<strong>${escapeHtml(c.label)}: ${escapeHtml(d.name)}</strong><br>${escapeHtml(d.oneLiner)}`,
     list(referencesOf(d).map(escapeHtml)) || 'None',
+    isText(d.borrowed) ? escapeHtml(d.borrowed) : 'Not filled',
+    isText(d.invented) ? escapeHtml(d.invented) : 'Not filled',
     `<code>${escapeHtml(get(d, 'axes.wowType'))}</code><br>${escapeHtml(d.wow)}`,
     fonts.join('<br>'),
     colors.join('<br>'),
@@ -167,10 +169,13 @@ function row(c) {
 
 export function buildBoard(jobDir) {
   const concepts = loadConcepts(jobDir).filter((c) => !c.error);
-  const html = readFileSync(BOARD_TEMPLATE, 'utf8')
-    .replaceAll('{{title}}', () => escapeHtml(path.basename(path.resolve(jobDir))))
-    .replace('{{frames}}', () => concepts.map(frame).join('\n'))
-    .replace('{{rows}}', () => concepts.map(row).join('\n'));
+  const slots = {
+    title: escapeHtml(path.basename(path.resolve(jobDir))),
+    frames: concepts.map(frame).join('\n'),
+    rows: concepts.map(row).join('\n'),
+  };
+  // One pass over the template only, so a slot marker inside a concept's own text is never filled.
+  const html = readFileSync(BOARD_TEMPLATE, 'utf8').replace(/\{\{(title|frames|rows)\}\}/g, (_, key) => slots[key]);
   const out = path.join(jobDir, 'concepts', 'index.html');
   writeFileSync(out, html);
   return out;

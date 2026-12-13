@@ -22,6 +22,8 @@ const conceptA = () => ({
   axes: { layout: 'split screen', typeVoice: 'quiet grotesk', colorAnchor: 'paper white', wowType: 'product-demo', density: 'dense', motionLevel: 'M1' },
   wow: 'Ticking a chapter fills the shared progress bar.',
   references: ['r1', 'r2'],
+  borrowed: 'A dated left rail from r1; tight table rows from r2.',
+  invented: 'Each chapter is a ledger line the whole club signs.',
   fonts: { display: 'Inter', body: 'Inter', label: 'IBM Plex Mono' },
   colors: { base: 'oklch(0.98 0.01 90)', support: 'oklch(0.35 0.02 250)', accent: 'oklch(0.65 0.19 30)' },
 });
@@ -136,8 +138,26 @@ test('board escapes HTML in concept names', () => {
 
 test('board shows the comparison columns and says when the pattern scan did not run', () => {
   const html = readFileSync(buildBoard(makeConceptJob([{ ...conceptA(), commonPatterns: ['centered-hero'] }, { ...conceptB(), commonPatterns: [] }, conceptC()])), 'utf8');
-  for (const col of ['Concept', 'Starting references', 'Signature move', 'Fonts', 'Colors', 'Common patterns']) assert.ok(html.includes(`<th>${col}</th>`), col);
-  for (const text of ['r1', 'Ticking a chapter', 'IBM Plex Mono', 'oklch(0.65 0.19 30)', 'centered-hero', 'None found', 'Not scanned']) assert.ok(html.includes(text), text);
+  for (const col of ['Concept', 'Starting references', 'Principles borrowed', 'What is new', 'Signature move', 'Fonts', 'Colors', 'Common patterns']) assert.ok(html.includes(`<th>${col}</th>`), col);
+  for (const text of ['r1', 'A dated left rail', 'ledger line the whole club signs', 'Ticking a chapter', 'IBM Plex Mono', 'oklch(0.65 0.19 30)', 'centered-hero', 'None found', 'Not scanned']) assert.ok(html.includes(text), text);
+});
+
+test('borrowed and invented are shown escaped, marked when empty, and not enforced by the check', () => {
+  const dir = makeConceptJob([{ ...conceptA(), borrowed: '<b>rail</b>', invented: '' }, { ...conceptB(), borrowed: undefined, invented: undefined }]);
+  assert.equal(checkConcepts(dir).ok, true);
+  const html = readFileSync(buildBoard(dir), 'utf8');
+  assert.ok(html.includes('&lt;b&gt;rail&lt;/b&gt;'));
+  assert.ok(!html.includes('<b>rail'));
+  assert.equal(html.split('Not filled').length - 1, 3);
+});
+
+test('board fills its slots in one pass, so a name holding a slot marker stays text', () => {
+  const name = '{{rows}} {{frames}} {{title}}';
+  const html = readFileSync(buildBoard(makeConceptJob([{ ...conceptA(), name }, conceptB()])), 'utf8');
+  assert.equal(html.split('<iframe').length - 1, 2);
+  assert.equal(html.split('<tr>').length - 1, 3);
+  assert.equal(html.split(`a: ${name}`).length - 1, 3);
+  assert.ok(html.includes('<title>Concepts: 독서 모임 job</title>'));
 });
 
 test('board opens without external resources and reads in light and dark', () => {
@@ -199,7 +219,7 @@ test('CLI exits 2 on bad usage', () => {
 test('the shipped concept.json template names every field and fails the check until filled', () => {
   const t = JSON.parse(readFileSync(path.join(SKILL, 'templates', 'concept.json'), 'utf8'));
   // commonPatterns is left out on purpose: the pattern scan adds it, and until then the board says "Not scanned".
-  assert.deepEqual(Object.keys(t), ['id', 'name', 'oneLiner', 'axes', 'wow', 'references', 'fonts', 'colors']);
+  assert.deepEqual(Object.keys(t), ['id', 'name', 'oneLiner', 'axes', 'wow', 'references', 'borrowed', 'invented', 'fonts', 'colors']);
   assert.deepEqual(Object.keys(t.axes), ['layout', 'typeVoice', 'colorAnchor', 'wowType', 'density', 'motionLevel']);
   assert.deepEqual(Object.keys(t.fonts), ['display', 'body', 'label']);
   assert.deepEqual(Object.keys(t.colors), ['base', 'support', 'accent']);

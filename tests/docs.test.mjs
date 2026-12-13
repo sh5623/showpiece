@@ -153,5 +153,8 @@ test('concepts.md never tells the agent to read slop-catalog', () => {
 test('concepts.md names the values and commands the concepts check expects', () => {
   const t = stageDoc('concepts');
   for (const v of [...AXES, ...WOW_TYPES, ...MOTION_LEVELS]) assert.ok(t.includes('`' + v + '`'), v);
-  for (const s of ['concepts-check.mjs', '--extend', 'slop-scan.mjs', 'commonPatterns', 'acceptedPatterns', 'fixedAxes', 'chosen/']) assert.ok(t.includes(s), s);
+  for (const s of ['concepts-check.mjs', '--extend', 'slop-scan.mjs', 'commonPatterns', 'acceptedPatterns', 'fixedAxes', 'chosen/', '`borrowed`', '`invented`']) assert.ok(t.includes(s), s);
+  // The scan runs on each concept folder, never on concepts/ itself, which also holds the generated board.
+  assert.ok(t.includes('slop-scan.mjs <job dir>/concepts/<id>/ --json'));
+  assert.ok(!t.includes('<job dir>/concepts/ --json'));
 });

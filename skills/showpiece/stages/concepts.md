@@ -21,7 +21,7 @@ Then read `BRIEF.md` and `REFERENCES.md` in the job folder. On the Extend path, 
 - **Real content.** Fill each concept with the real content from `Functions and content` in `BRIEF.md`. No placeholder text.
 - **Scope.** The first view of the primary screen, one core section, and the states listed under `Required states` in `BRIEF.md`. The user should see the main screen and its states before choosing.
 - **The signature move works.** In its minimal form, one interaction or one scroll section really runs. The rest may be still. For heavy types such as 3D or an image sequence, show a simplified approximation, say on the page that it is one, and name the assets the final version needs.
-- **Each concept states** at least two starting references from `REFERENCES.md`, never shared with another concept; one signature move and its type; a font pairing; the three color roles; a motion level. Take one idea from each reference, never the reference whole.
+- **Each concept states** at least two starting references from `REFERENCES.md`, never shared with another concept; the principles it borrows from them; what it invents that no reference has; one signature move and its type; a font pairing; the three color roles; a motion level. Take one idea from each reference, never the reference whole.
 
 ## Six axes
 
@@ -36,7 +36,7 @@ Two concepts count as different only when they differ on most of these six axes.
 | `density` | How much sits on one screen | Free words, for example "airy", "medium", "dense". |
 | `motionLevel` | How much moves | `M0` none, `M1` state changes only, `M2` one staged moment, `M3` scroll narrative. |
 
-**Distance rule.** Any two concepts must differ on at least 4 of the 6 axes. When the brand typeface or colors are fixed (`fixedAxes` in `direction.json`, written on the Existing design path), compare only the remaining free axes (`layout`, `wowType`, `density`, `motionLevel`): any two concepts must differ on at least 2 of them. When a pair falls short, redraw one of the two. Changing the words in `concept.json` without changing the page does not count.
+**Distance rule.** Any two concepts must differ on at least 4 of the 6 axes. When the brand typeface or colors are fixed (`fixedAxes` in `direction.json`, written on the Existing design path), compare only the axes that are not fixed: any two concepts must differ on at least 2 of them. When a pair falls short, redraw one of the two. Changing the words in `concept.json` without changing the page does not count.
 
 Pick the motion level from `Users and frequency` in `BRIEF.md`: a tool used every day gets `M0` or `M1`, a page seen once can take `M2` or `M3`.
 
@@ -68,6 +68,8 @@ Pick the motion level from `Users and frequency` in `BRIEF.md`: a tool used ever
    | `axes` | The six axis values. |
    | `wow` | The signature move in one or two sentences: what the user does and what happens. For an approximation, add the assets the final version needs. |
    | `references` | The starting references, each named exactly as on its `REFERENCES.md` card. When `REFERENCES.md` fills `No references` instead, the check skips this rule. |
+   | `borrowed` | The principle taken from each starting reference, in a sentence or two, for example "the dated left rail from <reference>". Fill it for every concept. |
+   | `invented` | What this concept invents that none of its references has. Fill it for every concept. |
    | `fonts` | `display` and `body`, and `label` when a third face is used. |
    | `colors` | `base`, `support` and `accent`, as OKLCH values. |
    | `commonPatterns` | Not yet. The pattern scan below adds it. |
@@ -86,13 +88,13 @@ Pick the motion level from `Users and frequency` in `BRIEF.md`: a tool used ever
 
 ## Scan for common patterns
 
-Before the user sees the board, run the pattern scan once over the concepts:
+Before the user sees the board, run the pattern scan once on each concept folder. Scan `concepts/<id>/`, never `concepts/` itself, which also holds the generated board:
 
 ```
-node <skill dir>/scripts/slop-scan.mjs <job dir>/concepts/ --json
+node <skill dir>/scripts/slop-scan.mjs <job dir>/concepts/<id>/ --json
 ```
 
-For each concept, write the pattern ids the scan found in it into its `commonPatterns`, or `[]` when it found none. Do not fix them: the user chooses knowing which common patterns each concept contains. Then run the concepts check again so the board shows them. If the scan cannot run, leave `commonPatterns` out, so the board says "Not scanned", and tell the user the scan did not run.
+Write the pattern ids the scan found in each concept into its `commonPatterns`, or `[]` when it found none. Do not fix them: the user chooses knowing which common patterns each concept contains. Then run the concepts check again so the board shows them. If the scan cannot run, leave `commonPatterns` out, so the board says "Not scanned", and tell the user the scan did not run.
 
 ## Show the board
 
