@@ -1,0 +1,27 @@
+{
+  "id": "b",
+  "name": "Cone pack",
+  "oneLiner": "Three poster-size numerals stand in for the cones in the peephole. Drag the heat and watch 5, then 6, slump onto the pat.",
+  "axes": {
+    "layout": "type poster: one numeral band across the full width",
+    "typeVoice": "tall condensed poster capitals",
+    "colorAnchor": "one deep cobalt field with bisque type",
+    "wowType": "type-led",
+    "density": "medium",
+    "motionLevel": "M2"
+  },
+  "wow": "The numerals 5, 6 and 7 stand on a line like a cone pack. Dragging the temperature from 1,150 to 1,260 °C makes each numeral lean and slump as its cone would. When 6 is down the message Conelark sends appears, and if 7 goes down too the page says the firing went past six. On arrival the heat climbs once to cone 6 by itself.",
+  "references": [],
+  "borrowed": "No adopted references (see REFERENCES.md). From the brief: the cone pack is the check every potter already trusts, so the page shows the message arriving at the moment the firing cone bends.",
+  "invented": "Numerals that soften and slump at the temperature of the cone they name, so the headline type itself is the heat gauge.",
+  "fonts": {
+    "display": "Anton",
+    "body": "Work Sans"
+  },
+  "colors": {
+    "base": "oklch(0.34 0.15 263)",
+    "support": "oklch(0.94 0.018 85)",
+    "accent": "oklch(0.8 0.16 65)"
+  },
+  "commonPatterns": []
+}

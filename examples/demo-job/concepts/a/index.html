@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conelark: chart recorder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@75..100,100..700&amp;display=swap">
+<style>
+  :root {
+    --paper: oklch(0.975 0.004 240);
+    --sheet: oklch(0.993 0.002 240);
+    --ink: oklch(0.29 0.012 250);
+    --ink-2: oklch(0.46 0.012 250);
+    --rule: oklch(0.87 0.006 240);
+    --grid: oklch(0.935 0.006 240);
+    --grid-major: oklch(0.885 0.008 240);
+    --signal: oklch(0.6 0.2 33);
+    --signal-ink: oklch(0.5 0.17 33);
+    --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --sans: "IBM Plex Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.55 var(--sans); }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+  .top { display: flex; align-items: center; gap: 28px; max-width: 1440px; margin: 0 auto; padding: 16px 40px; }
+  .mark { display: inline-flex; align-items: center; gap: 9px; font: 600 17px/1 var(--mono); letter-spacing: -0.02em; text-decoration: none; }
+  .mark svg { width: 15px; height: 20px; }
+  .top nav { display: flex; gap: 24px; font-size: 15px; }
+  .top nav a { color: var(--ink-2); text-decoration: none; }
+  .top nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  .price { margin: 0 0 0 auto; font: 500 13px/1.2 var(--mono); color: var(--ink-2); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: 4px; background: var(--ink); color: var(--sheet); font: 600 15px/1 var(--sans); text-decoration: none; cursor: pointer; transition: background-color 150ms ease-out; }
+  .btn:hover { background: oklch(0.2 0.012 250); }
+  .rule { height: 1px; background: var(--rule); }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; max-width: 1440px; margin: 0 auto; padding: 56px 40px 64px; align-items: start; min-height: calc(100vh - 77px); }
+  h1, h2 { text-wrap: balance; }
+  h1 { margin: 4px 0 24px; font: 500 clamp(38px, 4.4vw, 64px)/1.02 var(--mono); font-stretch: 87.5%; letter-spacing: -0.04em; }
+  .lede { margin: 0; max-width: 33em; font-size: 18px; color: var(--ink-2); }
+  .lede strong { color: var(--ink); font-weight: 600; }
+
+  .join { margin-top: 36px; max-width: 30em; }
+  .join label { display: block; margin-bottom: 8px; font: 500 13px/1.3 var(--mono); }
+  .join .row { display: flex; gap: 8px; }
+  .join input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid oklch(0.72 0.008 250); border-radius: 4px; background: var(--sheet); color: var(--ink); font: 16px var(--sans); }
+  .join input[aria-invalid="true"] { border-color: var(--signal-ink); }
+  .join .hint { margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
+  .join .hint.error { color: var(--signal-ink); }
+  .join .done { margin: 0; padding: 14px 16px; border: 1px solid var(--rule); border-left: 3px solid var(--ink); border-radius: 4px; background: var(--sheet); }
+
+  .facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 8px 36px; margin: 40px 0 0; padding: 20px 0 0; border-top: 1px solid var(--rule); }
+  .facts dt { font: 500 22px/1.1 var(--mono); letter-spacing: -0.03em; }
+  .facts dd { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); }
+
+  .panel { border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); box-shadow: 0 24px 48px -32px oklch(0.29 0.012 250 / 0.45); }
+  .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 18px; border-bottom: 1px solid var(--rule); }
+  .kiln { margin: 0; font: 600 15px/1.3 var(--sans); }
+  .program { margin: 2px 0 0; font: 400 13px/1.3 var(--mono); color: var(--ink-2); }
+  .states { display: inline-flex; border: 1px solid var(--rule); border-radius: 4px; padding: 2px; gap: 2px; }
+  .states button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 3px; background: transparent; color: var(--ink-2); font: 500 13px/1 var(--mono); cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out; }
+  .states button:hover { color: var(--ink); }
+  .states button[aria-checked="true"] { background: var(--ink); color: var(--sheet); }
+
+  .readout { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 12px 32px; padding: 18px 18px 6px; }
+  .temp { margin: 0; font: 500 56px/0.95 var(--mono); font-stretch: 87.5%; letter-spacing: -0.05em; white-space: nowrap; }
+  .temp .unit { margin-left: 6px; font-size: 22px; letter-spacing: 0; color: var(--ink-2); }
+  .readout dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 4px 28px; margin: 0; }
+  .readout dt { font: 400 12px/1.3 var(--mono); color: var(--ink-2); }
+  .readout dd { margin: 2px 0 0; font: 600 15px/1.3 var(--sans); }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--signal); }
+  .panel[data-state="cooled"] .status::before { background: var(--ink); }
+
+  .chart { position: relative; height: 290px; margin: 6px 10px 0; cursor: crosshair; touch-action: pan-y; }
+  .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .chart .tick { font: 400 11px var(--mono); fill: var(--ink-2); }
+  .tip { position: absolute; top: 6px; padding: 6px 9px; border: 1px solid var(--rule); border-radius: 4px; background: var(--sheet); font: 400 12px/1.4 var(--mono); white-space: nowrap; pointer-events: none; transform: translateX(-50%); }
+  .tip b { font-weight: 600; }
+
+  .lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0; border-top: 1px solid var(--rule); margin-top: 8px; }
+  .events { margin: 0; padding: 14px 18px; list-style: none; font: 400 12.5px/1.5 var(--mono); }
+  .events li { display: grid; grid-template-columns: 3.6em 1fr; gap: 10px; color: var(--ink-2); }
+  .events li:last-child { color: var(--ink); font-weight: 600; }
+  .message { margin: 12px; padding: 12px 14px; border-radius: 10px; background: oklch(0.29 0.012 250); color: var(--sheet); }
+  .message .from { display: flex; justify-content: space-between; margin: 0 0 4px; font: 500 12px/1.3 var(--mono); color: oklch(0.82 0.01 250); }
+  .message p { margin: 0; font-size: 14.5px; line-height: 1.45; }
+
+  .how { max-width: 1440px; margin: 0 auto; padding: 72px 40px 96px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; }
+  .how h2 { margin: 0; font: 500 32px/1.1 var(--mono); font-stretch: 87.5%; letter-spacing: -0.035em; }
+  .how > div > p { margin: 16px 0 0; max-width: 30em; color: var(--ink-2); }
+  .how table { width: 100%; border-collapse: collapse; }
+  .how th, .how td { padding: 16px 0; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  .how tr:last-child th, .how tr:last-child td { border-bottom: 1px solid var(--rule); }
+  .how th { width: 9em; padding-right: 16px; font: 600 15px/1.4 var(--sans); }
+  .how td.num { width: 11em; padding-left: 16px; font: 400 13px/1.6 var(--mono); color: var(--ink-2); text-align: right; white-space: nowrap; }
+  .specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 20px 32px; margin: 40px 0 0; }
+  .specs dt { font: 500 12px/1.3 var(--mono); color: var(--ink-2); }
+  .specs dd { margin: 4px 0 0; font-size: 15px; }
+
+  @media (max-width: 1080px) {
+    .hero, .how { grid-template-columns: 1fr; gap: 36px; }
+    .hero { min-height: 0; }
+    .top nav { display: none; }
+    .copy { display: contents; }
+    h1 { order: 1; margin: 0; }
+    .panel { order: 2; }
+    .lede { order: 3; }
+    .join { order: 4; margin-top: 0; }
+    .facts { order: 5; margin-top: 0; }
+  }
+  @media (max-width: 640px) {
+    .top { gap: 12px; padding: 12px 18px; }
+    .price { display: none; }
+    .mark { margin-right: auto; }
+    .hero { padding: 28px 18px 48px; gap: 28px; }
+    .lede { font-size: 17px; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .readout { grid-template-columns: 1fr; padding: 14px 14px 4px; }
+    .temp { font-size: 44px; }
+    .readout dl { gap: 4px 18px; }
+    .chart { height: 210px; margin: 4px 4px 0; }
+    .lower { grid-template-columns: 1fr; }
+    .events { padding: 12px 14px 0; }
+    .panel-head { padding: 12px 14px; }
+    .how { padding: 48px 18px 72px; }
+    .how th { width: auto; display: block; padding-bottom: 4px; border-top: 1px solid var(--rule); }
+    .how td { display: block; border-top: 0; padding-top: 0; }
+    .how td.num { width: auto; padding: 4px 0 16px; text-align: left; }
+    .how tr:last-child th { border-bottom: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="#top" aria-label="Conelark, home">
+    <svg viewBox="0 0 15 20" aria-hidden="true"><path d="M2 19 L7.5 1.5 L13 19 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M0 19.1 H15" stroke="currentColor" stroke-width="1.8"/></svg>
+    conelark
+  </a>
+  <nav aria-label="Main">
+    <a href="#how">What it tells you</a>
+    <a href="#specs">Specs</a>
+  </nav>
+  <p class="price">US$149 · ships Feb 2027</p>
+  <a class="btn" href="#email">Join the waitlist</a>
+</header>
+<div class="rule"></div>
+
+<main id="top">
+  <section class="hero">
+    <div class="copy">
+      <h1>Read the kiln from&nbsp;bed.</h1>
+      <p class="lede">Conelark clips over the peephole, takes a reading every ten seconds and checks it against your firing schedule. <strong>When the kiln peaks, stalls or is cool enough to open, your phone knows first.</strong></p>
+      <form class="join" id="join" novalidate>
+        <label for="email">Join the waitlist</label>
+        <div class="row">
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="join-hint">
+          <button class="btn" type="submit">Join</button>
+        </div>
+        <p class="hint" id="join-hint">US$149 with probe and clip. One email when it ships in February 2027.</p>
+      </form>
+      <dl class="facts">
+        <div><dt>10 s</dt><dd>between readings</dd></div>
+        <div><dt>1,370 °C</dt><dd>top of its range</dd></div>
+        <div><dt>14 days</dt><dd>kept when Wi-Fi drops</dd></div>
+      </dl>
+    </div>
+
+    <section class="panel" id="panel" data-state="peak" aria-label="The Conelark app with a sample cone 6 firing">
+      <div class="panel-head">
+        <div>
+          <p class="kiln">Studio kiln 2</p>
+          <p class="program">Glaze fire · cone 6 · started 18:10</p>
+        </div>
+        <div class="states" role="radiogroup" aria-label="Show the firing at">
+          <button type="button" role="radio" aria-checked="true" data-state="peak">Peak</button>
+          <button type="button" role="radio" aria-checked="false" data-state="stall">Stall</button>
+          <button type="button" role="radio" aria-checked="false" data-state="cooled">Cooled</button>
+        </div>
+      </div>
+      <div class="readout">
+        <p class="temp"><span id="temp">1,222</span><span class="unit">°C</span></p>
+        <dl>
+          <div><dt>Status</dt><dd class="status" id="status">Peak, holding 15 min</dd></div>
+          <div><dt>Rate</dt><dd id="rate">+60 °C/h</dd></div>
+          <div><dt>Elapsed</dt><dd id="elapsed">9 h 42 min</dd></div>
+        </dl>
+      </div>
+      <div class="chart" id="chart" tabindex="0" role="slider" aria-label="Time in the firing. Use the arrow keys to read the curve." aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+        <svg id="plot" aria-hidden="true"></svg>
+        <div class="tip" id="tip"></div>
+      </div>
+      <div class="lower">
+        <ol class="events" id="events" aria-label="Firing log"></ol>
+        <div class="message" role="status" aria-live="polite">
+          <p class="from"><span>Conelark</span><span id="msg-time">03:52</span></p>
+          <p id="msg"></p>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <div class="rule"></div>
+  <section class="how" id="how" aria-labelledby="how-title">
+    <div>
+      <h2 id="how-title">Three messages, and nothing else.</h2>
+      <p>Conelark stays quiet while the firing follows its schedule. It writes when something needs you, and says what to do next.</p>
+    </div>
+    <div>
+      <table>
+        <tr><th scope="row">Peak</th><td>The firing reached its top temperature. Conelark names the cone it matches and counts down the hold.</td><td class="num">1,222 °C · 03:52</td></tr>
+        <tr><th scope="row">Stall</th><td>The kiln has risen less than 25 °C an hour for 20 minutes, usually a worn element or a relay. Check the kiln: it is still on.</td><td class="num">+9 °C/h · 02:46</td></tr>
+        <tr><th scope="row">Safe to open</th><td>The kiln is below 60 °C, or below the number you set for your glazes.</td><td class="num">54 °C · 14:15</td></tr>
+      </table>
+      <dl class="specs" id="specs">
+        <div><dt>Range</dt><dd>0–1,370 °C, 32–2,500 °F</dd></div>
+        <div><dt>Probe</dt><dd>Its own type K thermocouple, through the peephole</dd></div>
+        <div><dt>Control</dt><dd>None. It never switches the kiln on or off.</dd></div>
+        <div><dt>Network</dt><dd>Wi-Fi, 14 days of firings kept on the device</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<script>
+  // Sample firing: hours since 18:10 -> °C. Same numbers as BRIEF.md.
+  const START_MIN = 18 * 60 + 10;
+  const PROGRAM = [[0, 21], [0.62, 95], [2.1, 95], [8.0, 1120], [9.7, 1222], [9.95, 1222], [10.9, 1000], [13.9, 760]];
+  const END = 20.08;
+  const STALL_AT = 7.9;
+  const NOW = { peak: 9.7, stall: 8.6, cooled: END };
+
+  const lerp = (pts, t) => {
+    if (t <= pts[0][0]) return pts[0][1];
+    for (let i = 1; i < pts.length; i++) {
+      const [t1, v1] = pts[i];
+      const [t0, v0] = pts[i - 1];
+      if (t <= t1) return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0);
+    }
+    return pts[pts.length - 1][1];
+  };
+  const programAt = (t) => (t <= 13.9 ? lerp(PROGRAM, t) : null);
+  // Free cooling after the programmed slow cool: 760 °C falling towards the room.
+  const freeCool = (t) => 21 + 739 * Math.exp(-0.503 * (t - 13.9));
+  function actualAt(t, state) {
+    if (state === 'stall' && t > STALL_AT) return actualAt(STALL_AT, 'peak') + (t - STALL_AT) * 9;
+    let v = t <= 13.9 ? lerp(PROGRAM, t) : freeCool(t);
+    if (t > 2.1 && t < 9.7) v -= (4 + 3 * Math.sin(t * 2.3)) * Math.min(1, (9.7 - t) / 0.6); // the kiln trails the program on the climb
+    if (Math.abs(t - 9.7) > 0.15 && Math.abs(t - END) > 0.15) v += Math.sin(t * 17) * 0.8;
+    return v;
+  }
+
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  const deg = (n) => fmt(n) + '\xa0°C'; // a no-break space keeps the unit with its number
+  const clock = (t) => {
+    const m = Math.round(START_MIN + t * 60) % 1440;
+    return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  };
+  const span = (t) => {
+    const m = Math.round(t * 60);
+    return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min';
+  };
+
+  const MESSAGES = {
+    peak: () => 'Studio kiln 2 reached cone 6, ' + deg(actualAt(9.7)) + '. Holding for 15 minutes, then the slow cool starts.',
+    stall: () => {
+      const now = NOW.stall;
+      return 'Studio kiln 2 has climbed ' + deg(actualAt(now, 'stall') - actualAt(now - 1 / 3, 'stall')) + ' in 20 minutes, at ' + deg(actualAt(now, 'stall')) + '. The schedule wanted ' + deg(programAt(now)) + '. An element may have failed. The kiln is still on.';
+    },
+    cooled: () => 'Studio kiln 2 is at ' + deg(actualAt(END)) + '. Safe to open. The whole firing took ' + span(END) + '.',
+  };
+  const STATUS = { peak: 'Peak, holding 15 min', stall: () => 'Stalled, ' + deg(programAt(NOW.stall) - actualAt(NOW.stall, 'stall')) + ' behind', cooled: 'Safe to open' };
+  const EVENTS = {
+    peak: [[0, 'Started at 21 °C'], [2.1, 'Candling done, 95 °C'], [8.0, 'Last ramp, 60 °C an hour'], [9.7, 'Peak, cone 6. Message sent']],
+    stall: [[0, 'Started at 21 °C'], [2.1, 'Candling done, 95 °C'], [STALL_AT, 'Rise slowing at ' + deg(actualAt(STALL_AT))], [8.6, 'Stall. Message sent']],
+    cooled: [[9.7, 'Peak, cone 6'], [9.95, 'Hold done'], [13.9, 'Slow cool done, 760 °C'], [END, 'Safe to open. Message sent']],
+  };
+
+  const panel = document.getElementById('panel');
+  const chart = document.getElementById('chart');
+  const plot = document.getElementById('plot');
+  const tip = document.getElementById('tip');
+  let state = 'peak';
+  let cursor = NOW.peak;
+  let box = null;
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (name, attrs, text) => {
+    const n = document.createElementNS(NS, name);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+
+  function draw() {
+    const w = chart.clientWidth;
+    const h = chart.clientHeight;
+    const m = { l: 46, r: 12, t: 46, b: 24 };
+    const x = (t) => m.l + (t / 21) * (w - m.l - m.r);
+    const y = (v) => h - m.b - (v / 1300) * (h - m.t - m.b);
+    box = { x, y, m, w, h };
+    plot.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    plot.replaceChildren();
+    for (let t = 0; t <= 21; t += 1) plot.append(el('line', { x1: x(t), x2: x(t), y1: y(0), y2: y(1300), stroke: t % 3 === 0 ? 'var(--grid-major)' : 'var(--grid)', 'stroke-width': 1 }));
+    for (let v = 0; v <= 1300; v += 100) plot.append(el('line', { x1: x(0), x2: x(21), y1: y(v), y2: y(v), stroke: v % 400 === 0 ? 'var(--grid-major)' : 'var(--grid)', 'stroke-width': 1 }));
+    for (let v = 0; v <= 1200; v += 400) plot.append(el('text', { x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'tick' }, fmt(v)));
+    const every = w < 520 ? 6 : 3;
+    for (let t = 0; t < 21; t += every) plot.append(el('text', { x: x(t), y: h - 6, 'text-anchor': t === 0 ? 'start' : 'middle', class: 'tick' }, clock(t)));
+    let d = '';
+    for (let i = 0; i <= 278; i++) {
+      const t = Math.min(13.9, i * 0.05);
+      d += (d ? 'L' : 'M') + x(t).toFixed(1) + ' ' + y(programAt(t)).toFixed(1);
+    }
+    plot.append(el('path', { d, fill: 'none', stroke: 'var(--ink-2)', 'stroke-width': 1.25, 'stroke-dasharray': '4 4' }));
+    const now = NOW[state];
+    let a = '';
+    for (let t = 0; t < now; t += 0.04) a += (a ? 'L' : 'M') + x(t).toFixed(1) + ' ' + y(actualAt(t, state)).toFixed(1);
+    a += 'L' + x(now).toFixed(1) + ' ' + y(actualAt(now, state)).toFixed(1);
+    plot.append(el('path', { d: a, fill: 'none', stroke: 'var(--signal)', 'stroke-width': 2.25, 'stroke-linejoin': 'round' }));
+    plot.append(el('circle', { cx: x(now), cy: y(actualAt(now, state)), r: 4.5, fill: 'var(--signal)' }));
+    const cross = el('g', { id: 'cross' });
+    cross.append(el('line', { id: 'cross-line', y1: y(1300), y2: y(0), stroke: 'var(--ink)', 'stroke-width': 1 }));
+    cross.append(el('circle', { id: 'cross-dot', r: 4, fill: 'var(--sheet)', stroke: 'var(--ink)', 'stroke-width': 1.5 }));
+    plot.append(cross);
+    placeCursor(cursor);
+  }
+
+  function placeCursor(t) {
+    const now = NOW[state];
+    cursor = Math.max(0, Math.min(now, t));
+    const { x, y, w } = box;
+    const v = actualAt(cursor, state);
+    const p = programAt(cursor);
+    plot.querySelector('#cross-line').setAttribute('x1', x(cursor));
+    plot.querySelector('#cross-line').setAttribute('x2', x(cursor));
+    plot.querySelector('#cross-dot').setAttribute('cx', x(cursor));
+    plot.querySelector('#cross-dot').setAttribute('cy', y(v));
+    const diff = p === null ? null : Math.round(p - v);
+    const vs = diff === null ? 'free cooling' : Math.abs(diff) <= 3 ? 'on schedule' : diff > 0 ? diff + ' °C behind' : -diff + ' °C ahead';
+    tip.innerHTML = '<b>' + clock(cursor) + '</b> · ' + fmt(v) + ' °C · ' + vs;
+    const half = tip.offsetWidth / 2;
+    tip.style.left = Math.max(half, Math.min(w - half, x(cursor))) + 'px';
+    chart.setAttribute('aria-valuemax', String(Math.round(now * 60)));
+    chart.setAttribute('aria-valuenow', String(Math.round(cursor * 60)));
+    chart.setAttribute('aria-valuetext', clock(cursor) + ', ' + fmt(v) + ' degrees, ' + vs);
+  }
+
+  function setState(next) {
+    state = next;
+    panel.dataset.state = next;
+    for (const b of panel.querySelectorAll('[role="radio"]')) b.setAttribute('aria-checked', String(b.dataset.state === next));
+    const now = NOW[next];
+    const v = actualAt(now, next);
+    const rate = (v - actualAt(now - 1 / 3, next)) * 3;
+    document.getElementById('temp').textContent = fmt(v);
+    document.getElementById('status').textContent = typeof STATUS[next] === 'function' ? STATUS[next]() : STATUS[next];
+    document.getElementById('rate').textContent = (rate >= 0 ? '+' : '−') + fmt(Math.abs(rate)) + ' °C/h';
+    document.getElementById('elapsed').textContent = span(now);
+    document.getElementById('msg-time').textContent = clock(now);
+    document.getElementById('msg').textContent = MESSAGES[next]();
+    document.getElementById('events').replaceChildren(...EVENTS[next].map(([t, text]) => {
+      const li = document.createElement('li');
+      li.innerHTML = '<span>' + clock(t) + '</span><span>' + text + '</span>';
+      return li;
+    }));
+    cursor = next === 'cooled' ? 4.2 : next === 'stall' ? NOW.stall : 6.4;
+    draw();
+  }
+
+  panel.querySelector('.states').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-state]');
+    if (b) setState(b.dataset.state);
+  });
+  panel.querySelector('.states').addEventListener('keydown', (e) => {
+    const order = ['peak', 'stall', 'cooled'];
+    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = order[(order.indexOf(state) + step + order.length) % order.length];
+    setState(next);
+    panel.querySelector('[data-state="' + next + '"]').focus();
+  });
+  const fromPointer = (e) => {
+    const r = chart.getBoundingClientRect();
+    const { m, w } = box;
+    placeCursor(((e.clientX - r.left - m.l) / (w - m.l - m.r)) * 21);
+  };
+  chart.addEventListener('pointermove', fromPointer);
+  chart.addEventListener('pointerdown', fromPointer);
+  chart.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1 / 6, ArrowLeft: -1 / 6, ArrowUp: 1, ArrowDown: -1 }[e.key];
+    if (step === undefined) return;
+    e.preventDefault();
+    placeCursor(cursor + step);
+  });
+  addEventListener('resize', draw);
+
+  const form = document.getElementById('join');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = form.querySelector('input');
+    const hint = form.querySelector('.hint');
+    const value = input.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) {
+      input.setAttribute('aria-invalid', 'true');
+      hint.classList.add('error');
+      hint.textContent = value === '' ? 'Type the address we should write to once it ships.' : 'That address looks incomplete. Check the part after the @.';
+      input.focus();
+      return;
+    }
+    const done = document.createElement('p');
+    done.className = 'done';
+    done.setAttribute('role', 'status');
+    done.textContent = 'You are on the list as ' + value + '. One email in February 2027, when Conelark ships.';
+    form.replaceChildren(done);
+  });
+
+  document.fonts.ready.then(() => setState('peak'));
+  setState('peak');
+</script>
+</body>
+</html>

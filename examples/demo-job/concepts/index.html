@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concepts: demo-job</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: Canvas; color: CanvasText; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { margin: 0 0 4px; font-size: 22px; line-height: 1.2; }
+  h2 { margin: 32px 0 8px; font-size: 17px; }
+  p { margin: 0 0 16px; max-width: 70ch; }
+  a { color: LinkText; }
+  .frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+  figure { margin: 0; border: 1px solid GrayText; border-radius: 8px; overflow: hidden; }
+  figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid GrayText; }
+  iframe { display: block; width: 100%; height: 75vh; border: 0; }
+  .table { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 8px 12px; border-top: 1px solid GrayText; text-align: left; vertical-align: top; }
+  th { white-space: nowrap; }
+  ul { margin: 0; padding-left: 1.1em; }
+  .swatch { display: inline-block; width: 0.9em; height: 0.9em; margin-right: 6px; border: 1px solid GrayText; border-radius: 2px; vertical-align: -0.1em; }
+</style>
+</head>
+<body>
+<h1>Concepts: demo-job</h1>
+<p>Each frame is a working concept. Open one full size to try its signature move. Pick the one that fits, in your own words.</p>
+<section class="frames" aria-label="Concepts side by side">
+<figure>
+  <figcaption><strong>a: Chart recorder</strong><a href="a/index.html" target="_blank" rel="noopener">Open full size</a></figcaption>
+  <iframe src="a/index.html" title="a: Chart recorder" loading="lazy"></iframe>
+</figure>
+<figure>
+  <figcaption><strong>b: Cone pack</strong><a href="b/index.html" target="_blank" rel="noopener">Open full size</a></figcaption>
+  <iframe src="b/index.html" title="b: Cone pack" loading="lazy"></iframe>
+</figure>
+<figure>
+  <figcaption><strong>c: Long night</strong><a href="c/index.html" target="_blank" rel="noopener">Open full size</a></figcaption>
+  <iframe src="c/index.html" title="c: Long night" loading="lazy"></iframe>
+</figure>
+</section>
+<h2>How they differ</h2>
+<div class="table">
+<table>
+<thead><tr><th>Concept</th><th>Starting references</th><th>Principles borrowed</th><th>What is new</th><th>Signature move</th><th>Fonts</th><th>Colors</th><th>Common patterns</th></tr></thead>
+<tbody>
+<tr><td><strong>a: Chart recorder</strong><br>The first view is the app: tonight&#39;s firing curve against its schedule, with the three messages one tap away.</td><td>None</td><td>No adopted references (see REFERENCES.md). From the brief: potters already read firing curves on their kiln controllers, so the page speaks in that chart and those numbers.</td><td>The schedule drawn as a dashed line under the live trace, so a stall shows as a gap opening between the two lines before any alert text appears.</td><td><code>product-demo</code><br>Drag across the firing curve to read the time, the temperature and how far the kiln is behind its schedule at any minute. Switch between Peak, Stall and Cooled to see the curve, the log and the message Conelark sends in each case.</td><td>Display: Martian Mono, width 87.5%, weight 500<br>Body: IBM Plex Sans</td><td><span class="swatch" style="background: oklch(0.975 0.004 240)"></span>base: oklch(0.975 0.004 240)<br><span class="swatch" style="background: oklch(0.29 0.012 250)"></span>support: oklch(0.29 0.012 250)<br><span class="swatch" style="background: oklch(0.6 0.2 33)"></span>accent: oklch(0.6 0.2 33)</td><td>None found</td></tr>
+<tr><td><strong>b: Cone pack</strong><br>Three poster-size numerals stand in for the cones in the peephole. Drag the heat and watch 5, then 6, slump onto the pat.</td><td>None</td><td>No adopted references (see REFERENCES.md). From the brief: the cone pack is the check every potter already trusts, so the page shows the message arriving at the moment the firing cone bends.</td><td>Numerals that soften and slump at the temperature of the cone they name, so the headline type itself is the heat gauge.</td><td><code>type-led</code><br>The numerals 5, 6 and 7 stand on a line like a cone pack. Dragging the temperature from 1,150 to 1,260 °C makes each numeral lean and slump as its cone would. When 6 is down the message Conelark sends appears, and if 7 goes down too the page says the firing went past six. On arrival the heat climbs once to cone 6 by itself.</td><td>Display: Anton<br>Body: Work Sans</td><td><span class="swatch" style="background: oklch(0.34 0.15 263)"></span>base: oklch(0.34 0.15 263)<br><span class="swatch" style="background: oklch(0.94 0.018 85)"></span>support: oklch(0.94 0.018 85)<br><span class="swatch" style="background: oklch(0.8 0.16 65)"></span>accent: oklch(0.8 0.16 65)</td><td>None found</td></tr>
+<tr><td><strong>c: Long night</strong><br>One cone 6 firing told in the order it happens: scroll through twenty hours while the page glows and cools with the kiln.</td><td>None</td><td>No adopted references (see REFERENCES.md). From the brief: a firing is a long night with a known order, so the page tells it in that order.</td><td>The page color is the kiln&#39;s own glow at each temperature, so the reader sees the heat rise and fall without a single picture.</td><td><code>scroll-narrative</code><br>A pinned section runs the firing from 18:10 to 14:15 as you scroll. The clock and the temperature count with the scroll, the canvas moves from soot black through cherry and orange to near white and back, and Conelark&#39;s messages appear at the hours they would arrive. Built from color fields and type only, so the final version needs no photos or video.</td><td>Display: Gloock<br>Body: Newsreader</td><td><span class="swatch" style="background: oklch(0.16 0.012 45)"></span>base: oklch(0.16 0.012 45)<br><span class="swatch" style="background: oklch(0.55 0.19 35)"></span>support: oklch(0.55 0.19 35)<br><span class="swatch" style="background: oklch(0.95 0.06 95)"></span>accent: oklch(0.95 0.06 95)</td><td>None found</td></tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>

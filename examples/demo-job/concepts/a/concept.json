@@ -1,0 +1,27 @@
+{
+  "id": "a",
+  "name": "Chart recorder",
+  "oneLiner": "The first view is the app: tonight's firing curve against its schedule, with the three messages one tap away.",
+  "axes": {
+    "layout": "split screen: headline left, working app panel right",
+    "typeVoice": "narrow technical mono over a plain sans",
+    "colorAnchor": "chart-paper grey, graphite ink, one signal vermilion",
+    "wowType": "product-demo",
+    "density": "dense",
+    "motionLevel": "M1"
+  },
+  "wow": "Drag across the firing curve to read the time, the temperature and how far the kiln is behind its schedule at any minute. Switch between Peak, Stall and Cooled to see the curve, the log and the message Conelark sends in each case.",
+  "references": [],
+  "borrowed": "No adopted references (see REFERENCES.md). From the brief: potters already read firing curves on their kiln controllers, so the page speaks in that chart and those numbers.",
+  "invented": "The schedule drawn as a dashed line under the live trace, so a stall shows as a gap opening between the two lines before any alert text appears.",
+  "fonts": {
+    "display": "Martian Mono, width 87.5%, weight 500",
+    "body": "IBM Plex Sans"
+  },
+  "colors": {
+    "base": "oklch(0.975 0.004 240)",
+    "support": "oklch(0.29 0.012 250)",
+    "accent": "oklch(0.6 0.2 33)"
+  },
+  "commonPatterns": []
+}

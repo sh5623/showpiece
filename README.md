@@ -2,7 +2,7 @@
 
 [한국어](README.ko.md)
 
-<!-- flow diagram: docs/images/flow.svg (added with the README images) -->
+![The showpiece flow: Brief, Scout, Concepts, Build and Review in order, a gate before each stage, the point where you pick one concept, and a loop from Review back to Build for fixes](docs/images/flow.svg)
 
 showpiece is a skill for AI coding agents that takes a web screen from request to reviewed code. The agent asks what it needs to know, studies real sites, draws two or three concepts that clearly differ, waits for you to pick one, builds it in your project and checks the result in a browser.
 
@@ -45,9 +45,17 @@ A job runs in six steps. Each step names the file it leaves in the job folder.
 1. **`brief`.** The agent reads your project first (its stack, existing tokens and screens) and asks you only for the decisions it cannot find there: at most 5 questions a round, at most 3 rounds, each question with a recommended answer. It writes `BRIEF.md`: what the product does in one verb, who uses the screen and how often, the screens and their states, the mood, and which assets exist.
 2. **`scout`.** It opens real, live sites, yours first, then ones it finds, and keeps 6 to 8 as short cards in `REFERENCES.md`, each with the one idea worth taking and where your content would go in it. When nothing usable turns up, it says so and why.
 3. **`concepts`.** It draws two or three concepts as single HTML pages with your real content and a working signature move. A script checks that any two of them differ on at least 4 of 6 axes (layout, type voice, color anchor, kind of signature move, density, motion level) and builds the comparison board.
+
+   ![The comparison board of the demo job: three concepts for a fictional kiln sensor side by side, a working firing chart, poster numerals that slump like kiln cones, and a dark scroll story of one firing](docs/images/concept-board.png)
+
+   This board comes from [examples/demo-job](examples/demo-job/): three concepts for Conelark, a kiln sensor made up for the demo. Open the concept pages in a browser to try each signature move.
 4. **Pick.** You choose, in your own words. A mix such as "B with A's type" is fine. Your words go into `DIRECTION.md`, the numbers the review will measure against go into `direction.json`, and a copy of the chosen concept goes into `chosen/`.
 5. **`build`.** The chosen concept is built in your project's own stack, signature move first, then every screen and state in the brief, with sample data where no real data exists.
 6. **`review`.** The screens are captured at three widths, with and without reduced motion. A script measures them, a scan looks for common patterns the chosen concept did not have, a reviewer who did not build the screens answers 12 pass questions from the captures, and the build is compared with the chosen concept. After at most 3 rounds of fixes, `REVIEW.md` says what passed, what is left and what was not checked.
+
+   ![Concept A of the demo job captured at 1440, 768 and 390 px wide and set side by side](docs/images/review-captures.png)
+
+   The first view of concept A from the demo job at the three widths that review captures.
 
 Not every job runs every step. If a direction already exists, the agent extends it with one concept in that direction. If your project already has a design of its own, it drafts the direction from your screens and asks whether to keep it. You can ask for a review of existing screens only, or tell it to skip the questions, in which case it fills the brief itself and marks its assumptions. You still pick the concept.
 

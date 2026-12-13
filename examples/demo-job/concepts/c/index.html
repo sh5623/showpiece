@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conelark: long night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,200..800&amp;display=swap">
+<style>
+  :root {
+    --soot: oklch(0.16 0.012 45);
+    --ember: oklch(0.55 0.19 35);
+    --white-heat: oklch(0.95 0.06 95);
+    --pale: oklch(0.93 0.02 80);
+    --display: "Gloock", Georgia, serif;
+    --text: "Newsreader", Georgia, serif;
+    --fg: var(--pale);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--soot); color: var(--pale); font: 400 19px/1.5 var(--text); font-variant-numeric: lining-nums; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--white-heat); outline-offset: 3px; }
+
+  .night { position: relative; height: 640vh; }
+  .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--soot); color: var(--fg); }
+  .bar { position: absolute; inset: 0 0 auto 0; display: flex; align-items: center; justify-content: space-between; padding: 22px 44px; z-index: 2; }
+  .word { font: 400 26px/1 var(--display); text-decoration: none; }
+  .bar a.join-link { font-size: 17px; font-weight: 500; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+
+  h1 { position: absolute; left: 44px; top: 96px; max-width: 13.5em; margin: 0; font: 400 clamp(34px, 4.4vw, 66px)/1.02 var(--display); letter-spacing: -0.01em; }
+  .meta { position: absolute; left: 44px; bottom: calc(144px + clamp(96px, 19vw, 300px) * 0.9); margin: 0; font-size: 17px; font-feature-settings: "tnum"; opacity: 0.85; }
+  .meta b { font-weight: 600; }
+  .temp { position: absolute; left: 36px; bottom: 128px; margin: 0; font: 400 clamp(96px, 19vw, 300px)/0.9 var(--display); letter-spacing: -0.03em; font-feature-settings: "tnum"; white-space: nowrap; }
+  .caption { position: absolute; right: 44px; bottom: 164px; width: min(24em, 36vw); margin: 0; font-size: 22px; line-height: 1.4; }
+  .note { position: absolute; right: 44px; top: 92px; width: min(22em, 80vw); padding: 14px 16px; border: 1px solid oklch(0.93 0.02 80 / 0.18); border-radius: 16px; background: oklch(0.2 0.014 45); color: var(--pale); box-shadow: 0 20px 40px -20px oklch(0.1 0.01 45 / 0.6); opacity: 0; transform: translateY(-8px); transition: opacity 240ms ease-out, transform 240ms ease-out; }
+  .note.on { opacity: 1; transform: none; }
+  .note .from { display: flex; justify-content: space-between; margin: 0 0 2px; font-size: 14px; opacity: 0.75; }
+  .note p { margin: 0; font-size: 17px; line-height: 1.4; }
+  .cue { position: absolute; right: 44px; bottom: 124px; margin: 0; font-size: 16px; opacity: 0.8; }
+  .curve { position: absolute; left: 44px; right: 44px; bottom: 30px; height: 76px; }
+  .curve svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .curve .all { fill: none; stroke: currentColor; stroke-opacity: 0.25; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .curve .done { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .curve .dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: currentColor; }
+  .hours { position: absolute; left: 44px; right: 44px; bottom: 6px; height: 16px; font-size: 13px; opacity: 0.7; }
+  .hours span { position: absolute; transform: translateX(-50%); }
+
+  .still-head, .still { display: none; }
+  .still-head { padding: 22px 44px 48px; }
+  .still-head .word { display: inline-block; margin-bottom: 56px; }
+  .still-head h1 { position: static; max-width: 14em; }
+  .still { margin: 0; padding: 0; list-style: none; }
+  .still li { padding: 56px 44px; }
+  .still .t { margin: 0; font: 400 clamp(64px, 12vw, 160px)/0.95 var(--display); }
+  .still p { margin: 8px 0 0; max-width: 30em; }
+
+  .after { padding: 112px 44px 120px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; }
+  .after h2 { margin: 0 0 24px; font: 400 clamp(40px, 5vw, 76px)/1 var(--display); }
+  .after p { max-width: 32em; margin: 0 0 16px; }
+  .after dl { margin: 6px 0 0; display: grid; gap: 18px; }
+  .after dt { font: 400 26px/1.1 var(--display); }
+  .after dd { margin: 2px 0 0; font-size: 17px; opacity: 0.85; }
+  .join { margin-top: 32px; max-width: 30em; }
+  .join label { display: block; margin-bottom: 8px; font-weight: 600; }
+  .join .row { display: flex; gap: 10px; }
+  .join input { flex: 1; min-width: 0; min-height: 48px; padding: 0 2px; border: 0; border-bottom: 1.5px solid var(--pale); border-radius: 0; background: transparent; color: var(--pale); font: 19px var(--text); }
+  .join input::placeholder { color: oklch(0.7 0.02 70); }
+  .join input[aria-invalid="true"] { border-bottom-color: var(--ember); }
+  .join button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 2px; background: var(--white-heat); color: var(--soot); font: 600 17px var(--text); cursor: pointer; transition: background-color 150ms ease-out; }
+  .join button:hover { background: var(--pale); }
+  .join .hint { margin: 10px 0 0; font-size: 16px; opacity: 0.85; }
+  .join .hint.error { color: oklch(0.75 0.15 40); opacity: 1; }
+  .join .done { margin: 0; padding: 16px 0; border-top: 1.5px solid var(--white-heat); }
+
+  @media (max-width: 760px) {
+    .night { height: 460vh; }
+    .bar { padding: 16px 20px; }
+    .word { font-size: 22px; }
+    .bar a.join-link { font-size: 15px; }
+    h1 { left: 20px; right: 20px; top: 64px; font-size: clamp(30px, 8.4vw, 44px); }
+    .temp { left: 14px; bottom: 214px; font-size: clamp(84px, 27vw, 150px); }
+    .meta { left: 20px; bottom: calc(222px + clamp(84px, 27vw, 150px) * 0.9); font-size: 15px; }
+    .caption { left: 20px; right: 20px; width: auto; bottom: 96px; font-size: 18px; }
+    .note { left: 20px; right: 20px; width: auto; top: 68px; }
+    .cue { display: none; }
+    .curve { left: 20px; right: 20px; bottom: 30px; height: 44px; }
+    .hours { left: 20px; right: 20px; font-size: 12px; }
+    .after { grid-template-columns: 1fr; padding: 72px 20px 88px; gap: 40px; }
+    .still li { padding: 40px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .night { display: none; }
+    .still-head, .still { display: block; }
+    .note { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="night" id="night" aria-label="One cone 6 firing, hour by hour">
+    <div class="stage" id="stage">
+      <header class="bar">
+        <a class="word" href="#night">Conelark</a>
+        <a class="join-link" href="#email">Join the waitlist</a>
+      </header>
+      <h1 id="title">A glaze firing takes twenty hours. Conelark sits up with&nbsp;it.</h1>
+      <div class="note" id="note" role="status" aria-live="polite">
+        <p class="from"><span>Conelark</span><span id="note-time"></span></p>
+        <p id="note-text"></p>
+      </div>
+      <p class="meta"><b id="clock">18:10</b> · Glaze fire, cone 6 · Studio kiln 2</p>
+      <p class="temp" id="temp" aria-hidden="true">21°</p>
+      <p class="caption" id="caption"></p>
+      <p class="cue" id="cue">Scroll to fire the kiln</p>
+      <div class="curve" aria-hidden="true">
+        <svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path class="all" id="all"/><path class="done" id="done"/></svg>
+        <span class="dot" id="dot"></span>
+      </div>
+      <div class="hours" id="hours" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <div class="still-head">
+    <a class="word" href="#email">Conelark</a>
+    <h1>A glaze firing takes twenty hours. Conelark sits up with&nbsp;it.</h1>
+  </div>
+  <ol class="still" id="still" aria-label="One cone 6 firing, hour by hour"></ol>
+
+  <section class="after" aria-labelledby="after-title">
+    <div>
+      <h2 id="after-title">Sleep through the next firing.</h2>
+      <p>Conelark clips over the peephole and reads its own thermocouple every ten seconds. It stays quiet while the firing keeps to its schedule, and writes to your phone three times at most: at the peak, if the kiln stalls, and when it is safe to open.</p>
+      <p>It never switches the kiln on or off. It only watches.</p>
+      <form class="join" id="join" novalidate>
+        <label for="email">Join the waitlist</label>
+        <div class="row">
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="join-hint">
+          <button type="submit">Join</button>
+        </div>
+        <p class="hint" id="join-hint">US$149 with probe and clip. One email when it ships in February 2027.</p>
+      </form>
+    </div>
+    <dl>
+      <div><dt>Every 10 seconds</dt><dd>a reading, checked against your schedule</dd></div>
+      <div><dt>0 to 1,370 °C</dt><dd>its own type K thermocouple, 32 to 2,500 °F</dd></div>
+      <div><dt>Under 25 °C an hour</dt><dd>for 20 minutes counts as a stall</dd></div>
+      <div><dt>14 days</dt><dd>of firings kept on the device when Wi-Fi drops</dd></div>
+    </dl>
+  </section>
+</main>
+
+<script>
+  // Sample firing: hours since 18:10 -> °C. Same numbers as BRIEF.md.
+  const START_MIN = 18 * 60 + 10;
+  const PROGRAM = [[0, 21], [0.62, 95], [2.1, 95], [8.0, 1120], [9.7, 1222], [9.95, 1222], [10.9, 1000], [13.9, 760]];
+  const END = 20.08;
+  const lerp = (pts, t) => {
+    if (t <= pts[0][0]) return pts[0][1];
+    for (let i = 1; i < pts.length; i++) {
+      const [t1, v1] = pts[i];
+      const [t0, v0] = pts[i - 1];
+      if (t <= t1) return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0);
+    }
+    return pts[pts.length - 1][1];
+  };
+  const tempAt = (t) => (t <= 13.9 ? lerp(PROGRAM, t) : 21 + 739 * Math.exp(-0.503 * (t - 13.9)));
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  const clock = (t) => {
+    const m = Math.round(START_MIN + t * 60) % 1440;
+    return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  };
+
+  // Each scene gets the same share of the scroll, whatever its length in hours.
+  const SCENES = [
+    { from: 0, to: 0.62, still: 0, text: 'Shelves loaded, lid down. Conelark is clipped over the peephole and takes its first reading.' },
+    { from: 0.62, to: 2.1, still: 1.2, text: 'Candling at 95 °C. The last water leaves the clay slowly, so nothing cracks. You go and eat.' },
+    { from: 2.1, to: 5.0, still: 4.6, text: 'The long climb at 174 °C an hour. Every reading is checked against the schedule. Nothing to report, so nothing is sent.' },
+    { from: 5.0, to: 8.0, still: 7.2, text: 'Past 600 °C the kiln starts to glow: dull red, then cherry, then orange.' },
+    { from: 8.0, to: 9.7, still: 9.2, text: 'The last ramp slows to 60 °C an hour, so the glaze can smooth over.' },
+    { from: 9.7, to: 9.95, still: 9.7, at: 9.7, text: 'Cone 6 is down. Your phone lights up once, and you go back to sleep.', note: 'Studio kiln 2 reached cone 6, 1,222 °C. Holding for 15 minutes.' },
+    { from: 9.95, to: 13.9, still: 12, text: 'The kiln drops to 1,000 °C on its own, then cools slowly to 760 °C at 80 °C an hour, for the matte glazes.' },
+    { from: 13.9, to: 19.95, still: 16.5, text: 'The kiln cools on its own. Conelark keeps reading, in case the morning gets busy.' },
+    { from: 19.95, to: END, still: END, at: END, text: 'Below 60 °C. Safe to open.', note: 'Studio kiln 2 is at 54 °C. Safe to open. The whole firing took 20 h 05 min.' },
+  ];
+
+  // The colour of the kiln at a temperature: soot, dull red, cherry, orange, near white.
+  const GLOW = [[20, 0.16, 0.012, 45], [450, 0.18, 0.03, 40], [600, 0.25, 0.09, 30], [800, 0.4, 0.16, 30], [950, 0.54, 0.19, 36], [1100, 0.7, 0.18, 55], [1222, 0.88, 0.11, 88]];
+  function glow(v) {
+    let i = 1;
+    while (i < GLOW.length - 1 && v > GLOW[i][0]) i++;
+    const a = GLOW[i - 1], b = GLOW[i];
+    const k = Math.min(1, Math.max(0, (v - a[0]) / (b[0] - a[0])));
+    return [1, 2, 3].map((j) => a[j] + (b[j] - a[j]) * k);
+  }
+  const css = ([l, c, h]) => 'oklch(' + l.toFixed(3) + ' ' + c.toFixed(3) + ' ' + h.toFixed(1) + ')';
+
+  const $ = (id) => document.getElementById(id);
+  const night = $('night');
+  const stage = $('stage');
+
+  const X = (t) => (t / 21) * 1000;
+  const Y = (v) => 96 - (v / 1300) * 92;
+  const pathTo = (end) => {
+    let d = '';
+    for (let t = 0; t <= end + 1e-9; t += 0.05) d += (d ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(tempAt(t)).toFixed(1);
+    return d + 'L' + X(end).toFixed(1) + ' ' + Y(tempAt(end)).toFixed(1);
+  };
+  $('all').setAttribute('d', pathTo(END));
+  $('hours').innerHTML = [20, 24, 28, 32, 36].map((h) => {
+    const t = h - 18 - 10 / 60;
+    return '<span style="left:' + (X(t) / 10).toFixed(2) + '%">' + String(h % 24).padStart(2, '0') + ':00</span>';
+  }).join('');
+
+  let lastScene = -1;
+  function render() {
+    const r = night.getBoundingClientRect();
+    const total = night.offsetHeight - innerHeight;
+    const p = Math.min(1, Math.max(0, -r.top / total));
+    const s = Math.min(SCENES.length - 1, Math.floor(p * SCENES.length));
+    const within = p * SCENES.length - s;
+    const scene = SCENES[s];
+    const t = scene.from + (scene.to - scene.from) * Math.min(1, within * 1.15);
+    const v = tempAt(t);
+    const bg = glow(v);
+    stage.style.background = css(bg);
+    stage.style.setProperty('--fg', bg[0] > 0.62 ? 'oklch(0.2 0.03 45)' : 'oklch(0.93 0.02 80)');
+    $('temp').textContent = fmt(v) + '°';
+    $('clock').textContent = clock(t);
+    $('title').style.opacity = String(Math.max(0, 1 - p * SCENES.length * 1.6));
+    $('cue').style.opacity = String(Math.max(0, 0.8 - p * 40));
+    $('done').setAttribute('d', pathTo(t));
+    const dot = $('dot');
+    dot.style.left = (X(t) / 10) + '%';
+    dot.style.top = Y(v) + '%';
+    if (s !== lastScene) {
+      lastScene = s;
+      $('caption').textContent = scene.text;
+      const note = $('note');
+      note.classList.toggle('on', Boolean(scene.note));
+      if (scene.note) {
+        $('note-text').textContent = scene.note;
+        $('note-time').textContent = clock(scene.at);
+      }
+    }
+  }
+
+  // Under reduced motion the night is a list of still scenes, each in the colour of its hour.
+  $('still').innerHTML = SCENES.map((sc) => {
+    const v = tempAt(sc.still);
+    const bg = glow(v);
+    const fg = bg[0] > 0.62 ? 'oklch(0.2 0.03 45)' : 'oklch(0.93 0.02 80)';
+    return '<li style="background:' + css(bg) + ';color:' + fg + '"><p>' + clock(sc.still) + '</p><p class="t">' + fmt(v) + '°</p><p>' + sc.text + (sc.note ? ' Message: ' + sc.note : '') + '</p></li>';
+  }).join('');
+
+  let queued = false;
+  addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; render(); });
+  }, { passive: true });
+  addEventListener('resize', render);
+  render();
+
+  const form = $('join');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = form.querySelector('input');
+    const hint = form.querySelector('.hint');
+    const value = input.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) {
+      input.setAttribute('aria-invalid', 'true');
+      hint.classList.add('error');
+      hint.textContent = value === '' ? 'Type the address we should write to once it ships.' : 'That address looks incomplete. Check the part after the @.';
+      input.focus();
+      return;
+    }
+    const done = document.createElement('p');
+    done.className = 'done';
+    done.setAttribute('role', 'status');
+    done.textContent = 'You are on the list as ' + value + '. One email in February 2027, when Conelark ships.';
+    form.replaceChildren(done);
+  });
+</script>
+</body>
+</html>

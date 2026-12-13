@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conelark: cone pack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@100..900&amp;display=swap">
+<style>
+  :root {
+    --cobalt: oklch(0.34 0.15 263);
+    --cobalt-deep: oklch(0.28 0.13 263);
+    --cobalt-line: oklch(0.5 0.13 263);
+    --bisque: oklch(0.94 0.018 85);
+    --bisque-2: oklch(0.83 0.045 262);
+    --glow: oklch(0.8 0.16 65);
+    --poster: "Anton", "Arial Narrow", Impact, sans-serif;
+    --sans: "Work Sans", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--cobalt); color: var(--bisque); font: 400 17px/1.55 var(--sans); }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
+
+  .bar { display: flex; align-items: center; gap: 24px; padding: 18px 40px; }
+  .word { font: 400 24px/1 var(--poster); letter-spacing: 0.03em; text-decoration: none; text-transform: uppercase; }
+  .bar p { margin: 0 auto 0 0; font-size: 14px; color: var(--bisque-2); }
+  .ghost { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--bisque); border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none; transition: background-color 150ms ease-out, color 150ms ease-out; }
+  .ghost:hover { background: var(--bisque); color: var(--cobalt); }
+
+  .intro { display: grid; grid-template-columns: auto minmax(0, 30em); justify-content: space-between; align-items: end; gap: 24px 48px; padding: 20px 40px 0; }
+  h1 { margin: 0; font: 400 clamp(44px, 6.4vw, 96px)/0.92 var(--poster); text-transform: uppercase; letter-spacing: 0.005em; }
+  .intro p { margin: 0 0 6px; color: var(--bisque-2); font-size: 18px; }
+  .intro p strong { color: var(--bisque); font-weight: 600; }
+
+  .pack { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 40px; margin-top: clamp(16px, 3vh, 36px); }
+  .cone { position: relative; height: calc(var(--fs) * 0.87); }
+  .pack { --fs: min(44vh, 29vw); }
+  /* line-height 0.848 puts Anton's baseline on the bottom of the box, so the numerals stand on the pat. */
+  /* A cone stands at a slight lean; as it softens its tip sinks and slides over, like a numeral slumping onto the pat. */
+  .num { position: absolute; left: 4%; bottom: 0; display: block; font: 400 var(--fs)/0.848 var(--poster); transform-origin: 0 100%; transform: skewX(calc(-8deg - var(--bend, 0) * 50deg)) scaleY(calc(1 - var(--bend, 0) * 0.58)); color: var(--bisque); transition: color 200ms ease-out; }
+  .cone.down.firing .num { color: var(--glow); }
+  .pat { height: 3px; margin: 0 40px; background: var(--bisque); border-radius: 2px; }
+  .labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 10px 40px 0; }
+  .labels p { margin: 0; padding-left: 2%; font-size: 14px; color: var(--bisque-2); }
+  .labels b { color: var(--bisque); font-weight: 600; }
+  .labels .state { display: none; color: var(--glow); font-weight: 600; }
+  .labels .is-down .state { display: inline; }
+
+  .controls { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 23em); align-items: center; gap: 20px 36px; padding: 26px 40px 40px; }
+  .reading { margin: 0; white-space: nowrap; }
+  .reading output { display: block; font: 400 52px/1 var(--poster); letter-spacing: 0.01em; }
+  .reading span { font-size: 13px; color: var(--bisque-2); }
+  .heat { position: relative; padding-bottom: 26px; }
+  .heat label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+  input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: ew-resize; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--cobalt-line), var(--glow)); }
+  input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--cobalt-line), var(--glow)); }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -12px; border: 3px solid var(--cobalt); border-radius: 50%; background: var(--bisque); box-shadow: 0 0 0 2px var(--bisque); }
+  input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 3px solid var(--cobalt); border-radius: 50%; background: var(--bisque); }
+  .ticks { position: absolute; left: 15px; right: 15px; bottom: 0; height: 22px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--bisque-2); }
+  .ticks li { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .ticks li::before { content: ""; position: absolute; left: 50%; top: -10px; width: 1.5px; height: 7px; background: var(--bisque-2); }
+  .note { min-height: 104px; padding: 14px 16px; border-radius: 14px; background: var(--bisque); color: var(--cobalt-deep); }
+  .note .from { display: flex; justify-content: space-between; margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--cobalt); }
+  .note p { margin: 0; font-size: 15px; line-height: 1.45; }
+  .note.quiet { background: transparent; color: var(--bisque); border: 1.5px dashed var(--cobalt-line); }
+  .note.quiet .from { color: var(--bisque-2); }
+
+  .why { background: var(--bisque); color: var(--cobalt-deep); padding: 88px 40px 104px; }
+  .why-inner { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; max-width: 1360px; }
+  .why h2 { margin: 0 0 24px; font: 400 clamp(40px, 5vw, 72px)/0.95 var(--poster); text-transform: uppercase; color: var(--cobalt); }
+  .why p { margin: 0 0 16px; max-width: 34em; font-size: 18px; }
+  .figures { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 32px; margin: 0; align-content: start; }
+  .figures dt { font: 400 44px/1 var(--poster); color: var(--cobalt); }
+  .figures dd { margin: 6px 0 0; font-size: 15px; }
+  .join { margin-top: 36px; max-width: 32em; }
+  .join label { display: block; margin-bottom: 8px; font-weight: 600; }
+  .join .row { display: flex; gap: 8px; }
+  .join input { flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--cobalt); border-radius: 999px; background: oklch(0.98 0.008 85); color: var(--cobalt-deep); font: 16px var(--sans); }
+  .join input[aria-invalid="true"] { border-color: oklch(0.5 0.19 30); }
+  .join button { min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--cobalt); color: var(--bisque); font: 600 16px var(--sans); cursor: pointer; transition: background-color 150ms ease-out; }
+  .join button:hover { background: var(--cobalt-deep); }
+  .join .hint { margin: 10px 0 0; font-size: 14.5px; }
+  .join .hint.error { color: oklch(0.48 0.19 30); font-weight: 600; }
+  .join .done { margin: 0; padding: 16px 18px; border-radius: 14px; background: var(--cobalt); color: var(--bisque); }
+
+  @media (max-width: 900px) {
+    .bar p { display: none; }
+    .word { margin-right: auto; }
+    .intro { grid-template-columns: 1fr; }
+    .controls { grid-template-columns: auto minmax(0, 1fr); }
+    .note { grid-column: 1 / -1; }
+    .why-inner { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .bar, .intro, .pack, .labels, .controls { padding-left: 18px; padding-right: 18px; }
+    .pat { margin: 0 18px; }
+    .bar { padding-top: 14px; padding-bottom: 6px; }
+    .ghost { min-height: 40px; padding: 0 14px; font-size: 14px; }
+    .intro p { font-size: 16px; }
+    .labels p { font-size: 12px; line-height: 1.35; }
+    .controls { grid-template-columns: 1fr; gap: 14px; padding-top: 20px; }
+    .reading output { font-size: 44px; }
+    .why { padding: 56px 18px 72px; }
+    .figures dt { font-size: 36px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .num { transition: none; }
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="word" href="#top">Conelark</a>
+  <p>A kiln sensor for potters · US$149 · ships February 2027</p>
+  <a class="ghost" href="#email">Join the waitlist</a>
+</header>
+
+<main id="top">
+  <section aria-labelledby="title">
+    <div class="intro">
+      <h1 id="title">Know when six is&nbsp;down.</h1>
+      <p>Potters judge a firing by the cones they can see through the peephole. <strong>Conelark reads the same heat every ten seconds and tells your phone the moment the firing cone goes down.</strong></p>
+    </div>
+
+    <div class="pack" aria-hidden="true">
+      <div class="cone" data-cone="1186"><span class="num">5</span></div>
+      <div class="cone firing" data-cone="1222"><span class="num">6</span></div>
+      <div class="cone" data-cone="1240"><span class="num">7</span></div>
+    </div>
+    <div class="pat"></div>
+    <div class="labels">
+      <p data-label="1186"><b>Cone 5</b><span class="state"> is down</span><br><span class="role">guide, bends at 1,186&nbsp;°C</span></p>
+      <p data-label="1222"><b>Cone 6</b><span class="state"> is down</span><br><span class="role">firing, bends at 1,222&nbsp;°C</span></p>
+      <p data-label="1240"><b>Cone 7</b><span class="state"> is down</span><br><span class="role">guard, bends at 1,240&nbsp;°C</span></p>
+    </div>
+
+    <div class="controls">
+      <p class="reading"><output id="reading" for="heat">1,150 °C</output><span>Studio kiln 2, glaze fire</span></p>
+      <div class="heat">
+        <label for="heat">Drag the heat and watch the cones</label>
+        <input id="heat" type="range" min="1150" max="1260" step="1" value="1150" aria-valuetext="1,150 degrees">
+        <ol class="ticks" aria-hidden="true">
+          <li style="left: 32.7%">5</li>
+          <li style="left: 65.5%">6</li>
+          <li style="left: 81.8%">7</li>
+        </ol>
+      </div>
+      <div class="note quiet" id="note" role="status" aria-live="polite">
+        <p class="from"><span id="note-from">On the shelf</span><span id="note-time"></span></p>
+        <p id="note-text"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="why" aria-labelledby="why-title">
+    <div class="why-inner">
+      <div>
+        <h2 id="why-title">No more 3 a.m. peephole checks.</h2>
+        <p>A cone pack tells you what happened once the kiln is open. Conelark tells you while it happens. Its own thermocouple sits in the peephole, every reading is checked against your schedule, and your phone hears about the peak, a stall, and the hour it is safe to open.</p>
+        <p>It never switches the kiln on or off. It only watches, next to whatever controller you already have.</p>
+        <form class="join" id="join" novalidate>
+          <label for="email">Join the waitlist</label>
+          <div class="row">
+            <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="join-hint">
+            <button type="submit">Join</button>
+          </div>
+          <p class="hint" id="join-hint">US$149 with probe and clip. One email when it ships in February 2027.</p>
+        </form>
+      </div>
+      <dl class="figures">
+        <div><dt>10 s</dt><dd>between readings</dd></div>
+        <div><dt>1,370 °C</dt><dd>top of its type K range</dd></div>
+        <div><dt>25 °C/h</dt><dd>slower than this for 20 minutes is a stall</dd></div>
+        <div><dt>14 days</dt><dd>of firings kept when Wi-Fi drops</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<script>
+  const heat = document.getElementById('heat');
+  const reading = document.getElementById('reading');
+  const cones = [...document.querySelectorAll('.cone')];
+  const labels = [...document.querySelectorAll('[data-label]')];
+  const note = document.getElementById('note');
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  let phase = '';
+
+  // A cone softens over its last 40 degrees and is down at its rated temperature.
+  const bendOf = (t, at) => {
+    const p = Math.min(1, Math.max(0, (t - (at - 40)) / 40));
+    return p * p;
+  };
+
+  function say(next, t) {
+    if (next === phase) {
+      if (next === 'near') document.getElementById('note-text').textContent = 'Cone 5 is down. Six is ' + fmt(1222 - t) + '\xa0°C away, and Conelark is counting.';
+      return;
+    }
+    phase = next;
+    const quiet = next === 'climb' || next === 'near';
+    note.classList.toggle('quiet', quiet);
+    document.getElementById('note-from').textContent = quiet ? 'On the shelf' : 'Conelark';
+    document.getElementById('note-time').textContent = quiet ? '' : '03:52';
+    document.getElementById('note-text').textContent = {
+      climb: 'Heat work under way. The guide cone, 5, starts to bend near 1,186 °C.',
+      near: 'Cone 5 is down. Six is ' + fmt(1222 - t) + '\xa0°C away, and Conelark is counting.',
+      down: 'Studio kiln 2 reached cone 6, 1,222 °C. Cone 7 is still standing. Holding for 15 minutes.',
+      over: 'Cone 7 went down too, so this firing went past six. Conelark would have written at 1,222 °C, 18 minutes earlier.',
+    }[next];
+    if (next === 'over') document.getElementById('note-time').textContent = '04:10';
+  }
+
+  function render(t) {
+    reading.textContent = fmt(t) + '\xa0°C';
+    heat.setAttribute('aria-valuetext', fmt(t) + ' degrees');
+    cones.forEach((c, i) => {
+      const at = Number(c.dataset.cone);
+      c.style.setProperty('--bend', bendOf(t, at).toFixed(3));
+      c.classList.toggle('down', t >= at);
+      labels[i].classList.toggle('is-down', t >= at);
+    });
+    say(t >= 1240 ? 'over' : t >= 1222 ? 'down' : t >= 1186 ? 'near' : 'climb', t);
+  }
+
+  let auto = 0;
+  const stopAuto = () => cancelAnimationFrame(auto);
+  heat.addEventListener('input', () => { stopAuto(); render(Number(heat.value)); });
+  heat.addEventListener('pointerdown', stopAuto);
+  heat.addEventListener('keydown', stopAuto);
+
+  // The one staged moment: on arrival the heat climbs once to cone 6, then the slider is yours.
+  function play() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      heat.value = 1222;
+      render(1222);
+      return;
+    }
+    const from = 1150, to = 1222, ms = 2400;
+    const start = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / ms);
+      const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      const t = Math.round(from + (to - from) * e);
+      heat.value = t;
+      render(t);
+      if (p < 1) auto = requestAnimationFrame(step);
+    };
+    auto = requestAnimationFrame(step);
+  }
+  render(1150);
+  document.fonts.ready.then(() => setTimeout(play, 400));
+
+  const form = document.getElementById('join');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = form.querySelector('input');
+    const hint = form.querySelector('.hint');
+    const value = input.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) {
+      input.setAttribute('aria-invalid', 'true');
+      hint.classList.add('error');
+      hint.textContent = value === '' ? 'Type the address we should write to once it ships.' : 'That address looks incomplete. Check the part after the @.';
+      input.focus();
+      return;
+    }
+    const done = document.createElement('p');
+    done.className = 'done';
+    done.setAttribute('role', 'status');
+    done.textContent = 'You are on the list as ' + value + '. One email in February 2027, when Conelark ships.';
+    form.replaceChildren(done);
+  });
+</script>
+</body>
+</html>
