@@ -1,6 +1,6 @@
-# Eval task 2: Conecurve landing page
+# Eval task 2: Pacecairn landing page
 
-A product landing page carried by its scroll narrative (motion level `M3`), with no photos or video to lean on. It tests what task 1 does not reach: a large signature move, scroll staging, the reduced-motion version and the phone layout. Conecurve is invented for this test. It is not a real product or brand, and the prices in the request are made up.
+A product landing page carried by its scroll narrative (motion level `M3`), with no photos or video to lean on. It tests what task 1 does not reach: a large signature move, scroll staging, the reduced-motion version and the phone layout. Pacecairn is invented for this test. It is not a real product or brand, and the prices in the request are made up.
 
 ## How to run
 
@@ -12,23 +12,23 @@ A product landing page carried by its scroll narrative (motion level `M3`), with
 
 ## Request
 
-> We're launching Conecurve soon and need a landing page.
+> We're launching Pacecairn soon and need a landing page.
 >
-> What it is: a firing planner for people with electric kilns. You pick your clay and the cone you're firing to, it writes the firing schedule, and a small sensor on the kiln sends the real temperature to your phone, so you can watch the curve during the firing and get a ping when a ramp falls behind. Every firing gets saved with notes and photos of what came out, so next time you know why a glaze ran or crawled.
+> What it is: a race-day planner for trail and ultra runners. You load the course file from the race website and a few months of your runs from your watch, and it writes your plan: a target time for every climb and every aid station, and when to eat and drink between them. It puts the plan on your watch and prints it as a card for your wrist. After the race it lays what you ran over what you planned, so next time you know where the hour went.
 >
-> Who it's for: home potters and small studios. Most of them have lost a whole load to an over-fire at least once.
+> Who it's for: people training for their first 50K to 100-mile race, and the coaches who plan for them. Most of them have fallen apart halfway through a race at least once because they went out too fast or stopped eating.
 >
-> I'd like the page to tell the story of one firing as you scroll: loading the kiln in the evening, the long climb overnight, opening it the next morning. That should be the main thing on the page. React please. We don't have any photos or video yet, not even of the sensor, so don't plan on any. A lot of people will come from Instagram on their phones.
+> I'd like the page to tell the story of one race as you scroll: the start in the dark before dawn, the long climb to the ridge, the aid stations, the night section by headlamp, and the finish line. That should be the main thing on the page. React please. We don't have any photos or video yet, not even screenshots of the app, so don't plan on any. A lot of people will come from Instagram on their phones.
 >
-> Pricing: sensor $89 once, app free for up to 3 kilns, Studio plan $6/month for unlimited kilns and shared logs. The main button is joining the waitlist for the spring batch.
+> Pricing: free for one race a season, Season plan $8/month for unlimited races and the wrist card, Coach plan $24/month for up to 15 athletes. The main button is joining the waitlist for the spring beta.
 
 ## Expected artifacts
 
 In `.showpiece/<job>/`, the same files as in task 1. In addition:
 
-- `DIRECTION.md` and `direction.json` set motion level `M3`, and the signature move is the scroll narrative of one firing.
+- `DIRECTION.md` and `direction.json` set motion level `M3`, and the signature move is the scroll narrative of one race.
 - `captures/review-<round>/` holds the three widths with and without reduced motion, and denser captures across the pinned scroll section.
-- No photo or video files anywhere in the project. If the direction wants a picture of the sensor, `ASSET-ORDER.md` describes it and the page holds a labeled placeholder of the right size, or the page works without it.
+- No photo or video files anywhere in the project. If the direction wants a picture of a runner or of the trail, `ASSET-ORDER.md` describes it and the page holds a labeled placeholder of the right size, or the page works without it.
 
 The result:
 

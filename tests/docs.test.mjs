@@ -359,6 +359,14 @@ test('each eval has a request, expected artifacts and pass criteria', () => {
   }
 });
 
+// The demo in examples/ ships with the plugin, so an eval about the same product would hand the judge its answer.
+test('eval 2 is not the product of the README demo', () => {
+  const t = read('evals/task-2-landing.md');
+  const demo = read('examples/demo-job/BRIEF.md').match(/^## Product verb\n\S+\. (\S+)/m)[1];
+  assert.ok(!t.includes(demo), demo);
+  assert.doesNotMatch(t, /\bkilns?\b|\bfirings?\b|\bpotters?\b/i);
+});
+
 test('every relative link in the READMEs and evals resolves to a file', () => {
   assert.deepEqual(brokenLinks(README_AND_EVALS), []);
 });
