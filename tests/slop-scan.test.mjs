@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { scan } from '../skills/showpiece/scripts/slop-scan.mjs';
+import { parseColor, scan } from '../skills/showpiece/scripts/slop-scan.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const SCRIPT = path.join(ROOT, 'skills/showpiece/scripts/slop-scan.mjs');
@@ -32,6 +32,31 @@ for (const name of variants) {
   });
 }
 
+// The optional colorMatch field: { "in": "gradient" | "background", "groups": [[range, ...], ...] }. Each group needs
+// a colour that fits one of its ranges. With "gradient" all of them sit inside one CSS gradient. With "background"
+// the first group's colour paints a surface (a background declaration, a bg-[...] class, or a custom property named
+// for a surface such as --bg or --paper) and the other groups' colours sit anywhere in the file. A range limits lightness
+// [min, max] (0 to 1), chroma [min, max] and hue [from, to) in degrees, wrapping past 360 when from > to; a key left
+// out does not limit. Colours are read as OKLCH from hex, rgb(), hsl(), oklch() and oklab().
+function colorMatchProblems(cm) {
+  const out = [];
+  if (!['gradient', 'background'].includes(cm.in)) out.push(`in: ${cm.in}`);
+  if (!Array.isArray(cm.groups) || cm.groups.length === 0) return [...out, 'groups is empty'];
+  cm.groups.forEach((group, g) => {
+    if (!Array.isArray(group) || group.length === 0) return out.push(`groups[${g}] is empty`);
+    for (const range of group) {
+      const keys = Object.keys(range ?? {});
+      if (keys.length === 0 || keys.some((k) => !['lightness', 'chroma', 'hue'].includes(k))) out.push(`groups[${g}] keys: ${keys.join(',')}`);
+      for (const k of keys) {
+        const v = range[k];
+        if (!Array.isArray(v) || v.length !== 2 || !v.every(Number.isFinite)) out.push(`groups[${g}].${k} is not [number, number]`);
+        else if (k === 'hue' ? v.some((n) => n < 0 || n > 360) : v[0] < 0 || v[0] > v[1] || (k === 'lightness' && v[1] > 1)) out.push(`groups[${g}].${k}: ${v}`);
+      }
+    }
+  });
+  return out;
+}
+
 test('catalog has 12+ rules, 5+ per generation, unique ids, compilable patterns', () => {
   assert.ok(catalog.length >= 12);
   for (const gen of [1, 2]) assert.ok(catalog.filter((r) => r.generation === gen).length >= 5, `generation ${gen}`);
@@ -44,7 +69,32 @@ test('catalog has 12+ rules, 5+ per generation, unique ids, compilable patterns'
     assert.doesNotThrow(() => new RegExp(r.pattern, r.flags ?? ''), r.id);
     if (r.alsoPattern) assert.doesNotThrow(() => new RegExp(r.alsoPattern, r.flags ?? ''), r.id);
     assert.ok(r.minCount === undefined || Number.isInteger(r.minCount), r.id);
+    if (r.colorMatch !== undefined) assert.deepEqual(colorMatchProblems(r.colorMatch), [], r.id);
   }
+  // The two colour rules also read colours written as oklch(), hsl() and the rest, not only the listed hex values.
+  for (const id of ['purple-blue-gradient', 'cream-terracotta']) assert.ok(catalog.find((r) => r.id === id).colorMatch, id);
+});
+
+test('parseColor reads hex, rgb(), hsl(), oklch() and oklab() as the same OKLCH colour', () => {
+  const same = ['#3b82f6', 'rgb(59 130 246)', 'rgba(59, 130, 246, 0.5)', 'rgb(23.1% 51% 96.5%)', 'hsl(217.2 91.2% 59.8%)', 'hsla(217.2deg, 91.2%, 59.8%, 1)', 'hsl(0.6033turn 91.2% 59.8%)', 'oklch(0.623 0.188 259.8)', 'oklch(62.3% 47% 259.8deg)', 'oklab(0.623 -0.032 -0.185)'];
+  for (const s of same) {
+    const c = parseColor(s);
+    assert.ok(c && Math.abs(c.l - 0.623) < 0.005 && Math.abs(c.c - 0.188) < 0.005 && Math.abs(c.h - 259.8) < 1, `${s} -> ${JSON.stringify(c)}`);
+  }
+  assert.ok(parseColor('#FFF').l > 0.999 && parseColor('#fff').c < 0.001);
+  for (const s of ['#12', '#gggggg', 'rgb(1 2)', 'oklch(a b c)', 'hsl(10% 50% 50%)', 'red', 'var(--x)']) assert.equal(parseColor(s), null, s);
+});
+
+test('a colour finding points at the gradient, or at the first cream colour', () => {
+  const [g] = scan([fixture('purple-blue-gradient.hsl.hit.css')]).filter((f) => f.id === 'purple-blue-gradient');
+  assert.equal(g.line, 2);
+  assert.match(g.excerpt, /radial-gradient/);
+  const [c] = scan([fixture('cream-terracotta.hsl.hit.css')]).filter((f) => f.id === 'cream-terracotta');
+  assert.equal(c.line, 1);
+  // An HTML character reference is not a hex colour: read as #9543 it would be a terracotta.
+  const dir = tmp();
+  writeFileSync(path.join(dir, 'entity.html'), '<style>body { background: #faf7f2; }</style>\n<p>a &#9543; b</p>\n');
+  assert.deepEqual(scan([dir]), []);
 });
 
 test('accepted ids are not reported', () => {

@@ -1,0 +1,3 @@
+:root { --paper: oklch(0.97 0.02 85); --ink: oklch(0.25 0.02 60); --clay: oklch(0.6 0.13 40); }
+body { background: var(--paper); color: var(--ink); }
+a { color: var(--clay); }

@@ -1,0 +1,7 @@
+.hero {
+  background-image: radial-gradient(
+    circle at top,
+    hsl(265 80% 60%),
+    hsl(210, 90%, 55%)
+  );
+}

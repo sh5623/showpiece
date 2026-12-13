@@ -1,0 +1,2 @@
+:root { --violet: oklch(0.56 0.22 295); --sky: oklch(0.7 0.14 230); }
+.hero { background: linear-gradient(120deg, var(--violet), var(--sky)); }

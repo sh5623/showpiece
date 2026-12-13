@@ -24,6 +24,18 @@
     "title": "Purple-to-blue gradient",
     "why": "A purple or indigo gradient fading to blue, pink or teal is the most repeated generated-page backdrop, so it says nothing about this product.",
     "pattern": "(?:linear|radial|conic)-gradient\\([^;{}]*?(?:\\b(?:purple|indigo|violet)|#(?:6366f1|4f46e5|8b5cf6|7c3aed|a855f7|9333ea|667eea|764ba2|5b21b6|6d28d9))[^;{}]*?(?:\\b(?:blue|pink|cyan|teal|magenta)|#(?:3b82f6|2563eb|06b6d4|ec4899|f472b6|22d3ee|0ea5e9|60a5fa|4facfe|00f2fe|f093fb|f5576c))|\\bfrom-(?:purple|indigo|violet)-\\d+\\b[^\"'`]*?\\b(?:via|to)-(?:blue|pink|cyan|sky|teal|fuchsia)-\\d+\\b",
+    "colorMatch": {
+      "in": "gradient",
+      "groups": [
+        [
+          { "lightness": [0.35, 0.9], "chroma": [0.08, 0.5], "hue": [270, 320] }
+        ],
+        [
+          { "lightness": [0.35, 0.95], "chroma": [0.06, 0.5], "hue": [175, 270] },
+          { "lightness": [0.35, 0.95], "chroma": [0.08, 0.5], "hue": [320, 20] }
+        ]
+      ]
+    },
     "fileTypes": [
       ".html",
       ".css",
@@ -197,6 +209,17 @@
     "why": "A warm cream page with a clay or terracotta accent is the standard reply to purple gradients, which makes it the next look everyone shares.",
     "pattern": "#(?:faf7f2|f5f1e8|fdf6e3|faf5ee|f4efe6|f7f3ec|fbf8f3|f5f0e8|f7f1e3|f3ede2|faf6ef|fffdf7|fdfbf7|f5f5dc|f4ecd8|faf3e7|f8f4ec|f2ebdc|efe8da)\\b|--(?:color-)?(?:cream|ivory|beige|parchment)\\b|\\bbg-(?:cream|ivory|beige|parchment|(?:amber|orange|stone)-50)\\b",
     "alsoPattern": "#(?:c8553d|c2623f|e2725b|cb6843|d4694a|c65d3b|b85c38|d2691e|c1440e|bc5a3c|d9623f|e07a5f|cc5a3a|a8482e|c4572f)\\b|\\bterra-?cotta\\b|--(?:color-)?(?:rust|clay|terracotta|sienna)\\b",
+    "colorMatch": {
+      "in": "background",
+      "groups": [
+        [
+          { "lightness": [0.9, 1], "chroma": [0.005, 0.06], "hue": [60, 115] }
+        ],
+        [
+          { "lightness": [0.45, 0.72], "chroma": [0.08, 0.18], "hue": [25, 55] }
+        ]
+      ]
+    },
     "fileTypes": [
       ".html",
       ".css",

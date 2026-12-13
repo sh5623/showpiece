@@ -1,0 +1,2 @@
+/* A grey with only a trace of violet, fading to blue. */
+.hero { background: linear-gradient(hsl(270 6% 60%), hsl(215 85% 55%)); }

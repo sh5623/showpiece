@@ -1,0 +1,2 @@
+/* Cream paper with a deep green accent. */
+:root { --paper: oklch(0.97 0.02 85); --ink: oklch(0.25 0.02 60); --accent: oklch(0.5 0.12 150); }
