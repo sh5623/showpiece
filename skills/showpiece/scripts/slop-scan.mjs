@@ -31,11 +31,12 @@ export function loadCatalog() {
   }));
 }
 
-// A directory below the scanned root that is never scanned.
+// A directory below the scanned root that is never scanned. A project's .showpiece/ holds the concepts the user did
+// not choose, so it is scanned only when the path given points at it or inside it.
 function skipDir(dir) {
   const parts = path.resolve(dir).split(path.sep);
   const name = parts[parts.length - 1];
-  return SKIP_DIRS.has(name) || (JOB_SKIP.has(name) && parts[parts.length - 3] === '.showpiece');
+  return SKIP_DIRS.has(name) || name === '.showpiece' || (JOB_SKIP.has(name) && parts[parts.length - 3] === '.showpiece');
 }
 
 function collect(target, out) {

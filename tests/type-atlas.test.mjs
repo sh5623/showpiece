@@ -5,7 +5,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { pickType } from '../skills/showpiece/scripts/pick-type.mjs';
+import { lookup, pickType } from '../skills/showpiece/scripts/pick-type.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'showpiece');
 const CLI = path.join(SKILL, 'scripts', 'pick-type.mjs');
@@ -178,6 +178,22 @@ test('CLI prints the picked fonts and exits 0, from any working directory', () =
   const c = run(['--mood', 'elegant'], root, path.join(copy, 'scripts', 'pick-type.mjs'));
   assert.equal(c.status, 0, c.stderr);
   assert.ok(c.stdout.trim().length > 0);
+});
+
+test('CLI --json keeps stdout a JSON array and says on stderr when it widened to near moods', () => {
+  const queries = moods.flatMap((m) => ROLES.map((role) => ({ mood: m.id, role })));
+  const widened = queries.find((q) => {
+    const r = lookup(q);
+    return r.widenedThrough.length > 0 && r.entries.length > 0;
+  });
+  assert.ok(widened, 'the atlas has a mood and role that widen');
+  const r = run(['--mood', widened.mood, '--role', widened.role, '--json']);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout), lookup(widened).entries);
+  assert.equal(r.stderr, `no font for mood "${widened.mood}" (role ${widened.role}); widened through its near moods: ${lookup(widened).widenedThrough.join(', ')}\n`);
+  const direct = run(['--mood', 'sweet', '--role', 'display', '--json']);
+  assert.equal(direct.status, 0);
+  assert.equal(direct.stderr, '');
 });
 
 test('CLI exits 2 with usage on a wrong command', () => {

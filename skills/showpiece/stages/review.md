@@ -63,7 +63,7 @@ It exits 0 even when rows need a reason. Exit 3, 4 and 2 mean the same as for th
 node <skill dir>/scripts/slop-scan.mjs <source dir> --accepted <ids>
 ```
 
-- `<source dir>` is the folder that holds the code built for these screens, for example `src/`. Name several when the code is spread out. Quote each one.
+- `<source dir>` is the folder that holds the code built for these screens, for example `src/`. Name several when the code is spread out. Quote each one. The scan skips `node_modules`, build output and any `.showpiece/` folder inside the folders you name, so naming the project root does not mix in the concepts the user did not choose.
 - `--accepted` takes the `acceptedPatterns` list from `direction.json`, joined with commas, for example `--accepted numbered-eyebrow,italic-serif-accent`. Leave it out when the list is empty. These patterns came with the chosen concept and the user accepted them: the scan skips them, and the review never undoes them.
 - **Exit 0** means nothing was found. **Exit 1** prints one line per finding, `file:line [id] excerpt`, then one line per id saying why it reads as a default. **Exit 2** means the command was wrong or a path does not exist.
 

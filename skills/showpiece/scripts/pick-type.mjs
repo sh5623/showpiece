@@ -2,7 +2,8 @@
 // Usage: node pick-type.mjs --mood <id> [--script latin|hangul] [--role display|body|label] [--json]
 //   exit 0 fonts found (printed best first), 1 no font fits, 2 usage
 // Order: fonts not marked overused come first, then the earlier the mood sits in a font's moods, the earlier the font.
-// When no font carries the mood, the search widens once through the mood's near list in moods.json, closest first.
+// When no font carries the mood, the search widens once through the mood's near list in moods.json, closest first,
+// and says so: in the heading, or on stderr with --json so that stdout stays a JSON array.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './lib/is-main.mjs';
@@ -97,12 +98,14 @@ function main(argv) {
   const data = loadAtlas();
   const mood = args.mood.trim().toLowerCase();
   const { entries, widenedThrough } = lookup(args, data);
+  const filters = [args.script && `script ${args.script}`, args.role && `role ${args.role}`].filter(Boolean);
+  const scope = `mood "${mood}"${filters.length > 0 ? ` (${filters.join(', ')})` : ''}`;
+  const widened = `no font for ${scope}; widened through its near moods: ${widenedThrough.join(', ')}`;
   if (args.json) {
+    if (widenedThrough.length > 0) process.stderr.write(`${widened}\n`);
     process.stdout.write(`${JSON.stringify(entries, null, 2)}\n`);
     return entries.length > 0 ? 0 : 1;
   }
-  const filters = [args.script && `script ${args.script}`, args.role && `role ${args.role}`].filter(Boolean);
-  const scope = `mood "${mood}"${filters.length > 0 ? ` (${filters.join(', ')})` : ''}`;
   if (entries.length === 0) {
     if (!data.moods.some((m) => m.id === mood)) {
       process.stdout.write(`unknown ${scope}. Known moods: ${data.moods.map((m) => m.id).join(', ')}\n`);
@@ -112,9 +115,7 @@ function main(argv) {
     }
     return 1;
   }
-  const head = widenedThrough.length > 0
-    ? `no font for ${scope}; widened through its near moods: ${widenedThrough.join(', ')}`
-    : `${entries.length} font${entries.length === 1 ? '' : 's'} for ${scope}, best first`;
+  const head = widenedThrough.length > 0 ? widened : `${entries.length} font${entries.length === 1 ? '' : 's'} for ${scope}, best first`;
   process.stdout.write(`${head}\n\n${entries.map(describe).join('\n\n')}\n`);
   return 0;
 }

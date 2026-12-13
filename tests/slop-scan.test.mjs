@@ -150,6 +150,25 @@ test('job refs/captures are skipped when the root is given as a relative path', 
   assert.equal(run(['..'], path.join(job, 'refs')).status, 0);
 });
 
+test('a scanned folder skips its .showpiece/ jobs unless the job path itself is given', () => {
+  const root = tmp();
+  const bad = '<i style="transition: all 1s"></i>\n';
+  mkdirSync(path.join(root, 'src'));
+  writeFileSync(path.join(root, 'src', 'ok.html'), '<p>fine</p>\n');
+  const job = path.join(root, '.showpiece', '독서 모임');
+  for (const sub of ['concepts/b', 'chosen']) {
+    mkdirSync(path.join(job, sub), { recursive: true });
+    writeFileSync(path.join(job, sub, 'index.html'), bad);
+  }
+  assert.deepEqual(scan([root]), []);
+  assert.equal(run(['.'], root).status, 0);
+  assert.equal(scan([path.join(job, 'concepts', 'b')]).length, 1);
+  assert.equal(scan([path.join(job, 'chosen')]).length, 1);
+  assert.equal(scan([job]).length, 2);
+  assert.equal(scan([path.join(root, '.showpiece')]).length, 2);
+  assert.equal(run(['.showpiece'], root).status, 1);
+});
+
 test('CLI --json prints only an array, exits 1 on findings and 0 on none', () => {
   const hit = run([fixture('gradient-text.hit.html'), '--json'], tmpdir());
   assert.equal(hit.status, 1);
