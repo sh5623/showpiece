@@ -33,8 +33,8 @@ So showpiece is a procedure, not a set of rules. Scripts hold the stages in orde
 ## What is different
 
 - **The order is enforced.** Every stage leaves a file in a job folder. The next stage starts by running `scripts/gate.mjs`. It stops while a required section is empty or still says `_TODO_`, and names the missing section and the stage to go back to.
-- **You choose between drawn concepts.** Not descriptions or mood boards: two or three working HTML pages with your real content, on one comparison board. A script rejects concepts that are too alike, and each concept names the references it borrows from and what it adds of its own.
-- **What was added gets checked, not only what was avoided.** The first pass questions ask whether the first view shows the product at work, whether there is exactly one signature move, and whether that move would make sense on any other product. If it would, the answer is No.
+- **You choose between drawn concepts.** Not descriptions or mood boards: two or three working HTML pages with your real content, on one comparison board. A script compares the six axis values each concept declares and sends back any pair that differs on too few of them. Each concept also names the references it borrows from and what it adds of its own.
+- **What was added gets checked, not only what was avoided.** The first three pass questions ask whether the first view shows the product at work, whether there is exactly one signature move, and whether that move would make sense on any other product. If it would, the answer is No.
 - **Numbers are measured, not assumed.** Contrast, heading scale, the share of accent color, motion timing, tap targets and sideways overflow are read from the rendered page at 1440, 768 and 390 px. A value outside the default is marked `needs-reason`: fix it, or write down why the chosen direction keeps it.
 - **The list of common patterns comes last.** It is never given to the agent while it draws. A scan runs on the finished concepts to label them on the board, so you choose knowing what each one contains, and again on the built code. Patterns you accepted with your choice are left alone.
 

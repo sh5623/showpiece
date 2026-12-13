@@ -87,12 +87,17 @@ function agentSpecificTerms() {
   return hits;
 }
 
-// Code spans that name a stage file which now exists. Such pointers must become real links once the file is there.
+// Code spans that name a stage file or a library guide which now exists, read from the file's own folder or from the
+// skill folder. Such pointers must become real links once the file is there.
 function codeSpanStagePointers() {
+  const guides = readdirSync(path.join(SKILL_DIR, 'library')).filter((n) => n.endsWith('.md')).map((n) => n.slice(0, -3));
+  const re = new RegExp(`\`((?:\\.\\.\\/)*(?:(?:stages\\/)?(?:brief|scout|concepts|build|review)|(?:library\\/)?(?:${guides.join('|')}))\\.md)\``, 'g');
   const hits = [];
   for (const rel of skillMarkdownFiles()) {
-    for (const m of stripFences(read(rel)).matchAll(/`((?:stages\/)?(?:brief|scout|concepts|build|review)\.md)`/g)) {
-      if (existsSync(path.join(ROOT, path.dirname(rel), m[1]))) hits.push(`${rel}: ${m[1]}`);
+    for (const m of stripFences(read(rel)).matchAll(re)) {
+      const name = m[1].replace(/^(?:\.\.\/)+/, '');
+      const candidates = [path.join(ROOT, path.dirname(rel), m[1]), path.join(SKILL_DIR, name), path.join(SKILL_DIR, 'library', name)];
+      if (candidates.some((p) => existsSync(p))) hits.push(`${rel}: ${m[1]}`);
     }
   }
   return hits;
@@ -149,7 +154,7 @@ test('each stage doc opens with its gate section and ends with Hand off naming t
   }
 });
 
-test('a stage file named in a code span is a real link once that file exists', () => {
+test('a stage file or library guide named in a code span is a real link once that file exists', () => {
   assert.deepEqual(codeSpanStagePointers(), []);
 });
 
@@ -170,8 +175,8 @@ test('concepts.md names the values and commands the concepts check expects', () 
   for (const v of [...AXES, ...WOW_TYPES, ...MOTION_LEVELS]) assert.ok(t.includes('`' + v + '`'), v);
   for (const s of ['concepts-check.mjs', '--extend', 'slop-scan.mjs', 'commonPatterns', 'acceptedPatterns', 'fixedAxes', 'chosen/', '`borrowed`', '`invented`']) assert.ok(t.includes(s), s);
   // The scan runs on each concept folder, never on concepts/ itself, which also holds the generated board.
-  assert.ok(t.includes('slop-scan.mjs <job dir>/concepts/<id>/ --json'));
-  assert.ok(!t.includes('<job dir>/concepts/ --json'));
+  assert.ok(t.includes('slop-scan.mjs "<job dir>/concepts/<id>/" --json'));
+  assert.ok(!t.includes('<job dir>/concepts/" --json') && !t.includes('<job dir>/concepts/ --json'));
 });
 
 test('concepts.md scans a redrawn mix in chosen/ and takes acceptedPatterns from it', () => {

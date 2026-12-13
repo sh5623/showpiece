@@ -22,7 +22,7 @@ Then read, in the job folder:
 
 ## Capture
 
-Start the project's dev server. Check that the project's `.gitignore` has `.showpiece/*/captures/`, and add it if not. Then capture every screen listed under `Screens` in `BRIEF.md`, and each state from `Required states` that has its own address, such as a route or a query parameter that loads sample data for it. Run the script once per screen, with the round number in the folder name:
+Start the project's dev server. Check that the project's `.gitignore` has `.showpiece/*/captures/`, and add it if not. Then capture every screen listed under `Screens` in `BRIEF.md`, and each state from `Required states` that has its own address, such as a route or a query parameter that loads sample data for it. Run the script once per screen from the project's root folder, so that it uses the project's Playwright, with the round number in the folder name:
 
 ```
 node <skill dir>/scripts/capture.mjs --url <local url> --out "<job dir>/captures/review-<round>/<screen>" --reduced-motion
@@ -36,7 +36,7 @@ The script ends in one of these ways:
 
 - **Exit 0** prints the path of `manifest.json`, which lists every screenshot with its width, scroll position and whether reduced motion was on.
 - **Exit 3** means Playwright or its browser is missing, and the script prints how to install them. Offer the user that step, and never install anything without asking. After an install, run the command again. If the user declines or the install cannot be done here, go to "Reduced review" below.
-- **Exit 4** means the page could not open. Check that the dev server is running and that the address is right, then run it again.
+- **Exit 4** means the page could not open. Check that the dev server is running and that the address is right, then run it again. A page that never goes quiet on the network can end this way too: the scripts wait until no request has been open for half a second, for at most 30 seconds, so a page that keeps polling, or holds a request open as long polling and streamed responses do, times out. Turn that off for the review, for example with the sample-data mode or a query parameter, or capture a production build, then run it again. If that cannot be done, write it under `Not verified`.
 - **Exit 2** means the command was wrong.
 
 ## The four checks
@@ -101,7 +101,7 @@ Use this when a script ends with exit code 3, because Playwright or its browser 
 
 - Skip the capture, the measurements, the reviewer's pass check from captures and the side-by-side comparison with the chosen concept.
 - Run the pattern scan as usual.
-- Do a self-check: go through the questions in `pass-check.md` against the code, `DIRECTION.md` and the chosen concept, and answer only what the code shows plainly. Mark each answer "from the code, not seen".
+- Do a self-check: go through the questions in [pass-check.md](../library/pass-check.md) against the code, `DIRECTION.md` and the chosen concept, and answer only what the code shows plainly. Mark each answer "from the code, not seen".
 - Write "Browser review was not done." at the top of `Summary` in `REVIEW.md` and at the start of your report, and list every check that did not run under `Not verified`.
 - Do not say it passed, and do not call any part of it a pass. A reduced review can find problems; it cannot clear the screens.
 

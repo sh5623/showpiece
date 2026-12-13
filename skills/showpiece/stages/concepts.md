@@ -108,8 +108,12 @@ The [type atlas](../library/type-atlas.json) lists free fonts by mood. Each entr
 Before the user sees the board, run the pattern scan once on each concept folder. Scan `concepts/<id>/`, never `concepts/` itself, which also holds the generated board:
 
 ```
-node <skill dir>/scripts/slop-scan.mjs <job dir>/concepts/<id>/ --json
+node <skill dir>/scripts/slop-scan.mjs "<job dir>/concepts/<id>/" --json
 ```
+
+- **Exit 0** prints `[]`: the scan found no common pattern.
+- **Exit 1** prints the findings as a JSON list, one entry per pattern with its `id`, `file` and `line`. This is the scan's result, not a failed run.
+- **Exit 2** means the command was wrong or the folder does not exist.
 
 Write the pattern ids the scan found in each concept into its `commonPatterns`, or `[]` when it found none. Do not fix them: the user chooses knowing which common patterns each concept contains. Then run the concepts check again so the board shows them. If the scan cannot run, leave `commonPatterns` out, so the board says "Not scanned", and tell the user the scan did not run.
 
@@ -145,14 +149,14 @@ Use this when the job follows a direction that already exists: the Extend path, 
 
    With `--extend` the check expects exactly one concept and skips the distance and reference rules. `wow` and `index.html` are still required.
 3. Show it and ask the user to confirm it in their own words, or to say what to change.
-4. Lock the direction as below. When this job folder has no `DIRECTION.md` yet, first copy the earlier job's `DIRECTION.md` and `direction.json` into it. Add the user's words about the new concept to `User's choice`.
+4. Lock the direction as below, but keep the existing direction instead of starting from the templates. When this job folder has no `DIRECTION.md` yet, copy the earlier job's `DIRECTION.md` and `direction.json` into it. Do not fill their sections again: add the user's words about the new concept to `User's choice`, and the path of the new copy, `chosen/index.html`, to `Chosen concept`.
 
 ## Lock the direction
 
 Once the user has picked:
 
 1. Copy the chosen concept folder to `chosen/` in the job folder, so that it holds `chosen/index.html` and `chosen/concept.json`. For a mix, `chosen/` already holds the redrawn mix and its scanned `commonPatterns`.
-2. Copy the [DIRECTION template](../templates/DIRECTION.md) to `DIRECTION.md` and fill every section:
+2. Copy the [DIRECTION template](../templates/DIRECTION.md) to `DIRECTION.md` and fill every section. On the Extend path, skip this step and the next: the copied `DIRECTION.md` and `direction.json` stay, with only the additions step 4 of "Extend path" names.
 
    | Section | What to write |
    |---|---|

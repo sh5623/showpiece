@@ -138,6 +138,14 @@ test('SKILL.md has name and description front matter', () => {
   assert.ok(fm.description.length > 40 && fm.description.length <= 1024);
 });
 
+test('the description names the five stages and is the same in SKILL.md and both plugin manifests', () => {
+  const d = readFrontMatter('skills/showpiece/SKILL.md').description;
+  for (const s of ['brief', 'scout', 'concepts', 'build', 'review']) assert.match(d, new RegExp(`\\b${s}\\b`), s);
+  assert.doesNotMatch(d, /optional browser/i);
+  assert.equal(JSON.parse(readFileSync(path.join(ROOT, '.claude-plugin', 'plugin.json'), 'utf8')).description, d);
+  assert.equal(JSON.parse(readFileSync(path.join(ROOT, '.claude-plugin', 'marketplace.json'), 'utf8')).plugins[0].description, d);
+});
+
 test('skill folder imports nothing outside itself', () => {
   assert.deepEqual(findOutsideImports(), []);
 });

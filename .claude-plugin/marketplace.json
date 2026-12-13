@@ -7,7 +7,7 @@
     {
       "name": "showpiece",
       "source": "./",
-      "description": "Guides an agent through a staged UI/UX design workflow (brief, direction, concept comparison, build, review) with checklists, templates and optional browser-based measurement. Use when designing or reviewing a web interface, landing page or visual direction, or when a design needs to look intentional rather than generic."
+      "description": "Guides an agent through five stages of UI/UX design for web screens (brief, scout, concepts, build, review) with gate scripts and templates. The user picks one of two or three drawn concepts before anything is built, and the review measures the rendered page in a real browser; a review without a browser is reported as not done, never as a pass. Use when designing or reviewing a web interface, landing page or visual direction, or when a design needs to look intentional rather than generic."
     }
   ]
 }

@@ -1,6 +1,6 @@
 ---
 name: showpiece
-description: Guides an agent through a staged UI/UX design workflow (brief, direction, concept comparison, build, review) with checklists, templates and optional browser-based measurement. Use when designing or reviewing a web interface, landing page or visual direction, or when a design needs to look intentional rather than generic.
+description: Guides an agent through five stages of UI/UX design for web screens (brief, scout, concepts, build, review) with gate scripts and templates. The user picks one of two or three drawn concepts before anything is built, and the review measures the rendered page in a real browser; a review without a browser is reported as not done, never as a pass. Use when designing or reviewing a web interface, landing page or visual direction, or when a design needs to look intentional rather than generic.
 ---
 
 # showpiece
@@ -46,7 +46,7 @@ A job is a set of screens whose direction is decided together: one landing page,
   chosen/          concepts  a copy of the chosen concept
   ASSET-ORDER.md   build     assets the user must supply (only when some are missing)
   REVIEW.md        review    results and what is left
-  captures/        review    screenshots of the built screens (never commit)
+  captures/        review    screenshots of the built screens, and of existing ones from brief (never commit)
 ```
 
 Start each file from its template: [BRIEF.md](templates/BRIEF.md), [REFERENCES.md](templates/REFERENCES.md), [DIRECTION.md](templates/DIRECTION.md), [direction.json](templates/direction.json), [REVIEW.md](templates/REVIEW.md). Keep the `##` headings exactly as they are, because the gate finds sections by heading. The text under a heading may be in the user's language.
@@ -72,6 +72,8 @@ node <skill dir>/scripts/gate.mjs <stage> <job dir>
 - **Exit 1** prints one `MISSING <file>#<section>` line per gap and then `GO BACK TO: <stage>`. Stop. Tell the user what is missing and that you are going back to that stage, then go back and do that stage's work. Never fill a section with filler just to pass. A section counts as empty while it still contains `_TODO_` or holds nothing but HTML comments.
 - **Exit 2** means the command was wrong. Fix the stage name or the job path and run it again.
 
+Run the scripts from the root folder of the user's project: the capture and measure scripts use the Playwright installed there before any other.
+
 Brief has no gate because it is the first stage. Review only skips the gate; [stages/review.md](stages/review.md) explains how to start without the earlier files.
 
 The gate only works if you run it. Skipping it is the failure this skill exists to prevent.
@@ -95,7 +97,7 @@ Read each stage file when you reach that stage, not all at once.
 | 4. build | [stages/build.md](stages/build.md) | the code in the user's project, `ASSET-ORDER.md` when assets are missing |
 | 5. review | [stages/review.md](stages/review.md) | `REVIEW.md`, `captures/` |
 
-Each stage file opens with its gate (brief opens with "Before you ask") and ends with "Hand off", which names the next stage file.
+Each stage file opens with its gate (brief opens with "Before you ask") and ends with "Hand off", which names the next stage file. Review is the last stage, so its "Hand off" says what to tell the user instead.
 
 ## When the agent lacks a capability
 

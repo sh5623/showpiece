@@ -22,7 +22,7 @@ Ask in plain chat and stop until the user answers. Offer numbered options for th
 
 ## Fresh-context reviewer
 
-Use a sub-agent only if your Codex version offers one and the user allows it; give it the reviewer prompt and the files named in `stages/review.md`, nothing else. If you are not sure, do the separate-pass review described there.
+Use a sub-agent only if your Codex version offers one and the user allows it; give it the reviewer prompt and the files named in [stages/review.md](../../stages/review.md), nothing else. If you are not sure, do the separate-pass review described there.
 
 ## Open a local page
 

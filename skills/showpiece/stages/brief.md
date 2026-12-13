@@ -9,7 +9,7 @@ Turn the request into a filled `BRIEF.md` in the job folder while asking the use
 3. Find the facts yourself instead of asking for them:
    - **Stack.** Read `package.json` and the config files. Note the framework, the styling approach (plain CSS, CSS modules, Tailwind, CSS-in-JS), the libraries already in use, and the widths and browsers the project targets.
    - **Existing tokens.** Read the theme, the CSS custom properties and the Tailwind config for the fonts, colors, spacing and motion values already in use.
-   - **Existing screens.** If the project already has screens, run it and capture them at 1440, 768 and 390 px wide. Look at the captures before you write a single question.
+   - **Existing screens.** If the project already has screens, run it and capture them at 1440, 768 and 390 px wide into `captures/brief/` in the job folder, which the `.gitignore` lines from step 1 keep out of git. From the project's root folder, run `node <skill dir>/scripts/capture.mjs --url <local url> --out "<job dir>/captures/brief/<screen>"` once per screen. Look at the captures before you write a single question.
 4. Check the path chosen in [SKILL.md](../SKILL.md). On Existing design, do the "Existing design" section below before your first question round. On Extend, read the "Extend path" section first.
 5. Fill every section of `BRIEF.md` you can from what you found. Only the gaps become questions.
 
@@ -76,7 +76,7 @@ Use this when the project already has a direction in `.showpiece/<earlier job>/D
 
 Use this when the project already has screens with a design of their own but no `DIRECTION.md`. Write down the design that exists, then let the user decide whether to keep it.
 
-1. Use the captures from "Before you ask", and capture any existing screen you missed at 1440, 768 and 390 px wide.
+1. Use the captures from "Before you ask", and capture any existing screen you missed at 1440, 768 and 390 px wide into the same `captures/brief/` folder.
 2. Read the real values, not impressions: font families, sizes, weights and line heights; each color and where it is used; the spacing scale and the grid; transitions and animations with their durations. Take them from the code (theme, CSS custom properties, config) and from the running page (computed styles).
 3. Copy the [DIRECTION template](../templates/DIRECTION.md) and [direction.json](../templates/direction.json) into the job folder and fill them as a draft. Separate what is fixed from what is free. Fixed is what the brand sets: logo, brand typefaces, brand colors. Free is the layout, the signature move, density and motion. Say in each section which it is.
 4. In `direction.json`, list the fixed axes in `fixedAxes`: `typeVoice` when the brand typeface is fixed, `colorAnchor` when the brand colors are fixed. Put the brand accent colors in `accentColors`.

@@ -31,7 +31,7 @@ Use the question tool for choices with a short list of options (the concept pick
 
 ## Fresh-context reviewer
 
-Start a sub-agent with the reviewer prompt and only the files named in `stages/review.md`. Do not pass the conversation. If sub-agents are unavailable, run the separate-pass review described there.
+Start a sub-agent with the reviewer prompt and only the files named in [stages/review.md](../../stages/review.md). Do not pass the conversation. If sub-agents are unavailable, run the separate-pass review described there.
 
 ## Open a local page
 
