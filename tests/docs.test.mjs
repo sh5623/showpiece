@@ -1,0 +1,146 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { BRIEF_HEADINGS } from '../skills/showpiece/scripts/gate.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SKILL_DIR = path.join(ROOT, 'skills', 'showpiece');
+const STAGES = ['brief', 'scout', 'concepts', 'build', 'review'];
+const NEXT_STAGE = { brief: 'scout', scout: 'concepts', concepts: 'build', build: 'review' };
+const AGENT_TERMS = ['AskUserQuestion', 'TodoWrite', 'mcp__', 'subagent_type', 'WebFetch', 'WebSearch', 'NotebookEdit'];
+
+const toPosix = (p) => p.split(path.sep).join('/');
+
+// Repo-relative path -> file text.
+const read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8');
+
+// Stage name -> text of skills/showpiece/stages/<name>.md.
+const stageDoc = (name) => read(`skills/showpiece/stages/${name}.md`);
+
+// Drops fenced code blocks; stripCode also drops inline code spans, so examples shown as code are not read as links.
+const stripFences = (md) => md.replace(/^[ \t]*(```|~~~)[^\n]*\n[\s\S]*?^[ \t]*\1[^\n]*$/gm, '');
+const stripCode = (md) => stripFences(md).replace(/`[^`\n]*`/g, '');
+
+// "## " headings in order, outside fenced code.
+const headings = (md) => [...stripFences(md).matchAll(/^## +(.+?)\s*$/gm)].map((m) => m[1]);
+
+// Link targets (path part, no #anchor) of the markdown links in a repo-relative file.
+// Links with a scheme (https:, mailto:) and pure #anchors are left out.
+function relativeLinks(rel) {
+  const text = stripCode(read(rel));
+  const raw = [
+    ...[...text.matchAll(/\[[^\]]*\]\(\s*(<[^>]*>|[^)\s]+)(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g)].map((m) => m[1]),
+    ...[...text.matchAll(/^ {0,3}\[[^\]]+\]:\s*(<[^>]*>|\S+)/gm)].map((m) => m[1]),
+  ];
+  const out = [];
+  for (let target of raw) {
+    if (target.startsWith('<')) target = target.slice(1, -1);
+    if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('#')) continue;
+    target = target.split('#')[0];
+    if (target) out.push(target);
+  }
+  return out;
+}
+
+// Repo-relative paths of every .md file under skills/showpiece/.
+function skillMarkdownFiles() {
+  const out = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.endsWith('.md')) out.push(toPosix(path.relative(ROOT, p)));
+    }
+  };
+  walk(SKILL_DIR);
+  return out.sort();
+}
+
+function decode(target) {
+  try {
+    return decodeURIComponent(target);
+  } catch {
+    return target;
+  }
+}
+
+function brokenLinks() {
+  const broken = [];
+  for (const rel of skillMarkdownFiles()) {
+    for (const target of relativeLinks(rel)) {
+      if (!existsSync(path.resolve(ROOT, path.dirname(rel), decode(target)))) broken.push(`${rel} -> ${target}`);
+    }
+  }
+  return broken;
+}
+
+function agentSpecificTerms() {
+  const hits = [];
+  for (const rel of skillMarkdownFiles()) {
+    if (rel.startsWith('skills/showpiece/references/agents/')) continue;
+    const text = read(rel);
+    for (const term of AGENT_TERMS) if (text.includes(term)) hits.push(`${rel}: ${term}`);
+  }
+  return hits;
+}
+
+// Code spans that name a stage file which now exists. Such pointers must become real links once the file is there.
+function codeSpanStagePointers() {
+  const hits = [];
+  for (const rel of skillMarkdownFiles()) {
+    for (const m of stripFences(read(rel)).matchAll(/`((?:stages\/)?(?:brief|scout|concepts|build|review)\.md)`/g)) {
+      if (existsSync(path.join(ROOT, path.dirname(rel), m[1]))) hits.push(`${rel}: ${m[1]}`);
+    }
+  }
+  return hits;
+}
+
+test('every relative link in skills/showpiece/**/*.md resolves to a file', () => {
+  assert.deepEqual(brokenLinks(), []);
+});
+
+test('SKILL.md names the five paths and all five stage files', () => {
+  const t = read('skills/showpiece/SKILL.md');
+  for (const p of ['New screen', 'Extend', 'Existing design', 'Review only', 'Fast']) assert.ok(t.includes(p), p);
+  for (const s of STAGES) assert.ok(t.includes(`stages/${s}.md`), s);
+});
+
+test('SKILL.md states the non-negotiables', () => {
+  const t = read('skills/showpiece/SKILL.md');
+  assert.match(t, /never build before the user has picked a concept/i);
+  assert.match(t, /scripts\/gate\.mjs/);
+});
+
+test('SKILL.md stays under 200 lines', () => {
+  assert.ok(read('skills/showpiece/SKILL.md').split('\n').length < 200);
+});
+
+test('brief.md caps the interview and lists every required BRIEF heading', () => {
+  const t = stageDoc('brief');
+  assert.match(t, /at most 5 questions/i);
+  assert.match(t, /at most 3 rounds/i);
+  for (const h of BRIEF_HEADINGS) assert.ok(t.includes(h), h);
+});
+
+test('each stage doc opens with its gate section and ends with Hand off naming the next stage file', () => {
+  const present = STAGES.filter((s) => existsSync(path.join(SKILL_DIR, 'stages', `${s}.md`)));
+  assert.ok(present.includes('brief'));
+  for (const name of present) {
+    const t = stageDoc(name);
+    const hs = headings(t);
+    assert.equal(hs[0], name === 'brief' ? 'Before you ask' : 'Gate', `${name}.md first section`);
+    assert.equal(hs.at(-1), 'Hand off', `${name}.md last section`);
+    const next = NEXT_STAGE[name];
+    if (next) assert.ok(t.slice(t.lastIndexOf('\n## Hand off')).includes(`${next}.md`), `${name}.md Hand off names ${next}.md`);
+  }
+});
+
+test('a stage file named in a code span is a real link once that file exists', () => {
+  assert.deepEqual(codeSpanStagePointers(), []);
+});
+
+test('skill docs name no agent-specific tools', () => {
+  assert.deepEqual(agentSpecificTerms(), []);
+});
