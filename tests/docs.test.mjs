@@ -98,6 +98,17 @@ function codeSpanStagePointers() {
   return hits;
 }
 
+// Code spans that name a library data file which now exists. Like stage files, these pointers must be real links.
+function codeSpanLibraryDataPointers() {
+  const hits = [];
+  for (const rel of skillMarkdownFiles()) {
+    for (const m of stripFences(read(rel)).matchAll(/`((?:\.\.\/)?(?:library\/)?(moods|type-atlas)\.json)`/g)) {
+      if (existsSync(path.join(SKILL_DIR, 'library', `${m[2]}.json`))) hits.push(`${rel}: ${m[1]}`);
+    }
+  }
+  return hits;
+}
+
 test('every relative link in skills/showpiece/**/*.md resolves to a file', () => {
   assert.deepEqual(brokenLinks(), []);
 });
@@ -142,6 +153,10 @@ test('a stage file named in a code span is a real link once that file exists', (
   assert.deepEqual(codeSpanStagePointers(), []);
 });
 
+test('a library data file named in a code span is a real link once that file exists', () => {
+  assert.deepEqual(codeSpanLibraryDataPointers(), []);
+});
+
 test('skill docs name no agent-specific tools', () => {
   assert.deepEqual(agentSpecificTerms(), []);
 });
@@ -157,6 +172,13 @@ test('concepts.md names the values and commands the concepts check expects', () 
   // The scan runs on each concept folder, never on concepts/ itself, which also holds the generated board.
   assert.ok(t.includes('slop-scan.mjs <job dir>/concepts/<id>/ --json'));
   assert.ok(!t.includes('<job dir>/concepts/ --json'));
+});
+
+test('concepts.md tells how to choose type from the atlas', () => {
+  const t = stageDoc('concepts');
+  for (const s of ['pick-type.mjs', '--script hangul', '](../library/type-atlas.json)', '](../library/moods.json)', 'Mood words', 'Languages', '`fonts`', 'DIRECTION.md']) assert.ok(t.includes(s), s);
+  assert.match(t, /paid font/i);
+  assert.match(t, /letter-spacing/i);
 });
 
 test('scout.md starts with its gate and covers the three source tiers and the card fields', () => {
@@ -217,8 +239,8 @@ test('color.md states mood-first, three roles, 60-30-10 with reason-if-different
   assert.ok(t.includes('60-30-10'));
   assert.match(t, /write (down )?the reason/i);
   assert.ok(t.includes('OKLCH'));
-  // The mood words come from moods.json, which the type atlas task adds; until then it is named, not linked.
-  assert.ok(t.includes('moods.json'));
+  // The mood vocabulary is shared with the type atlas.
+  assert.match(t, /\]\(moods\.json\)/);
 });
 
 test('resources.md grades every listed library and bundles no code', () => {

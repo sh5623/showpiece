@@ -1,0 +1,18 @@
+[
+  { "id": "elegant", "label": "Elegant: refined, graceful, poised", "near": ["luxurious", "editorial", "calm"] },
+  { "id": "sweet", "label": "Sweet: dessert, candy, cute", "near": ["playful", "friendly", "handmade"] },
+  { "id": "energetic", "label": "Energetic: lively, sunny, upbeat", "near": ["bold-statement", "playful", "retro"] },
+  { "id": "futuristic", "label": "Futuristic: space, technology, tomorrow", "near": ["technical", "cinematic", "minimal"] },
+  { "id": "bold-statement", "label": "Bold statement: one loud word, a headline that shouts", "near": ["energetic", "cinematic", "retro"] },
+  { "id": "calm", "label": "Calm: quiet, slow, restful", "near": ["minimal", "elegant", "friendly"] },
+  { "id": "playful", "label": "Playful: fun, games, cheeky", "near": ["sweet", "friendly", "energetic"] },
+  { "id": "trustworthy", "label": "Trustworthy: reliable, official, steady", "near": ["minimal", "technical", "calm"] },
+  { "id": "editorial", "label": "Editorial: magazine, essay, news", "near": ["elegant", "cinematic", "minimal"] },
+  { "id": "technical", "label": "Technical: code, data, precise", "near": ["futuristic", "minimal", "trustworthy"] },
+  { "id": "luxurious", "label": "Luxurious: premium, fashion, perfume", "near": ["elegant", "cinematic", "editorial"] },
+  { "id": "friendly", "label": "Friendly: warm, approachable, everyday", "near": ["playful", "sweet", "calm"] },
+  { "id": "retro", "label": "Retro: vintage, old signs, nostalgic", "near": ["handmade", "energetic", "editorial"] },
+  { "id": "minimal", "label": "Minimal: plain, reduced, quiet structure", "near": ["calm", "technical", "trustworthy"] },
+  { "id": "handmade", "label": "Handmade: handwritten, craft, personal", "near": ["retro", "sweet", "friendly"] },
+  { "id": "cinematic", "label": "Cinematic: film title, dramatic, epic", "near": ["bold-statement", "luxurious", "futuristic"] }
+]

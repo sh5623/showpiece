@@ -6,7 +6,7 @@ How to build a palette for a direction. Start from the mood, give each color one
 
 ### 1. Mood first, then the palette
 
-Decide the mood before you pick a single color. Use the mood words from `Mood words` in `BRIEF.md`, and use the same mood vocabulary as the type atlas, `moods.json` in this folder, so the type and the colors of a concept answer the same words.
+Decide the mood before you pick a single color. Use the mood words from `Mood words` in `BRIEF.md`, and use the same mood vocabulary as the [type atlas](type-atlas.json), [moods.json](moods.json) in this folder, so the type and the colors of a concept answer the same words.
 
 - **When to use:** always, on every concept.
 - **When not to:** when the brand colors are fixed (`colorAnchor` in `fixedAxes`). Then the mood shapes only the support color, the proportions and where the accent appears.

@@ -56,6 +56,23 @@ Pick the motion level from `Users and frequency` in `BRIEF.md`: a tool used ever
 - A screen used every day gets a quiet move: `type-led`, or a small `product-demo`. Keep `scroll-narrative` for pages seen once.
 - If `Assets` in `BRIEF.md` lacks what a type needs (photos, video, 3D), pick a type that code alone can do, or show an approximation that says so.
 
+## Choose type from the atlas
+
+The [type atlas](../library/type-atlas.json) lists free fonts by mood. Each entry gives the font's role (`display`, `body` or `label`), its scripts, a scene where it works, when to avoid it, the body fonts that pair with it, a Hangul partner, its license and one line on how to load it. The mood ids and their near moods are in [moods.json](../library/moods.json), the same words the [color guide](../library/color.md) starts from.
+
+1. Match each of the `Mood words` in `BRIEF.md` to the closest mood id in [moods.json](../library/moods.json), by its label.
+2. Run the type picker for that mood and the role you need:
+
+   ```
+   node <skill dir>/scripts/pick-type.mjs --mood <id> --role display
+   ```
+
+   Add `--script latin` or `--script hangul` to keep only fonts with those letters, and `--json` for the full entries. Fonts come best first, and fonts marked overused, which are common in generated pages, come last. When no font carries the mood, the picker widens once through the mood's near moods and says so. Exit 1 means no font fits even then; exit 2 means the command was wrong.
+3. Give each concept a different pairing: its own display font, a body font from that entry's `pairsWith`, and a `label` font only when the concept needs a third face. Pick an overused font only with a reason, and write the reason next to it in `fonts`. Load each font the way its `load` line says; a font stylesheet link is fine in a concept page.
+4. When `Languages` in `BRIEF.md` includes Korean, every concept needs a Hangul display font as well. Run the picker again with `--script hangul`, or take the `hangulCounterpart` of the Latin display font, and pick a body font that has Hangul.
+5. When a reference uses a paid font, never use the paid font. Pick the closest free font from the atlas and write it in `fonts` in `concept.json` with the corrections that bring it closer, for example `"display": "Anton, letter-spacing 0.02em, weight 400 (closest free font to the reference's paid face)"`.
+6. When nothing in the atlas fits, you may use a free font from outside it. Open its license at the official source first, the font's own repository or its Google Fonts entry, and use it only under OFL-1.1, Apache-2.0, MIT or Ubuntu-1.0. When that concept is chosen, write the font, its license and the source you checked under `Type` in `DIRECTION.md`.
+
 ## Draw the concepts
 
 1. Give each concept a short id such as `a`, `b` and `c`, and draw it as `concepts/<id>/index.html` in the job folder. Design from the brief and the references. The pattern scan comes after the concepts exist, not while you draw.
