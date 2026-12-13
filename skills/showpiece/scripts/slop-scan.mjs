@@ -22,7 +22,7 @@ export function loadCatalog() {
 
 // A directory below the scanned root that is never scanned.
 function skipDir(dir) {
-  const parts = dir.split(path.sep);
+  const parts = path.resolve(dir).split(path.sep);
   const name = parts[parts.length - 1];
   return SKIP_DIRS.has(name) || (JOB_SKIP.has(name) && parts[parts.length - 3] === '.showpiece');
 }
@@ -78,7 +78,10 @@ export function scan(paths, opts = {}) {
   const files = [];
   for (const p of paths) collect(p, files);
   const findings = [];
+  const seen = new Set();
   for (const file of files) {
+    if (seen.has(path.resolve(file))) continue;
+    seen.add(path.resolve(file));
     const text = readFileSync(file, 'utf8');
     const ext = path.extname(file).toLowerCase();
     for (const rule of rules) {

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -17,6 +17,18 @@ for (const rule of catalog) {
   test(`${rule.id}: flags hit fixture, not clean fixture`, () => {
     assert.ok(scan([fixture(`${rule.id}.hit.html`)]).some((f) => f.id === rule.id));
     assert.ok(!scan([fixture(`${rule.id}.clean.html`)]).some((f) => f.id === rule.id));
+  });
+}
+
+// Extra fixtures named <id>.<variant>.hit|clean.<ext> cover the CSS, SCSS and JSX branches.
+const variants = readdirSync(path.join(ROOT, 'tests/fixtures/slop')).filter((n) => /^[a-z-]+\.[a-z]+\.(hit|clean)\.[a-z]+$/.test(n));
+test('variant fixtures exist for css and jsx branches', () => {
+  assert.ok(variants.length >= 9);
+});
+for (const name of variants) {
+  const [id, , kind] = name.split('.');
+  test(`${id}: variant fixture ${name} is ${kind === 'hit' ? 'flagged' : 'not flagged'}`, () => {
+    assert.equal(scan([fixture(name)]).some((f) => f.id === id), kind === 'hit');
   });
 }
 
@@ -69,6 +81,24 @@ test('findings carry a 1-based line number and an excerpt under 160 chars', () =
 });
 
 const run = (args, cwd) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', cwd });
+
+test('overlapping input paths do not duplicate findings', () => {
+  const one = scan([fixture('gradient-text.hit.html')]);
+  const dir = path.dirname(fixture('gradient-text.hit.html'));
+  const both = scan([dir, fixture('gradient-text.hit.html'), dir]).filter((f) => f.id === 'gradient-text' && f.file.endsWith('gradient-text.hit.html'));
+  assert.equal(both.length, one.length);
+});
+
+test('job refs/captures are skipped when the root is given as a relative path', () => {
+  const job = path.join(tmp(), '.showpiece', 'my job');
+  mkdirSync(path.join(job, 'refs'), { recursive: true });
+  mkdirSync(path.join(job, 'captures'), { recursive: true });
+  writeFileSync(path.join(job, 'refs', 'x.html'), '<i style="transition: all 1s"></i>');
+  writeFileSync(path.join(job, 'captures', 'x.html'), '<i style="transition: all 1s"></i>');
+  const r = run(['.'], job);
+  assert.equal(r.status, 0);
+  assert.equal(run(['..'], path.join(job, 'refs')).status, 0);
+});
 
 test('CLI --json prints only an array, exits 1 on findings and 0 on none', () => {
   const hit = run([fixture('gradient-text.hit.html'), '--json'], tmpdir());
