@@ -158,3 +158,22 @@ test('concepts.md names the values and commands the concepts check expects', () 
   assert.ok(t.includes('slop-scan.mjs <job dir>/concepts/<id>/ --json'));
   assert.ok(!t.includes('<job dir>/concepts/ --json'));
 });
+
+test('scout.md starts with its gate and covers the three source tiers and the card fields', () => {
+  const t = read('skills/showpiece/stages/scout.md');
+  assert.match(t, /gate\.mjs scout/);
+  for (const s of ['User-provided','Live sites','No references']) assert.ok(t.includes(s));
+  for (const f of ['Signature','Structure','Type','Color','Motion','In our product']) assert.ok(t.includes(f));
+  assert.match(t, /never use a reference you have not opened/i);
+});
+
+test('reference-sources.md lists access for every source and includes the owner-added ones', () => {
+  const t = read('skills/showpiece/library/reference-sources.md');
+  for (const s of ['httpster','Really Good Emails','Savee','Siteinspire','Minimal Gallery']) assert.ok(t.includes(s));
+  assert.match(t, /Verified on \d{4}-\d{2}-\d{2}/);
+});
+
+test('asset-sources.md lists Lummi and Melius with cautions', () => {
+  const t = read('skills/showpiece/library/asset-sources.md');
+  for (const s of ['Lummi','Melius','AI-generated','user approval']) assert.ok(t.includes(s));
+});

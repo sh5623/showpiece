@@ -95,5 +95,5 @@ Use this when the project already has screens with a design of their own but no 
    `<skill dir>` is the folder that holds `SKILL.md`, one level above this file. It must print `OK scout`. Each `MISSING BRIEF.md#<section>` line is a section to fill: from what you found, from a question if you have a round left, or as a marked assumption.
 2. Tell the user in a few lines what the brief says, and list the assumptions.
 3. Go to the next stage:
-   - **New screen** and **Fast:** read `scout.md` in this folder.
+   - **New screen** and **Fast:** read [scout.md](scout.md) in this folder.
    - **Extend**, and **Existing design** when the user chose to keep: read [concepts.md](concepts.md) in this folder.

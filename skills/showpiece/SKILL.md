@@ -89,7 +89,7 @@ Read each stage file when you reach that stage, not all at once.
 | Stage | File | Produces |
 |---|---|---|
 | 1. brief | [stages/brief.md](stages/brief.md) | `BRIEF.md` |
-| 2. scout | `stages/scout.md` | `REFERENCES.md`, `refs/` |
+| 2. scout | [stages/scout.md](stages/scout.md) | `REFERENCES.md`, `refs/` |
 | 3. concepts | [stages/concepts.md](stages/concepts.md) | `concepts/`, `DIRECTION.md`, `direction.json`, `chosen/` |
 | 4. build | `stages/build.md` | the code in the user's project |
 | 5. review | `stages/review.md` | `REVIEW.md`, `captures/` |
