@@ -29,6 +29,24 @@ async function fontsReady(page) {
   for (const frame of page.frames()) await frame.evaluate(() => document.fonts.ready);
 }
 
+// Opens a page and keeps every request that failed, so no picture is taken with fallback fonts.
+async function open(browser, url, options) {
+  const page = await browser.newPage(options);
+  const failed = [];
+  page.on('requestfailed', (r) => failed.push(r.url()));
+  page.on('response', (r) => {
+    if (r.status() >= 400) failed.push(r.url());
+  });
+  await page.goto(url, { waitUntil: 'networkidle' });
+  return { page, failed };
+}
+
+function stopOnFailed(failed) {
+  if (failed.length === 0) return;
+  const more = failed.length > 1 ? ` and ${failed.length - 1} more` : '';
+  throw new Error(`Could not load ${failed[0]}${more}. Check the network and run again.`);
+}
+
 // Takes a screenshot with each setting in turn until the file fits under MAX_BYTES.
 async function shootUnderLimit(file, settings, shoot) {
   for (const s of settings) {
@@ -42,12 +60,12 @@ async function shootUnderLimit(file, settings, shoot) {
 async function boardImage(browser, boardFile) {
   // The board is taken 1440 wide; a narrower window is the fallback when the file is too big.
   return shootUnderLimit(BOARD_PNG, [{ width: 1440 }, { width: 1280 }, { width: 1120 }], async ({ width }) => {
-    const page = await browser.newPage({ viewport: { width, height: VIEW_H } });
+    const { page, failed } = await open(browser, pathToFileURL(boardFile).href, { viewport: { width, height: VIEW_H } });
     try {
-      await page.goto(pathToFileURL(boardFile).href, { waitUntil: 'networkidle' });
       await fontsReady(page);
       await page.waitForTimeout(SETTLE_MS);
       await fontsReady(page);
+      stopOnFailed(failed);
       await page.screenshot({ path: BOARD_PNG });
     } finally {
       await page.close();
@@ -90,11 +108,11 @@ async function capturesImage(browser, tmp) {
   writeFileSync(sheet, sheetHtml(shots));
   // Sharper on high-density screens when it fits; plainer pixels when it does not.
   return shootUnderLimit(CAPTURES_PNG, [{ scale: 2 }, { scale: 1.5 }, { scale: 1 }], async ({ scale }) => {
-    const page = await browser.newPage({ viewport: { width: 1440, height: 600 }, deviceScaleFactor: scale });
+    const { page, failed } = await open(browser, pathToFileURL(sheet).href, { viewport: { width: 1440, height: 600 }, deviceScaleFactor: scale });
     try {
-      await page.goto(pathToFileURL(sheet).href, { waitUntil: 'load' });
       await page.evaluate(() => Promise.all([...document.images].map((img) => img.decode())));
       await fontsReady(page);
+      stopOnFailed(failed);
       await page.locator('main').screenshot({ path: CAPTURES_PNG });
     } finally {
       await page.close();
