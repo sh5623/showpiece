@@ -216,6 +216,20 @@ test('CLI exits 2 on bad usage', () => {
   assert.equal(run(dir, dir).status, 2);
 });
 
+test('CLI exits 2 with one line when the job folder is missing or is a file', () => {
+  const missing = path.join(os.tmpdir(), 'showpiece-no-such-job', '독서 모임');
+  for (const args of [[missing], [missing, '--extend'], [missing, '--fixed', 'typeVoice']]) {
+    const r = run(...args);
+    assert.equal(r.status, 2, args.join(' '));
+    assert.equal(r.stdout, '', args.join(' '));
+    assert.equal(r.stderr, `job folder not found: ${missing}\n`, args.join(' '));
+  }
+  const file = path.join(makeConceptJob([conceptA(), conceptB()]), 'REFERENCES.md');
+  const r = run(file);
+  assert.equal(r.status, 2);
+  assert.equal(r.stderr, `job folder not found: ${file}\n`);
+});
+
 test('the shipped concept.json template names every field and fails the check until filled', () => {
   const t = JSON.parse(readFileSync(path.join(SKILL, 'templates', 'concept.json'), 'utf8'));
   // commonPatterns is left out on purpose: the pattern scan adds it, and until then the board says "Not scanned".

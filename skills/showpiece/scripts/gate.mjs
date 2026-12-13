@@ -1,6 +1,6 @@
 // Stage gate: checks that the files a stage needs are filled in.
-// Usage: node gate.mjs <scout|concepts|build|review> <jobDir>   (exit 0 pass, 1 missing, 2 usage)
-import { existsSync, readFileSync } from 'node:fs';
+// Usage: node gate.mjs <scout|concepts|build|review> <jobDir>   (exit 0 pass, 1 missing, 2 usage or no job folder)
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { isMain } from './lib/is-main.mjs';
 import { parseSections, isFilled, stripComments } from './lib/md.mjs';
@@ -84,7 +84,13 @@ function main(argv) {
     process.stderr.write(`usage: node gate.mjs <${STAGES.join('|')}> <jobDir>\n`);
     return 2;
   }
-  const r = checkGate(stage, path.resolve(jobDir));
+  const dir = path.resolve(jobDir);
+  // A wrong path is a wrong command, not a brief to go back to.
+  if (!statSync(dir, { throwIfNoEntry: false })?.isDirectory()) {
+    process.stderr.write(`job folder not found: ${dir}\n`);
+    return 2;
+  }
+  const r = checkGate(stage, dir);
   if (r.ok) {
     process.stdout.write(`OK ${stage}\n`);
     return 0;

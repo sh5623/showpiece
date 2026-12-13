@@ -113,6 +113,21 @@ test('CLI exits 0 / 1 / 2 and prints MISSING and GO BACK TO lines', () => {
   assert.equal(run('scout').status, 2);
 });
 
+test('CLI exits 2 with one line when the job folder is missing or is a file', () => {
+  const run = (...args) => spawnSync(process.execPath, [GATE, ...args], { encoding: 'utf8' });
+  const missing = path.join(os.tmpdir(), 'showpiece-no-such-job', '독서 모임');
+  for (const stage of ['scout', 'review']) {
+    const r = run(stage, missing);
+    assert.equal(r.status, 2, stage);
+    assert.equal(r.stdout, '', stage);
+    assert.equal(r.stderr, `job folder not found: ${missing}\n`, stage);
+  }
+  const file = path.join(makeJob({ 'BRIEF.md': filledBrief() }), 'BRIEF.md');
+  const r = run('scout', file);
+  assert.equal(r.status, 2);
+  assert.equal(r.stderr, `job folder not found: ${file}\n`);
+});
+
 test('shipped templates fail their own gate until filled', () => {
   assert.equal(checkGate('scout', makeJob({ 'BRIEF.md': readTemplate('BRIEF.md') })).missing.length, 13);
   const d = checkGate('build', makeJob({ 'BRIEF.md': filledBrief(), 'REFERENCES.md': CARD, 'DIRECTION.md': readTemplate('DIRECTION.md'), 'direction.json': readTemplate('direction.json'), 'chosen/index.html': 'x' }));

@@ -1,7 +1,7 @@
 // Concepts check: are the concepts far enough apart, and the comparison board that shows them.
 // Usage: node concepts-check.mjs <jobDir> [--fixed typeVoice,colorAnchor] [--extend]
-//   exit 0 pass (prints the board path), 1 problems (prints them, writes no board), 2 usage
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+//   exit 0 pass (prints the board path), 1 problems (prints them, writes no board), 2 usage or no job folder
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './lib/is-main.mjs';
@@ -221,6 +221,10 @@ function main(argv) {
     return 2;
   }
   const jobDir = path.resolve(args.positional[0]);
+  if (!statSync(jobDir, { throwIfNoEntry: false })?.isDirectory()) {
+    process.stderr.write(`job folder not found: ${jobDir}\n`);
+    return 2;
+  }
   let fixedAxes = args.fixed;
   if (fixedAxes === null) {
     const r = fixedAxesFromDirection(jobDir);
