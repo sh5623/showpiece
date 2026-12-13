@@ -36,7 +36,12 @@ function readFrontMatter(rel, root = ROOT) {
   const fm = {};
   for (const line of m[1].split(/\r?\n/)) {
     const kv = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
-    if (kv) fm[kv[1]] = kv[2].trim();
+    if (!kv) continue;
+    let v = kv[2].trim();
+    const quoted = /^(["']).*\1$/.test(v);
+    if (quoted) v = v.slice(1, -1);
+    else assert.ok(!/: /.test(v) && !/ #/.test(v), `${rel}: unquoted value of "${kv[1]}" contains ": " or " #" and is invalid YAML`);
+    fm[kv[1]] = v;
   }
   return fm;
 }
