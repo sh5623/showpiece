@@ -1,0 +1,25 @@
+{
+  "id": "",
+  "name": "",
+  "oneLiner": "",
+  "axes": {
+    "layout": "",
+    "typeVoice": "",
+    "colorAnchor": "",
+    "wowType": "",
+    "density": "",
+    "motionLevel": ""
+  },
+  "wow": "",
+  "references": [],
+  "fonts": {
+    "display": "",
+    "body": "",
+    "label": ""
+  },
+  "colors": {
+    "base": "",
+    "support": "",
+    "accent": ""
+  }
+}

@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BRIEF_HEADINGS } from '../skills/showpiece/scripts/gate.mjs';
+import { AXES, MOTION_LEVELS, WOW_TYPES } from '../skills/showpiece/scripts/concepts-check.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKILL_DIR = path.join(ROOT, 'skills', 'showpiece');
@@ -143,4 +144,14 @@ test('a stage file named in a code span is a real link once that file exists', (
 
 test('skill docs name no agent-specific tools', () => {
   assert.deepEqual(agentSpecificTerms(), []);
+});
+
+test('concepts.md never tells the agent to read slop-catalog', () => {
+  assert.ok(!read('skills/showpiece/stages/concepts.md').includes('slop-catalog'));
+});
+
+test('concepts.md names the values and commands the concepts check expects', () => {
+  const t = stageDoc('concepts');
+  for (const v of [...AXES, ...WOW_TYPES, ...MOTION_LEVELS]) assert.ok(t.includes('`' + v + '`'), v);
+  for (const s of ['concepts-check.mjs', '--extend', 'slop-scan.mjs', 'commonPatterns', 'acceptedPatterns', 'fixedAxes', 'chosen/']) assert.ok(t.includes(s), s);
 });

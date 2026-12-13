@@ -1,0 +1,167 @@
+# Stage 3: concepts
+
+Draw two or three concepts that really differ, show them side by side, and let the user pick one in their own words. The pick becomes `DIRECTION.md`, `direction.json` and a copy in `chosen/`, and the build and review stages hold the code to them.
+
+## Gate
+
+Run the concepts gate on the job folder:
+
+```
+node <skill dir>/scripts/gate.mjs concepts <job dir>
+```
+
+`<skill dir>` is the folder that holds `SKILL.md`, one level above this file. Quote `<job dir>`. It must print `OK concepts`. On exit 1, tell the user what is missing and go back to the stage it names, as "Gates" in [SKILL.md](../SKILL.md) describes.
+
+Then read `BRIEF.md` and `REFERENCES.md` in the job folder. On the Extend path, read the earlier `DIRECTION.md` and `direction.json` too, and follow "Extend path" below instead of drawing several concepts.
+
+## What a concept is
+
+- **Three concepts, at least two.** Each has a short name and a one-line idea.
+- **A page, not a description.** Each concept is a single HTML file that opens in a browser with nothing to install, whatever the final stack is. Keep the CSS and scripts inside the file. You may load one motion library from a CDN, no more. Concepts are quick to make and meant to be thrown away.
+- **Real content.** Fill each concept with the real content from `Functions and content` in `BRIEF.md`. No placeholder text.
+- **Scope.** The first view of the primary screen, one core section, and the states listed under `Required states` in `BRIEF.md`. The user should see the main screen and its states before choosing.
+- **The signature move works.** In its minimal form, one interaction or one scroll section really runs. The rest may be still. For heavy types such as 3D or an image sequence, show a simplified approximation, say on the page that it is one, and name the assets the final version needs.
+- **Each concept states** at least two starting references from `REFERENCES.md`, never shared with another concept; one signature move and its type; a font pairing; the three color roles; a motion level. Take one idea from each reference, never the reference whole.
+
+## Six axes
+
+Two concepts count as different only when they differ on most of these six axes. Describe each concept's value on each axis in a few words in its `concept.json`.
+
+| Axis | What it is | Values |
+|---|---|---|
+| `layout` | The big layout of the first view | Free words, for example "split screen", "single column", "full-bleed canvas". |
+| `typeVoice` | The voice of the type | Free words, for example "bookish serif", "technical mono", "quiet grotesk". |
+| `colorAnchor` | Where the palette starts from | Free words, for example "paper and ink", "one deep green", "dark canvas". |
+| `wowType` | The type of signature move | One of the six ids in "Signature move types" below. |
+| `density` | How much sits on one screen | Free words, for example "airy", "medium", "dense". |
+| `motionLevel` | How much moves | `M0` none, `M1` state changes only, `M2` one staged moment, `M3` scroll narrative. |
+
+**Distance rule.** Any two concepts must differ on at least 4 of the 6 axes. When the brand typeface or colors are fixed (`fixedAxes` in `direction.json`, written on the Existing design path), compare only the remaining free axes (`layout`, `wowType`, `density`, `motionLevel`): any two concepts must differ on at least 2 of them. When a pair falls short, redraw one of the two. Changing the words in `concept.json` without changing the page does not count.
+
+Pick the motion level from `Users and frequency` in `BRIEF.md`: a tool used every day gets `M0` or `M1`, a page seen once can take `M2` or `M3`.
+
+## Signature move types
+
+| `wowType` | What it is | Code alone? |
+|---|---|---|
+| `product-demo` | The screen works like the product itself | Yes |
+| `scroll-narrative` | A pinned section where scenes unfold as the user scrolls | Yes, but the scene material is an asset |
+| `object-3d` | A character or a 3D object | Procedural shapes only |
+| `type-led` | The letters themselves are the picture | Yes, with free fonts |
+| `material` | Material and atmosphere: photo, video, blur | Blur and gradients only |
+| `frame-break` | The page breaks its own frame | Yes |
+
+- One signature move per screen, and only the primary screen needs one.
+- It comes from the product verb in `BRIEF.md`. If the same move would make sense on another product unchanged, it is not a signature move.
+- A screen used every day gets a quiet move: `type-led`, or a small `product-demo`. Keep `scroll-narrative` for pages seen once.
+- If `Assets` in `BRIEF.md` lacks what a type needs (photos, video, 3D), pick a type that code alone can do, or show an approximation that says so.
+
+## Draw the concepts
+
+1. Give each concept a short id such as `a`, `b` and `c`, and draw it as `concepts/<id>/index.html` in the job folder. Design from the brief and the references. The pattern scan comes after the concepts exist, not while you draw.
+2. Copy the [concept.json template](../templates/concept.json) to `concepts/<id>/concept.json` and fill it:
+
+   | Field | What to write |
+   |---|---|
+   | `id` | The folder name. |
+   | `name`, `oneLiner` | The short name and the one-line idea. |
+   | `axes` | The six axis values. |
+   | `wow` | The signature move in one or two sentences: what the user does and what happens. For an approximation, add the assets the final version needs. |
+   | `references` | The starting references, each named exactly as on its `REFERENCES.md` card. When `REFERENCES.md` fills `No references` instead, the check skips this rule. |
+   | `fonts` | `display` and `body`, and `label` when a third face is used. |
+   | `colors` | `base`, `support` and `accent`, as OKLCH values. |
+   | `commonPatterns` | Not yet. The pattern scan below adds it. |
+
+3. Run the concepts check:
+
+   ```
+   node <skill dir>/scripts/concepts-check.mjs <job dir>
+   ```
+
+   - **Exit 0** prints the path of the comparison board, `concepts/index.html`.
+   - **Exit 1** prints one line per problem, for example `a and b differ on 3 of 6 axes, need 4 (same: typeVoice, colorAnchor, motionLevel)`, and writes no board. Redraw the concepts, then run the check again.
+   - **Exit 2** means the command was wrong.
+
+   The check reads `fixedAxes` from `direction.json` when the job folder has one. To give them on the command line instead, add `--fixed typeVoice,colorAnchor`.
+
+## Scan for common patterns
+
+Before the user sees the board, run the pattern scan once over the concepts:
+
+```
+node <skill dir>/scripts/slop-scan.mjs <job dir>/concepts/ --json
+```
+
+For each concept, write the pattern ids the scan found in it into its `commonPatterns`, or `[]` when it found none. Do not fix them: the user chooses knowing which common patterns each concept contains. Then run the concepts check again so the board shows them. If the scan cannot run, leave `commonPatterns` out, so the board says "Not scanned", and tell the user the scan did not run.
+
+## Show the board
+
+- If you can open a local page in a browser, open `concepts/index.html` for the user. Otherwise give them its path.
+- Introduce each concept in two or three lines: its idea, its signature move and how to try it, and the common patterns the scan found in it.
+- Recommend one and say why, but do not choose. Wait for the user.
+
+## The user picks
+
+- The user picks in their own words. Keep their exact words: they go into `DIRECTION.md`.
+- A mix is fine, such as "B with A's type". Redraw the mix once, straight into `chosen/` as `chosen/index.html` with a `chosen/concept.json` that describes the mix. Show it and ask the user to confirm it before you lock the direction.
+- When `Screens` in `BRIEF.md` lists more than one screen, draw every other screen as a still concept in the chosen direction, one HTML file per screen in `chosen/` (for example `chosen/settings.html`). Show them all at once and get the user's confirmation before build, so that no screen appears for the first time in the code.
+- Never start building before the user has picked.
+
+## Extend path
+
+Use this when the job follows a direction that already exists: the Extend path, or Existing design when the user chose to keep the existing direction.
+
+1. Draw one concept of the new screens in the existing direction, with its typefaces, colors, spacing, motion budget and layout principles. Use the same layout: `concepts/<id>/index.html` and `concepts/<id>/concept.json`. In `wow`, write how the existing signature move shows up on these screens, or why these screens stay quiet.
+2. Check it:
+
+   ```
+   node <skill dir>/scripts/concepts-check.mjs <job dir> --extend
+   ```
+
+   With `--extend` the check expects exactly one concept and skips the distance and reference rules. `wow` and `index.html` are still required.
+3. Show it and ask the user to confirm it in their own words, or to say what to change.
+4. Lock the direction as below. When this job folder has no `DIRECTION.md` yet, first copy the earlier job's `DIRECTION.md` and `direction.json` into it. Add the user's words about the new concept to `User's choice`.
+
+## Lock the direction
+
+Once the user has picked:
+
+1. Copy the chosen concept folder to `chosen/` in the job folder, so that it holds `chosen/index.html` and `chosen/concept.json`. For a mix, `chosen/` already holds the redrawn mix.
+2. Copy the [DIRECTION template](../templates/DIRECTION.md) to `DIRECTION.md` and fill every section:
+
+   | Section | What to write |
+   |---|---|
+   | User's choice | The user's words, verbatim, each line starting with `> `. |
+   | Chosen concept | The concept id and name, its one-line idea, and the path of the copy, `chosen/index.html`. |
+   | Signature move | One sentence. |
+   | Type | The font pairing with sizes, weights and line heights, and how each font is loaded: install method and license. |
+   | Color roles | Base, support and accent, each with its OKLCH value and where it is used. |
+   | Scale and spacing | The type scale and the spacing steps. |
+   | Motion budget | The motion level, what moves and for how long (reactions within 400 ms), and what remains under `prefers-reduced-motion`. |
+   | Layout principles | The layout rules every screen keeps. |
+   | Accepted patterns | The common patterns of the chosen concept that the user accepted, each with the reason. Write "None" when there are none. |
+   | Not doing | What this direction leaves out on purpose, including the common patterns the user did not accept. |
+
+3. Copy the [direction.json template](../templates/direction.json) to `direction.json` and fill it:
+
+   | Field | What to write |
+   |---|---|
+   | `accentColors` | The accent color values, starting with `colors.accent` of the chosen concept. |
+   | `acceptedPatterns` | The ids from the chosen concept's `commonPatterns` that the user accepted. |
+   | `fixedAxes` | `typeVoice` when the brand typeface is fixed, `colorAnchor` when the brand colors are fixed, `[]` when neither is. |
+   | `primaryScreen` | The primary screen named under `Screens` in `BRIEF.md`. |
+   | `headingRatioMin`, `headingLineHeightMax`, `motionMaxMs`, `accentAreaWarn`, `widths` | Keep the defaults unless the direction needs other numbers, and give the reason in `DIRECTION.md`. |
+
+4. When the chosen concept and `DIRECTION.md` disagree later, the concept decides how things look and `BRIEF.md` decides what the screen shows.
+
+## Hand off
+
+1. Run the build gate on the job folder:
+
+   ```
+   node <skill dir>/scripts/gate.mjs build <job dir>
+   ```
+
+   It must print `OK build`. Each `MISSING` line names a file or section to finish. Never fill one with filler just to pass.
+2. Tell the user in a few lines the chosen direction, its signature move and the patterns they accepted.
+3. Go to the next stage: read `build.md` in this folder.

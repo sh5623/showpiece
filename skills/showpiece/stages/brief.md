@@ -96,4 +96,4 @@ Use this when the project already has screens with a design of their own but no 
 2. Tell the user in a few lines what the brief says, and list the assumptions.
 3. Go to the next stage:
    - **New screen** and **Fast:** read `scout.md` in this folder.
-   - **Extend**, and **Existing design** when the user chose to keep: read `concepts.md` in this folder.
+   - **Extend**, and **Existing design** when the user chose to keep: read [concepts.md](concepts.md) in this folder.
