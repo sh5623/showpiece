@@ -1,0 +1,14 @@
+{
+  "name": "showpiece",
+  "version": "0.1.0",
+  "description": "An Agent-Skills-format UI/UX design skill and Claude Code plugin.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}
