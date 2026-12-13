@@ -190,7 +190,7 @@
         <p class="temp"><span id="temp">1,222</span><span class="unit">°C</span></p>
         <dl>
           <div><dt>Status</dt><dd class="status" id="status">Peak, holding 15 min</dd></div>
-          <div><dt>Rate</dt><dd id="rate">+60 °C/h</dd></div>
+          <div><dt>Rate</dt><dd id="rate">0 °C/h</dd></div>
           <div><dt>Elapsed</dt><dd id="elapsed">9 h 42 min</dd></div>
         </dl>
       </div>
@@ -359,10 +359,12 @@
     for (const b of panel.querySelectorAll('[role="radio"]')) b.setAttribute('aria-checked', String(b.dataset.state === next));
     const now = NOW[next];
     const v = actualAt(now, next);
-    const rate = (v - actualAt(now - 1 / 3, next)) * 3;
+    // The slope the kiln is on at this moment, so a kiln holding at its peak reads 0.
+    const rate = (actualAt(now + 1 / 60, next) - v) * 60;
+    const sign = Math.round(rate) > 0 ? '+' : Math.round(rate) < 0 ? '−' : '';
     document.getElementById('temp').textContent = fmt(v);
     document.getElementById('status').textContent = typeof STATUS[next] === 'function' ? STATUS[next]() : STATUS[next];
-    document.getElementById('rate').textContent = (rate >= 0 ? '+' : '−') + fmt(Math.abs(rate)) + ' °C/h';
+    document.getElementById('rate').textContent = sign + fmt(Math.abs(rate)) + ' °C/h';
     document.getElementById('elapsed').textContent = span(now);
     document.getElementById('msg-time').textContent = clock(now);
     document.getElementById('msg').textContent = MESSAGES[next]();
