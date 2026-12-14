@@ -2,22 +2,20 @@
 
 [한국어](README.ko.md)
 
-**A design skill for AI coding agents. It asks, studies real sites, draws two or three concepts, builds only the one you pick, and checks it in a browser.**
+**A design skill for AI coding agents.** It asks, studies real sites, draws two or three concepts, builds only the one you pick, and checks it in a browser.
 
 [![The showpiece landing page: the headline "Pick before it's built." next to a live concept and a note from each stage](docs/images/landing.png)](https://vibe-app-omega.vercel.app/showpiece)
 
-**[See the landing page →](https://vibe-app-omega.vercel.app/showpiece)**, made with showpiece itself · [Install](#install) · [Demo job](examples/demo-job/)
-
-**Status: pre-release.** The repository is public and the install commands work. v0.1.0 stays a pre-release until both tasks in [evals/](evals/) pass.
+**[See the landing page →](https://vibe-app-omega.vercel.app/showpiece)**, made with showpiece · [Install](#install) · [Demo job](examples/demo-job/) · Pre-release until both [evals](evals/) pass
 
 ## Why
 
-Screens an AI agent makes tend to look like they could belong to any product. Banning the usual defaults does not fix that, because the model moves on to the next most common choice. showpiece changes the order of the work instead.
+Screens an AI agent makes tend to fit any product, and banning the usual defaults only moves the model to the next common choice. showpiece changes the order of the work instead.
 
 - **Real references first.** Live sites the agent opened and measured, not a bundled style catalogue.
-- **You pick before anything is built.** Two or three working HTML concepts with your real content, side by side.
-- **One signature move that comes from the product,** not decoration that would fit any product.
-- **Checked in a real browser.** Measured at 1440, 768 and 390 px, then judged from screenshots by a reviewer who did not build it.
+- **You pick before anything is built.** Two or three working HTML concepts with your real content.
+- **One signature move that comes from the product,** not decoration that fits anything.
+- **Checked in a real browser** at 1440, 768 and 390 px, and judged by a reviewer who did not build it.
 
 ## How it works
 
@@ -26,80 +24,58 @@ Screens an AI agent makes tend to look like they could belong to any product. Ba
 | Step | What happens | Leaves |
 |---|---|---|
 | 1. `brief` | Reads your project, then asks at most 5 questions a round, each with a recommended answer | `BRIEF.md` |
-| 2. `scout` | Opens real sites and keeps 6 to 8 as cards, each with the one idea worth taking | `REFERENCES.md` |
-| 3. `concepts` | Draws 2 or 3 HTML concepts that differ on at least 4 of 6 axes, on one comparison board | `concepts/` |
+| 2. `scout` | Keeps 6 to 8 real sites as cards, each with the one idea worth taking | `REFERENCES.md` |
+| 3. `concepts` | Draws 2 or 3 HTML concepts that differ on at least 4 of 6 axes | `concepts/` |
 | 4. Pick | You choose in your own words. A mix is fine | `DIRECTION.md` |
 | 5. `build` | Builds it in your stack, signature move first, every state with sample data | your code |
-| 6. `review` | Captures, measures and scans the result, and a fresh reviewer judges it. Up to 3 rounds of fixes | `REVIEW.md` |
+| 6. `review` | Captures, measures and scans it, and a fresh reviewer judges it. Up to 3 rounds of fixes | `REVIEW.md` |
 
-Each stage starts with `scripts/gate.mjs`, which stops while a required section is still empty.
+A gate script opens each stage and stops while a required section is still empty.
 
-![The landing page at phone width, one frame per step: Ask, Scout, Draw three, You pick, Build and Check, each with the timeline at the bottom](docs/images/landing-story.png)
-
-The landing page plays these steps as one scroll story, shown here at phone width.
+![The landing page at phone width, one frame per step: Ask, Scout, Draw three, You pick, Build and Check](docs/images/landing-story.png)
 
 ![The comparison board of the demo job: three concepts for a fictional kiln sensor side by side](docs/images/concept-board.png)
 
-The comparison board from [examples/demo-job](examples/demo-job/): three concepts for Conelark, a kiln sensor made up for the demo.
-
 ![Concept A of the demo job captured at 1440, 768 and 390 px wide and set side by side](docs/images/review-captures.png)
 
-Review captures the build at the three widths, with and without reduced motion.
+From the top: the six steps as the landing page plays them on a phone, the comparison board from [examples/demo-job](examples/demo-job/), and review's captures at three widths.
 
 ## Install
 
-**Claude Code**, as a plugin inside a session:
-
 ```text
+# Claude Code, inside a session
 /plugin marketplace add sh5623/showpiece
 /plugin install showpiece@showpiece
 ```
 
-Or `npx skills add sh5623/showpiece -a claude-code` from your project folder.
-
-**Codex**
-
 ```bash
+# Claude Code or Codex, from your project folder (add -g for every project)
+npx skills add sh5623/showpiece -a claude-code
 npx skills add sh5623/showpiece -a codex
 ```
 
-Add `-g` to install for every project. Then ask for a screen as you normally would, for example "design a landing page for our kiln sensor" or "review our settings screen". In Codex you can also type `$showpiece`. More detail: [claude-code.md](skills/showpiece/references/agents/claude-code.md) · [codex.md](skills/showpiece/references/agents/codex.md).
+Then ask for a screen as you normally would, for example "design a landing page for our kiln sensor". In Codex you can also type `$showpiece`. Details: [claude-code.md](skills/showpiece/references/agents/claude-code.md) · [codex.md](skills/showpiece/references/agents/codex.md).
 
 ## Requirements
 
 - **Node 20 or later.** The scripts use only Node's standard library.
-- **Playwright with Chromium**, for the browser checks only. Nothing installs it automatically, and the agent asks before it does. Without it you get a reduced review, and the result is never called a pass.
-
-  ```bash
-  npm i -D playwright && npx playwright install chromium
-  ```
-
+- **Playwright with Chromium** for the browser checks: `npm i -D playwright && npx playwright install chromium`. The agent asks before installing it. Without it the review is reduced and never called a pass.
 - **Web access** helps scout. Without it the agent works from the references you give it.
 
 ## What it leaves in your project
 
-```text
-.showpiece/<job>/
-  BRIEF.md  REFERENCES.md  concepts/  DIRECTION.md  direction.json
-  chosen/   REVIEW.md      refs/      captures/
-```
-
-The built code goes where your project keeps its code. `refs/` and `captures/` are added to `.gitignore`. Keep `DIRECTION.md` and `direction.json` if later screens should follow the same direction.
+A job folder, `.showpiece/<job>/`, with `BRIEF.md`, `REFERENCES.md`, `concepts/`, `DIRECTION.md`, `direction.json`, `chosen/` and `REVIEW.md`. The screenshot folders `refs/` and `captures/` are added to `.gitignore`. Keep `DIRECTION.md` and `direction.json` if later screens should follow the same direction.
 
 ## What it does not do
 
-- showpiece does not generate images, video or 3D models. When an asset is missing, it writes `ASSET-ORDER.md` and builds with labeled placeholders.
+- showpiece does not generate images, video or 3D models. A missing asset goes into `ASSET-ORDER.md` and the build uses a labeled placeholder.
 - No Figma, no native mobile apps and no back end (servers, databases, sign-in).
-- It never installs Playwright or a library without asking first.
+- It installs nothing without asking first.
 
 ## Agent support
 
-| Agent | Status |
-|---|---|
-| Claude Code, Codex | Main targets |
-| Cursor, Gemini CLI (`-a cursor`, `-a gemini-cli`) | Listed by the installer; not verified end to end |
-| Other agents that read `SKILL.md` folders | Copy `skills/showpiece/`; not verified |
+Claude Code and Codex are the main targets. Cursor and Gemini CLI are listed by the installer (`-a cursor`, `-a gemini-cli`) but not verified end to end. Other agents that read `SKILL.md` folders can copy `skills/showpiece/`.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The repository ships no fonts, no third-party code and no captures of other people's sites. Before you use anything the [library](skills/showpiece/library/) names, check its current license; `REVIEW.md` records what each build brings in.
+MIT, see [LICENSE](LICENSE). The repository ships no fonts, no third-party code and no captures of other people's sites. Check the current license of anything the [library](skills/showpiece/library/) names before you use it; `REVIEW.md` records what each build brings in.
