@@ -4,9 +4,9 @@
 
 **AI 코딩 에이전트용 디자인 스킬입니다.** 묻고, 실제 사이트를 살피고, 시안 두세 개를 그린 뒤, 사용자가 고른 하나만 구현하고 브라우저로 확인합니다.
 
-[![showpiece 랜딩 페이지: «Pick before it's built.» 제목 옆에 실행 중인 시안과 단계마다의 알림 카드가 있다](docs/images/landing.png)](https://vibe-app-omega.vercel.app/showpiece)
+[![showpiece 랜딩 페이지: «Pick before it's built.» 제목 옆에 실행 중인 시안과 단계마다의 알림 카드가 있다](docs/images/landing.png)](https://seungho-apps.vercel.app/showpiece)
 
-**[랜딩 페이지 보기 →](https://vibe-app-omega.vercel.app/showpiece)** showpiece 로 만들었습니다 · [설치](#설치) · [데모 작업](examples/demo-job/) · [evals](evals/) 두 개를 통과할 때까지 프리릴리스
+**[랜딩 페이지 보기 →](https://seungho-apps.vercel.app/showpiece)** showpiece 로 만들었습니다 · [설치](#설치) · [데모 작업](examples/demo-job/) · [evals](evals/) 두 개를 통과할 때까지 프리릴리스
 
 ## 왜 만들었나
 
