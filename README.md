@@ -8,8 +8,7 @@
 
 **[See the landing page →](https://seungho-apps.vercel.app/showpiece)**, made with showpiece · [Install](#install) · [Demo job](examples/demo-job/) · [Evals](evals/)
 
-<img width="640" height="360" alt="16DEB947-C675-4565-A0C9-FD4B921C0278_4_5005_c" src="https://github.com/user-attachments/assets/1b48142a-0d8b-423f-b7a9-4be74183f28d" />
-
+https://github.com/user-attachments/assets/a058844e-c6bf-4b27-b0ed-7654d4028c04
 
 ## Why
 
