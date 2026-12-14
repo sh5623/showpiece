@@ -4,7 +4,8 @@
 //   docs/images/review-captures.png  one concept captured at 1440, 768 and 390 px, side by side
 // Usage: node scripts/make-readme-images.mjs   (from any folder; overwrites both files)
 //   exit 0 done, 1 the demo job fails the concepts check, 3 Playwright or Chromium is missing
-// Lives outside the skill folder and is not installed with it. docs/images/flow.svg is drawn by hand.
+// Lives outside the skill folder and is not installed with it. docs/images/flow.svg is drawn by hand, and
+// docs/images/landing-story.png comes from scripts/make-landing-story.mjs.
 import { mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
