@@ -39,7 +39,7 @@ Start the project's dev server as a background shell command and use its `http:/
 
 ## Playwright
 
-`capture.mjs` and `measure.mjs` exit with code 3 and print an install paragraph when Playwright or Chromium is missing. Nothing installs automatically. With the user's consent, in the project run:
+`capture.mjs` and `measure.mjs` exit with code 3 and print an install paragraph when Playwright or Chromium is missing. A project that has `@playwright/test` already has Playwright, and when only the browser is missing the paragraph names the exact command, with the Playwright version it needs. Nothing installs automatically. With the user's consent, in the project run:
 
 ```bash
 npm i -D playwright

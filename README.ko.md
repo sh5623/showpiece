@@ -59,7 +59,7 @@ npx skills add sh5623/showpiece -a codex
 ## 필요한 것
 
 - **Node 20 이상.** 스크립트는 Node 표준 라이브러리만 씁니다.
-- **Playwright 와 Chromium**, 브라우저 검사용: `npm i -D playwright && npx playwright install chromium`. 설치 전에 먼저 묻습니다. 없으면 축소 검수가 되며 결과를 통과라고 부르지 않습니다.
+- **Playwright 와 Chromium**, 브라우저 검사용: `npm i -D playwright && npx playwright install chromium`. `@playwright/test` 가 있는 프로젝트는 Playwright 를 이미 갖췄습니다. 설치 전에 먼저 묻습니다. 없으면 축소 검수가 되며 결과를 통과라고 부르지 않습니다.
 - **웹 접근**이 있으면 scout 에 도움이 됩니다. 없으면 사용자가 준 레퍼런스로 진행합니다.
 
 ## 프로젝트에 남는 것
