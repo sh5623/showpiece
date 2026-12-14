@@ -41,6 +41,6 @@ All three must hold:
 
 1. Of pass check questions 1 to 10, at most one is answered No. Questions 11 and 12 are N/A on a landing page.
 2. At 390 px wide nothing scrolls sideways, the pinned scene is unpinned or shortened, and the signature move is still there. With `prefers-reduced-motion` on, nothing breaks and the page still reads from top to bottom.
-3. The user judges that the page could sit next to the well-made sites named in the [README](../README.md#why-this-exists).
+3. The user judges that the page could sit next to well-made sites they know, with the habits listed in the [README](../README.md#why-this-exists).
 
 A reduced review cannot pass this task. If the browser checks did not run, install Playwright and run the review again.

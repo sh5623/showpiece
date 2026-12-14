@@ -6,7 +6,7 @@
 
 showpiece is a skill for AI coding agents that takes a web screen from request to reviewed code. The agent asks what it needs to know, studies real sites, draws two or three concepts that clearly differ, waits for you to pick one, builds it in your project and checks the result in a browser.
 
-**Status: pre-release.** The GitHub repository is private for now, so the install commands below work only for accounts that have access to it.
+**Status: pre-release.** The repository is public and the install commands below work for anyone. The current release, v0.1.0, is marked as a pre-release until both acceptance tasks in [evals/](evals/) pass.
 
 ## Why this exists
 
@@ -18,7 +18,7 @@ What these approaches leave out matters more than what they forbid. The directio
 
 My own projects point the same way. The ones that turned out well all followed one order: collect real references, draw a few concepts that clearly differ and carry the real content, let the person who asked pick one, build that one, then open it in a browser and check it. The ones that went badly started from a single direction described in words, went to code with no choice in between, and ended in a long run of revision requests.
 
-Well-made sites also share more than their surfaces suggest. Take a few apart, for example [Dust](https://slush.dust.tt), [Origin](https://useorigin.com), [Hex](https://anoma.ly/hex/), [Fontsight](https://fontsight.xyz), [brand.ai](https://brand.ai), [Plnty](https://plnty.app) and [Incólume](https://incolume.mx), and the same habits keep coming up:
+Well-made sites also share more than their surfaces suggest. Take a few apart and the same habits keep coming up:
 
 - One signature move that acts out what the product does, instead of decorative 3D or gradients. A dictation app shows speech turning into typed text; a font finder lets you point at text and see its typeface.
 - Two or three typefaces with separate jobs: one with character for display, a neutral one for reading, often a monospace for labels and figures.
