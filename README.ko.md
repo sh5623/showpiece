@@ -6,7 +6,7 @@
 
 [![showpiece 랜딩 페이지: «Pick before it's built.» 제목 옆에 실행 중인 시안과 단계마다의 알림 카드가 있다](docs/images/landing.png)](https://seungho-apps.vercel.app/showpiece)
 
-**[랜딩 페이지 보기 →](https://seungho-apps.vercel.app/showpiece)** showpiece 로 만들었습니다 · [설치](#설치) · [데모 작업](examples/demo-job/) · [evals](evals/) 두 개를 통과할 때까지 프리릴리스
+**[랜딩 페이지 보기 →](https://seungho-apps.vercel.app/showpiece)** showpiece 로 만들었습니다 · [설치](#설치) · [데모 작업](examples/demo-job/) · [Evals](evals/)
 
 ## 왜 만들었나
 

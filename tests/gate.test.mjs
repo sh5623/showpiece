@@ -80,8 +80,26 @@ test('concepts gate accepts a filled "No references" section instead of cards', 
 });
 test('concepts gate fails with neither cards nor a filled "No references", and goes back to scout', () => {
   const r = checkGate('concepts', makeJob({ 'BRIEF.md': filledBrief(), 'REFERENCES.md': readTemplate('REFERENCES.md') }));
-  assert.deepEqual(r.missing, ['REFERENCES.md#Adopted']);
+  assert.deepEqual(r.missing, ['REFERENCES.md#Looking for', 'REFERENCES.md#Adopted']);
   assert.equal(r.goBackTo, 'scout');
+});
+test('concepts gate asks for "Looking for" only when REFERENCES.md has that section', () => {
+  const refs = (looking) => `## Looking for\n${looking}\n\n${CARD}`;
+  const run = (text) => checkGate('concepts', makeJob({ 'BRIEF.md': filledBrief(), 'REFERENCES.md': text }));
+  assert.equal(run(refs('1. A visitor sees a parcel move before reading a sentence.')).ok, true);
+  assert.deepEqual(run(refs('<!-- three lines -->\n_TODO_')).missing, ['REFERENCES.md#Looking for']);
+  // A job started from the earlier template has no such section and still passes.
+  assert.equal(run(CARD).ok, true);
+});
+test('concepts gate allows at most two cards from the site list', () => {
+  const card = (name, from) => `### ${name}\n- Link: https://example.com, collected 2026-01-01\n- From: ${from}\n- Signature: x\n`;
+  const run = (...cards) => checkGate('concepts', makeJob({ 'BRIEF.md': filledBrief(), 'REFERENCES.md': `## Looking for\nThree lines.\n\n## Adopted\n${cards.join('\n')}` }));
+  assert.equal(run(card('a', 'site list'), card('b', 'Site list'), card('c', 'search'), card('d', 'user')).ok, true);
+  const r = run(card('a', 'site list'), card('b', 'site list'), card('c', 'site list'));
+  assert.deepEqual(r.missing, ['REFERENCES.md#Adopted (at most 2 cards from the site list, found 3)']);
+  assert.equal(r.goBackTo, 'scout');
+  // The field list copied from scout.md is not a card from the list.
+  assert.equal(run(card('a', 'user | site list | search'), card('b', 'site list'), card('c', 'site list')).ok, true);
 });
 test('build gate passes for a complete job', () => {
   assert.equal(checkGate('build', makeJob(fullJob())).ok, true);

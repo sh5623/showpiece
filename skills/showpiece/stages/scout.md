@@ -1,6 +1,6 @@
 # Stage 2: scout
 
-Find out what good looks like for this kind of screen before drawing anything. Open real sites, read how they are built, and keep 6 to 8 of them as short cards in `REFERENCES.md`, each with the one idea worth taking. When nothing is worth adopting, say why instead.
+Find out what good looks like for this kind of screen before drawing anything. Decide first what the screen needs, then open real sites, read how they are built, and keep 6 to 8 of them as short cards in `REFERENCES.md`, each with the one idea worth taking. When nothing is worth adopting, say why instead.
 
 ## Gate
 
@@ -18,13 +18,24 @@ Then:
 2. Check that the project's `.gitignore` has the line `.showpiece/*/refs/`, and add it if not. Do this before the first capture.
 3. Copy the [REFERENCES template](../templates/REFERENCES.md) into the job folder as `REFERENCES.md`.
 
+## Decide what to look for
+
+Do this before you open a link, a gallery or the site list. A reference found first gets fitted to the product afterwards; a need written first tells you which reference is worth keeping.
+
+1. From `Product verb`, `Screen purpose`, `Users and frequency` and `Screens` in `BRIEF.md`, name three design problems the primary screen has to solve.
+2. Write each as one line about the visitor and the product, with no site, effect or style in it: "a visitor should see a parcel move before reading a sentence", not "an animated map".
+3. Put the three lines under `Looking for` in `REFERENCES.md` and delete its `_TODO_` line.
+
+From here on, a site is worth opening when it might answer one of the three lines, and each adopted card says under `In our product` which line it answers. The user's own references are studied either way, because they show taste. When one of them answers none of the three, check whether a line is wrong before you set the reference aside.
+
 ## Where to look
 
-Start with what the user gave you, then add live sites until you have enough to choose from. Go without references only when neither gives you anything.
+Start with what the user gave you, look in the site list for at most two more, then add live sites until you have enough to choose from. Go without references only when none of these gives you anything.
 
 1. **User-provided.** Start with `Loved references` in `BRIEF.md` and anything else the user gives you: links, captures, links to public boards. They say the most about the user's taste. If the brief does not say what the user likes in one of them, do not ask: write your best guess on its card, starting with "Assumption:".
-2. **Live sites.** Search the web for sites that are live and in real use. Find 6 to 10 site addresses in gallery listings and write-ups, then open the sites themselves, not the gallery's thumbnails. Prefer shipped products to concept shots. [reference-sources.md](../library/reference-sources.md) lists the galleries, what each is good for, and which ones an agent can read without signing in. For a gallery you cannot read, ask the user to look and give you addresses.
-3. **No references.** When neither tier gives you anything worth adopting, because the user has none and the search is blocked or finds nothing usable, tell the user you are going ahead without references. Fill the `No references` section of `REFERENCES.md` with the reason. In the concepts stage, start the concepts far apart on the six axes in [concepts.md](concepts.md).
+2. **Site list.** [reference-sites.md](../library/reference-sites.md) holds sites that were opened and studied before, each with the principle behind its best idea. Read it only after `Looking for` is written, and follow its rules: start from its index, a card is a candidate when its principle answers one of your lines, you open the site again before you adopt it, and you adopt at most two from the list. When no card fits, adopt none. The list never replaces the search below.
+3. **Live sites.** Search the web for sites that are live and in real use. Find 6 to 10 site addresses in gallery listings and write-ups, then open the sites themselves, not the gallery's thumbnails. Prefer shipped products to concept shots. [reference-sources.md](../library/reference-sources.md) lists the galleries, what each is good for, and which ones an agent can read without signing in. For a gallery you cannot read, ask the user to look and give you addresses.
+4. **No references.** When none of these gives you anything worth adopting, because the user has none, no card in the list fits and the search is blocked or finds nothing usable, tell the user you are going ahead without references. Fill the `No references` section of `REFERENCES.md` with the reason. In the concepts stage, start the concepts far apart on the six axes in [concepts.md](concepts.md).
 
 Write search queries from the kind of product and screen, such as "court booking app" or "newsletter archive", never from names (see "Rules").
 
@@ -49,26 +60,30 @@ Read the facts from the page itself, not from memory: the font families (from th
 
 ## Adopt 6 to 8
 
-From what you opened, adopt 6 to 8. A reference earns its place only when one of its ideas would carry our content. Each concept later starts from at least two references that no other concept uses, so three concepts need six.
+From what you opened, adopt 6 to 8, of which at most two come from the site list. A reference earns its place only when one of its ideas would carry our content. Each concept later starts from at least two references that no other concept uses, so three concepts need six.
 
 Give each adopted reference a card under `## Adopted` in `REFERENCES.md`, as a `### <name>` heading followed by these fields, and delete the `_TODO_` line under `Adopted`. The concepts stage names references by the card heading, so keep each name short and unique.
 
 | Field | Write | Do not write |
 |---|---|---|
 | Name, link, date collected | Where it came from: the heading, the address and the day you opened it. | Images. |
+| From | How you came to it: `user`, `site list` or `search`. A site the user gave is `user` even when it is also in the site list. | |
 | Signature | The one thing people remember about it, and how it is built. Say whether you confirmed the technique on the page or guessed it. | |
+| Principle | The problem the signature solves for a visitor, in words that would fit another product. | A description of the look. |
 | Structure | How many areas there are and their proportions, which one is largest, the reading order, the density. | Pixel coordinates, or the full order of its sections. |
 | Type | The ratio between size steps, the weight contrast, the character of the typefaces. | |
 | Color | The role of each color and its share of the area, the lightness contrast. | The color values themselves. |
 | Motion | What moves, when, and whether it moves only once. | |
-| In our product | What from our content would go into this device. If nothing would, drop the reference. | |
+| In our product | Which line of `Looking for` it answers, and what from our content would carry the principle. If nothing would, drop the reference. | |
 
 A card looks like this:
 
 ```
 ### <name>
 - Link: <address>, collected <YYYY-MM-DD>
+- From: user | site list | search
 - Signature: ...
+- Principle: ...
 - Structure: ...
 - Type: ...
 - Color: ...
@@ -92,6 +107,6 @@ A card looks like this:
    node <skill dir>/scripts/gate.mjs concepts <job dir>
    ```
 
-   It must print `OK concepts`. `MISSING REFERENCES.md#Adopted` means there is neither a card under `Adopted` nor a reason under `No references`.
+   It must print `OK concepts`. `MISSING REFERENCES.md#Looking for` means the three lines were never written. `MISSING REFERENCES.md#Adopted` means there is neither a card under `Adopted` nor a reason under `No references`; when the line adds `(at most 2 cards from the site list, found <n>)`, more than two cards say `From: site list`, so replace the extra ones with sites from the search.
 2. Tell the user in a few lines which references you adopted and the idea you take from each, or why there are none.
 3. Go to the next stage: read [concepts.md](concepts.md) in this folder.

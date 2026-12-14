@@ -1,7 +1,11 @@
 # References
 
+## Looking for
+<!-- Three design problems the primary screen has to solve, one line each, written before you open any reference. No site, effect or style in them. The scout stage says how. -->
+_TODO_
+
 ## Adopted
-<!-- One "### <name>" card per reference you adopt, with these fields: Name, link, date collected; Signature; Structure; Type; Color; Motion; In our product. The scout stage says what goes in each. Never paste others' code, fonts or captures. -->
+<!-- One "### <name>" card per reference you adopt, with these fields: Name, link, date collected; From; Signature; Principle; Structure; Type; Color; Motion; In our product. The scout stage says what goes in each. Never paste others' code, fonts or captures. -->
 _TODO_
 
 ## No references
