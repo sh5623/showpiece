@@ -122,61 +122,173 @@ export function checkConcepts(jobDir, opts = {}) {
 const escapeHtml = (v) =>
   String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
-// A swatch is drawn only for a plain colour value, so a value can never pull in an outside resource.
+// A colour is drawn only for a plain colour value, so a value can never pull in an outside resource.
 const SAFE_COLOR = /^(?:#[0-9a-f]{3,8}|(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\([^()]*\)|[a-z]+)$/i;
+const safeColor = (v) => (isText(v) && SAFE_COLOR.test(v.trim()) ? v.trim() : null);
 
-function list(items) {
-  return items.length === 0 ? '' : `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
+const AXIS_LABELS = { layout: 'Layout', typeVoice: 'Type voice', colorAnchor: 'Color anchor', wowType: 'Move type', density: 'Density', motionLevel: 'Motion' };
+const MOTION_NAMES = { M0: 'no motion', M1: 'state changes only', M2: 'one staged moment', M3: 'scroll narrative' };
+// [role, label, share]: the palette strip draws base, support and accent at 6 : 3 : 1, roughly the room each takes on a page.
+const COLOR_ROLES = [['base', 'Base', 6], ['support', 'Support', 3], ['accent', 'Accent', 1]];
+// How "borrowed" may name a reference before the idea taken from it: "r1 — the dated left rail".
+const REFERENCE_SEPARATORS = [' — ', ' – ', ': '];
+
+// One element. Attribute values are escaped here, and null ones left out; the inner parts are HTML already.
+function el(tag, attrs, ...inner) {
+  const a = Object.entries(attrs)
+    .filter(([, v]) => v !== null && v !== undefined)
+    .map(([k, v]) => ' ' + k + '="' + escapeHtml(v) + '"')
+    .join('');
+  return '<' + tag + a + '>' + inner.join('') + '</' + tag + '>';
 }
 
-function frame(c) {
-  const src = `${encodeURIComponent(c.dir)}/index.html`;
-  const title = escapeHtml(`${c.label}: ${c.data.name ?? ''}`);
-  return [
-    '<figure>',
-    `  <figcaption><strong>${title}</strong><a href="${src}" target="_blank" rel="noopener">Open full size</a></figcaption>`,
-    `  <iframe src="${src}" title="${title}" loading="lazy"></iframe>`,
-    '</figure>',
-  ].join('\n');
+const para = (cls, v) => el('p', { class: cls }, escapeHtml(v));
+const missing = (words) => el('p', { class: 'body empty' }, words);
+const ids = (labels) => labels.map((l) => el('span', { class: 'id' }, escapeHtml(l))).join(', ');
+const section = (label, ...body) => el('section', { class: 'sec' }, label ? el('h3', { class: 'lbl' }, label) : '', ...body);
+
+// "Archivo 300 — names and headings" gives the font and a note on its use; text without the dash stays whole.
+function nameAndNote(v) {
+  const t = v.trim();
+  const i = t.indexOf(' — ');
+  return i < 0 ? [t, ''] : [t.slice(0, i), t.slice(i + 3).trim()];
 }
 
-function row(c) {
+// "r1 — the idea. r2 — the idea." gives one entry per reference when the text starts with a reference and names
+// every reference that way. Any other text gives null and is shown whole.
+function borrowedByReference(borrowed, refs) {
+  if (!isText(borrowed) || refs.length === 0) return null;
+  const t = borrowed.trim();
+  const found = [];
+  for (const ref of refs) {
+    const hits = REFERENCE_SEPARATORS.map((sep) => ({ at: t.indexOf(ref + sep), len: ref.length + sep.length })).filter((h) => h.at >= 0);
+    if (hits.length === 0) return null;
+    found.push({ ref, ...hits.sort((x, y) => x.at - y.at)[0] });
+  }
+  found.sort((x, y) => x.at - y.at);
+  if (found[0].at !== 0) return null;
+  return found.map((f, k) => ({ ref: f.ref, text: t.slice(f.at + f.len, k + 1 < found.length ? found[k + 1].at : t.length).trim() }));
+}
+
+// Labels of the other concepts that give an axis the same value as this one.
+function sharing(c, all, axis) {
+  const v = get(c.data, 'axes.' + axis);
+  if (!isText(v)) return [];
+  return all.filter((o) => o !== c && norm(get(o.data, 'axes.' + axis)) === norm(v)).map((o) => o.label);
+}
+
+// One concept as a column: head, preview, then eight sections in the order the template's grid rows expect.
+function column(c, all) {
   const d = c.data;
-  const fonts = [['Display', get(d, 'fonts.display')], ['Body', get(d, 'fonts.body')], ['Label', get(d, 'fonts.label')]]
-    .filter(([, v]) => isText(v))
-    .map(([k, v]) => `${k}: ${escapeHtml(v)}`);
-  const colors = ['base', 'support', 'accent'].map((role) => {
-    const v = get(d, `colors.${role}`);
-    const swatch = isText(v) && SAFE_COLOR.test(v.trim()) ? `<span class="swatch" style="background: ${escapeHtml(v.trim())}"></span>` : '';
-    return `${swatch}${role}: ${escapeHtml(v)}`;
-  });
-  const patterns = Array.isArray(d.commonPatterns)
-    ? d.commonPatterns.length === 0
-      ? 'None found'
-      : list(d.commonPatterns.map(escapeHtml))
-    : 'Not scanned';
-  const cells = [
-    `<strong>${escapeHtml(c.label)}: ${escapeHtml(d.name)}</strong><br>${escapeHtml(d.oneLiner)}`,
-    list(referencesOf(d).map(escapeHtml)) || 'None',
-    isText(d.borrowed) ? escapeHtml(d.borrowed) : 'Not filled',
-    isText(d.invented) ? escapeHtml(d.invented) : 'Not filled',
-    `<code>${escapeHtml(get(d, 'axes.wowType'))}</code><br>${escapeHtml(d.wow)}`,
-    fonts.join('<br>'),
-    colors.join('<br>'),
-    patterns,
+  const src = encodeURIComponent(c.dir) + '/index.html';
+  const title = c.label + ': ' + (d.name ?? '');
+
+  const head = el(
+    'header',
+    { class: 'c-head' },
+    el('span', { class: [...c.label].length > 2 ? 'c-id long' : 'c-id' }, escapeHtml(c.label)),
+    el('h2', { class: 'c-name' }, escapeHtml(d.name)),
+    el('a', { class: 'open', href: src, target: '_blank', rel: 'noopener' }, 'Open full size ↗'),
+  );
+  const preview = el(
+    'div',
+    { class: 'preview' },
+    el('iframe', { src, title, loading: 'lazy' }),
+    el('button', { class: 'expand', type: 'button', 'data-src': src, 'data-title': title, 'aria-label': 'Enlarge ' + title }, 'Enlarge'),
+  );
+
+  const motion = get(d, 'axes.motionLevel');
+  const motionName = typeof motion === 'string' && Object.hasOwn(MOTION_NAMES, motion) ? ' · ' + MOTION_NAMES[motion] : '';
+  const wow = [
+    el('div', { class: 'pills' }, el('span', { class: 'pill acc' }, escapeHtml(get(d, 'axes.wowType'))), el('span', { class: 'pill' }, escapeHtml(motion) + motionName)),
+    para('body', d.wow),
   ];
-  return `<tr>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`;
+
+  const strip = el(
+    'div',
+    { class: 'strip', 'aria-hidden': 'true' },
+    ...COLOR_ROLES.map(([role, , share]) => {
+      const v = safeColor(get(d, 'colors.' + role));
+      return el('span', { class: v ? null : 'unknown', style: 'flex: ' + share + (v ? '; background: ' + v : '') });
+    }),
+  );
+  const swatches = el(
+    'ul',
+    { class: 'swatches' },
+    ...COLOR_ROLES.map(([role, label]) => {
+      const raw = get(d, 'colors.' + role);
+      const v = safeColor(raw);
+      return el('li', {}, el('i', v ? { style: 'background: ' + v } : { class: 'unknown' }), el('span', {}, label), el('code', {}, escapeHtml(raw)));
+    }),
+  );
+
+  const fonts = ['display', 'body', 'label']
+    .filter((k) => isText(get(d, 'fonts.' + k)))
+    .map((k) => {
+      const [name, note] = nameAndNote(get(d, 'fonts.' + k));
+      return el('dt', {}, k) + el('dd', {}, el('strong', {}, escapeHtml(name)), note ? el('span', { class: 'note' }, escapeHtml(note)) : '');
+    });
+
+  const axes = AXES.map((a) => {
+    const same = sharing(c, all, a);
+    const tag = same.length > 0 ? ' ' + el('span', { class: 'same-tag' }, 'same as ' + ids(same)) : '';
+    return el('dt', {}, AXIS_LABELS[a]) + el('dd', { class: same.length > 0 ? 'same' : null }, escapeHtml(get(d, 'axes.' + a)) + tag);
+  });
+
+  const refs = [...new Set(referencesOf(d).map((r) => r.trim()))];
+  const split = borrowedByReference(d.borrowed, refs);
+  const borrowed = split
+    ? [el('ul', { class: 'refs' }, ...split.map((s) => el('li', {}, el('span', { class: 'ref' }, escapeHtml(s.ref)), el('span', {}, escapeHtml(s.text)))))]
+    : [
+        refs.length > 0 ? el('div', { class: 'pills' }, ...refs.map((r) => el('span', { class: 'ref' }, escapeHtml(r)))) : missing('No starting references'),
+        isText(d.borrowed) ? para('body', d.borrowed) : missing('Not filled'),
+      ];
+
+  const patterns = !Array.isArray(d.commonPatterns)
+    ? missing('Not scanned')
+    : d.commonPatterns.length === 0
+      ? el('p', { class: 'pat-none' }, 'None found')
+      : el('div', { class: 'pills' }, ...d.commonPatterns.map((p) => el('span', { class: 'pill pat' }, escapeHtml(p))));
+
+  return el(
+    'article',
+    { class: 'concept', 'aria-label': title },
+    head,
+    preview,
+    section('', para('one', d.oneLiner)),
+    section('Signature move', ...wow),
+    section('Color', strip, swatches),
+    section('Type', el('dl', { class: 'kv' }, ...fonts)),
+    section('Six axes', el('dl', { class: 'kv' }, ...axes)),
+    section('What is new', isText(d.invented) ? para('body', d.invented) : missing('Not filled')),
+    section('Borrowed from', ...borrowed),
+    section('Common patterns', patterns),
+  );
+}
+
+// "Axes that differ · a–b 5/6 · …" for every pair, over all six axes; nothing for a single concept.
+function distances(concepts) {
+  const parts = [];
+  for (let i = 0; i < concepts.length; i++) {
+    for (let j = i + 1; j < concepts.length; j++) {
+      const [x, y] = [concepts[i], concepts[j]];
+      const n = AXES.filter((a) => norm(get(x.data, 'axes.' + a)) !== norm(get(y.data, 'axes.' + a))).length;
+      parts.push(ids([x.label]) + '–' + ids([y.label]) + ' ' + n + '/' + AXES.length);
+    }
+  }
+  return parts.length > 0 ? el('p', { class: 'meta' }, 'Axes that differ · ' + parts.join(' · ')) : '';
 }
 
 export function buildBoard(jobDir) {
   const concepts = loadConcepts(jobDir).filter((c) => !c.error);
   const slots = {
     title: escapeHtml(path.basename(path.resolve(jobDir))),
-    frames: concepts.map(frame).join('\n'),
-    rows: concepts.map(row).join('\n'),
+    count: String(Math.max(1, concepts.length)),
+    meta: distances(concepts),
+    concepts: concepts.map((c) => column(c, concepts)).join('\n'),
   };
   // One pass over the template only, so a slot marker inside a concept's own text is never filled.
-  const html = readFileSync(BOARD_TEMPLATE, 'utf8').replace(/\{\{(title|frames|rows)\}\}/g, (_, key) => slots[key]);
+  const html = readFileSync(BOARD_TEMPLATE, 'utf8').replace(/\{\{(title|count|meta|concepts)\}\}/g, (_, key) => slots[key]);
   const out = path.join(jobDir, 'concepts', 'index.html');
   writeFileSync(out, html);
   return out;

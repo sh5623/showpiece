@@ -136,10 +136,30 @@ test('board escapes HTML in concept names', () => {
   assert.ok(html.includes('&lt;script&gt;x'));
 });
 
-test('board shows the comparison columns and says when the pattern scan did not run', () => {
+test('board shows each concept as a column with its sections, and says when the pattern scan did not run', () => {
   const html = readFileSync(buildBoard(makeConceptJob([{ ...conceptA(), commonPatterns: ['centered-hero'] }, { ...conceptB(), commonPatterns: [] }, conceptC()])), 'utf8');
-  for (const col of ['Concept', 'Starting references', 'Principles borrowed', 'What is new', 'Signature move', 'Fonts', 'Colors', 'Common patterns']) assert.ok(html.includes(`<th>${col}</th>`), col);
-  for (const text of ['r1', 'A dated left rail', 'ledger line the whole club signs', 'Ticking a chapter', 'IBM Plex Mono', 'oklch(0.65 0.19 30)', 'centered-hero', 'None found', 'Not scanned']) assert.ok(html.includes(text), text);
+  assert.equal(html.split('<article class="concept"').length - 1, 3);
+  for (const label of ['Signature move', 'Color', 'Type', 'Six axes', 'What is new', 'Borrowed from', 'Common patterns']) {
+    assert.equal(html.split('<h3 class="lbl">' + label + '</h3>').length - 1, 3, label);
+  }
+  for (const text of ['r1', 'A dated left rail', 'ledger line the whole club signs', 'Ticking a chapter', 'IBM Plex Mono', 'oklch(0.65 0.19 30)', 'split screen', 'bookish serif', 'scroll-narrative', 'centered-hero', 'None found', 'Not scanned']) assert.ok(html.includes(text), text);
+  assert.ok(html.includes('style="flex: 1; background: oklch(0.65 0.19 30)"'), 'the accent is drawn in the palette strip');
+});
+
+test('board marks an axis value another concept shares, and counts the axes each pair differs on', () => {
+  const html = readFileSync(buildBoard(makeConceptJob([conceptA(), sameTypeAndColorB()])), 'utf8');
+  // typeVoice, colorAnchor, wowType and motionLevel are the same in both.
+  assert.equal(html.split('same as <span class="id">b</span>').length - 1, 4);
+  assert.equal(html.split('same as <span class="id">a</span>').length - 1, 4);
+  assert.ok(html.includes('<span class="id">a</span>–<span class="id">b</span> 2/6'));
+});
+
+test('board splits borrowed into one entry per reference only when the text is written that way', () => {
+  const html = readFileSync(buildBoard(makeConceptJob([{ ...conceptA(), borrowed: 'r1 — a dated left rail. r2 — tight table rows.' }, conceptB()])), 'utf8');
+  assert.ok(html.includes('<li><span class="ref">r1</span><span>a dated left rail.</span></li>'));
+  assert.ok(html.includes('<li><span class="ref">r2</span><span>tight table rows.</span></li>'));
+  // B's text does not start with a reference, so it stays whole after its reference chips.
+  assert.ok(html.includes('<span class="ref">r3</span><span class="ref">r4</span></div><p class="body">A dated left rail from r1; tight table rows from r2.</p>'));
 });
 
 test('borrowed and invented are shown escaped, marked when empty, and not enforced by the check', () => {
@@ -152,11 +172,12 @@ test('borrowed and invented are shown escaped, marked when empty, and not enforc
 });
 
 test('board fills its slots in one pass, so a name holding a slot marker stays text', () => {
-  const name = '{{rows}} {{frames}} {{title}}';
+  const name = '{{concepts}} {{meta}} {{count}} {{title}}';
   const html = readFileSync(buildBoard(makeConceptJob([{ ...conceptA(), name }, conceptB()])), 'utf8');
   assert.equal(html.split('<iframe').length - 1, 2);
-  assert.equal(html.split('<tr>').length - 1, 3);
-  assert.equal(html.split(`a: ${name}`).length - 1, 3);
+  assert.equal(html.split('<article class="concept"').length - 1, 2);
+  assert.ok(html.includes('<h2 class="c-name">' + name + '</h2>'));
+  assert.ok(html.includes('style="--n: 2"'));
   assert.ok(html.includes('<title>Concepts: 독서 모임 job</title>'));
 });
 
