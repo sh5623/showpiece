@@ -8,6 +8,8 @@
 
 **[랜딩 페이지 보기 →](https://seungho-apps.vercel.app/showpiece)** showpiece 로 만들었습니다 · [설치](#설치) · [데모 작업](examples/demo-job/) · [Evals](evals/)
 
+https://github.com/user-attachments/assets/33b6a860-7873-4859-8b6a-c066a8953782
+
 ## 왜 만들었나
 
 AI 에이전트가 만든 화면은 어느 제품에 붙여도 어색하지 않은 모습이 되기 쉽고, 흔한 기본값을 금지해도 모델은 그다음으로 흔한 선택으로 옮겨 갈 뿐입니다. showpiece 는 대신 일하는 순서를 바꿉니다.
