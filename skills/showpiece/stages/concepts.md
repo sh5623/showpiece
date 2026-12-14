@@ -85,7 +85,7 @@ The [type atlas](../library/type-atlas.json) lists free fonts by mood. Each entr
    | `axes` | The six axis values. |
    | `wow` | The signature move in one or two sentences: what the user does and what happens. For an approximation, add the assets the final version needs. |
    | `references` | The starting references, each named exactly as on its `REFERENCES.md` card. When `REFERENCES.md` fills `No references` instead, the check skips this rule. |
-   | `borrowed` | The principle taken from each starting reference, in a sentence or two, for example "the dated left rail from <reference>". Fill it for every concept. |
+   | `borrowed` | The principle taken from each starting reference, in a sentence or two. Write it as `<reference> — <principle>` for each reference in turn, for example "r1 — the dated left rail. r2 — tight table rows.", and the board shows each principle under its reference. Fill it for every concept. |
    | `invented` | What this concept invents that none of its references has. Fill it for every concept. |
    | `fonts` | `display` and `body`, and `label` when a third face is used. |
    | `colors` | `base`, `support` and `accent`, as OKLCH values. |
@@ -120,6 +120,7 @@ Write the pattern ids the scan found in each concept into its `commonPatterns`, 
 ## Show the board
 
 - If you can open a local page in a browser, open `concepts/index.html` for the user. Otherwise give them its path.
+- The board gives each concept a column: a preview drawn at 1440 px, then its idea, signature move, colors, type, six axes, what is new, what it borrows and its common patterns, each section level across the columns. An axis value another concept shares is marked. The switch at the top redraws every preview at 390 px, and Enlarge opens one large enough to try its signature move.
 - Introduce each concept in two or three lines: its idea, its signature move and how to try it, and the common patterns the scan found in it.
 - Recommend one and say why, but do not choose. Wait for the user.
 

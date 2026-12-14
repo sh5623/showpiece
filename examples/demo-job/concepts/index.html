@@ -1,56 +1,183 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-view="desktop">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Concepts: demo-job</title>
 <style>
-  :root { color-scheme: light dark; }
+  :root {
+    color-scheme: light dark;
+    --bg: oklch(0.972 0.004 85);
+    --panel: oklch(0.995 0.002 85);
+    --sunk: oklch(0.945 0.004 85);
+    --ink: oklch(0.2 0.01 265);
+    --muted: oklch(0.46 0.012 265);
+    --faint: oklch(0.52 0.01 265);
+    --line: oklch(0.895 0.006 85);
+    --edge: oklch(0 0 0 / 0.12);
+    --accent: oklch(0.5 0.2 268);
+    --ok: oklch(0.47 0.11 155);
+    --warn-bg: oklch(0.95 0.05 85);
+    --warn-ink: oklch(0.42 0.1 65);
+    --sans: ui-sans-serif, system-ui, -apple-system, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: oklch(0.185 0.006 265);
+      --panel: oklch(0.225 0.007 265);
+      --sunk: oklch(0.165 0.006 265);
+      --ink: oklch(0.95 0.004 85);
+      --muted: oklch(0.76 0.01 265);
+      --faint: oklch(0.7 0.01 265);
+      --line: oklch(0.32 0.008 265);
+      --edge: oklch(1 0 0 / 0.16);
+      --accent: oklch(0.8 0.11 268);
+      --ok: oklch(0.8 0.12 155);
+      --warn-bg: oklch(0.33 0.06 70);
+      --warn-ink: oklch(0.9 0.09 85);
+    }
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 24px; background: Canvas; color: CanvasText; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  h1 { margin: 0 0 4px; font-size: 22px; line-height: 1.2; }
-  h2 { margin: 32px 0 8px; font-size: 17px; }
-  p { margin: 0 0 16px; max-width: 70ch; }
-  a { color: LinkText; }
-  .frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
-  figure { margin: 0; border: 1px solid GrayText; border-radius: 8px; overflow: hidden; }
-  figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid GrayText; }
-  iframe { display: block; width: 100%; height: 75vh; border: 0; }
-  .table { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { padding: 8px 12px; border-top: 1px solid GrayText; text-align: left; vertical-align: top; }
-  th { white-space: nowrap; }
-  ul { margin: 0; padding-left: 1.1em; }
-  .swatch { display: inline-block; width: 0.9em; height: 0.9em; margin-right: 6px; border: 1px solid GrayText; border-radius: 2px; vertical-align: -0.1em; }
+  html { background: var(--bg); color: var(--ink); }
+  body { margin: 0; font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 40px clamp(16px, 3vw, 48px) 80px; }
+  .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 40px; margin-bottom: 28px; }
+  .eyebrow { margin: 0 0 14px; font: 500 12px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.04; letter-spacing: -0.028em; font-weight: 680; overflow-wrap: anywhere; }
+  .lead { margin: 12px 0 0; max-width: 64ch; color: var(--muted); }
+  .meta { margin: 10px 0 0; font: 12.5px/1.4 var(--mono); color: var(--faint); }
+  .id { text-transform: uppercase; }
+  .seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunk); }
+  .seg button { padding: 9px 14px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 500 13px/1 var(--sans); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px oklch(0 0 0 / 0.14); }
+  .seg small { margin-left: 3px; font: 11px var(--mono); color: var(--faint); }
+  /* The size switch and Enlarge need the script below; without it each frame simply fills its box. */
+  .seg, .expand { visibility: hidden; }
+  .js .seg, .js .expand { visibility: visible; }
+  /* Every column fills the same 10 rows (head, preview, eight sections), so one section lines up across columns. */
+  .cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(10, auto); gap: 0 20px; max-width: calc(var(--n) * 640px); }
+  .concept { grid-row: span 10; display: grid; grid-template-rows: subgrid; min-width: 0; padding: 18px 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+  @media (max-width: 960px) {
+    .cols { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .concept { grid-row: auto; grid-template-rows: none; }
+  }
+  .c-head { display: flex; align-items: baseline; gap: 12px; min-width: 0; margin-bottom: 14px; }
+  .c-id { font: 300 40px/0.8 var(--sans); letter-spacing: -0.04em; text-transform: uppercase; }
+  .c-id.long { font-size: 22px; line-height: 1; letter-spacing: 0; }
+  .c-name { min-width: 0; margin: 0; font-size: 20px; font-weight: 660; letter-spacing: -0.012em; overflow-wrap: anywhere; }
+  .open { margin-left: auto; font-size: 13px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .open:hover { color: var(--ink); }
+  .preview { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); }
+  [data-view="mobile"] .cols .preview { aspect-ratio: 4 / 5; }
+  .preview iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: #fff; transform-origin: 0 0; }
+  [data-view="mobile"] .preview iframe { border-radius: 22px; box-shadow: 0 0 0 1px var(--line), 0 10px 30px oklch(0 0 0 / 0.14); }
+  .expand { position: absolute; right: 8px; bottom: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font: 500 12px/1 var(--sans); cursor: pointer; box-shadow: 0 1px 3px oklch(0 0 0 / 0.12); }
+  .sec { min-width: 0; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .sec > p + p { margin-top: 8px; }
+  .lbl { margin: 0 0 10px; font: 500 11px/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+  .one { margin: 0; font-size: 16.5px; line-height: 1.5; font-weight: 560; text-wrap: pretty; overflow-wrap: anywhere; }
+  .body { margin: 0; font-size: 14.5px; line-height: 1.68; text-wrap: pretty; overflow-wrap: anywhere; }
+  .empty { color: var(--faint); }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pills:last-child { margin-bottom: 0; }
+  .pill, .ref { border: 1px solid var(--line); background: var(--sunk); font: 500 12px/1 var(--mono); }
+  .pill { padding: 6px 9px; border-radius: 999px; }
+  .pill.acc { border-color: color-mix(in oklch, var(--accent) 45%, transparent); background: color-mix(in oklch, var(--accent) 8%, transparent); color: var(--accent); }
+  .pill.pat { border-color: transparent; background: var(--warn-bg); color: var(--warn-ink); }
+  .pat-none { margin: 0; color: var(--ok); font-size: 14px; font-weight: 560; }
+  .pat-none::before { content: "✓ "; }
+  .strip { display: flex; height: 48px; overflow: hidden; border-radius: 8px; outline: 1px solid var(--edge); outline-offset: -1px; }
+  .strip span + span { box-shadow: inset 1px 0 0 var(--edge); }
+  .unknown { background: repeating-linear-gradient(45deg, var(--sunk) 0 6px, var(--line) 6px 12px); }
+  .swatches { display: grid; gap: 5px; margin: 10px 0 0; padding: 0; list-style: none; }
+  .swatches li { display: grid; grid-template-columns: 14px 62px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 13px; }
+  .swatches i { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--edge); }
+  .swatches code { font: 12px/1.3 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+  .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 9px 14px; margin: 0; }
+  .kv dt { font: 500 11px/1.9 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); }
+  .kv dd { margin: 0; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+  .note { display: block; font-size: 13px; color: var(--muted); }
+  .same { color: var(--muted); }
+  .same-tag { display: inline-block; margin-left: 6px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--sunk); color: var(--muted); font: 500 11px/1 var(--mono); white-space: nowrap; }
+  .refs { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .refs li { display: grid; gap: 5px; font-size: 14px; line-height: 1.62; text-wrap: pretty; overflow-wrap: anywhere; }
+  .ref { justify-self: start; padding: 5px 8px; border-radius: 6px; }
+  dialog.zoom { width: min(96vw, 1680px); max-width: none; height: 94vh; max-height: none; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); }
+  dialog.zoom::backdrop { background: oklch(0.15 0.01 265 / 0.62); }
+  .zbar { display: flex; align-items: center; gap: 16px; height: 50px; padding: 0 14px; border-bottom: 1px solid var(--line); }
+  .ztitle { font-weight: 650; }
+  .zbar a { margin-left: auto; font-size: 13px; color: var(--muted); }
+  .zbar button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunk); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+  .zoom .preview { height: calc(100% - 50px); aspect-ratio: auto; border: 0; border-radius: 0; }
 </style>
 </head>
 <body>
-<h1>Concepts: demo-job</h1>
-<p>Each frame is a working concept. Open one full size to try its signature move. Pick the one that fits, in your own words.</p>
-<section class="frames" aria-label="Concepts side by side">
-<figure>
-  <figcaption><strong>a: Chart recorder</strong><a href="a/index.html" target="_blank" rel="noopener">Open full size</a></figcaption>
-  <iframe src="a/index.html" title="a: Chart recorder" loading="lazy"></iframe>
-</figure>
-<figure>
-  <figcaption><strong>b: Cone pack</strong><a href="b/index.html" target="_blank" rel="noopener">Open full size</a></figcaption>
-  <iframe src="b/index.html" title="b: Cone pack" loading="lazy"></iframe>
-</figure>
-<figure>
-  <figcaption><strong>c: Long night</strong><a href="c/index.html" target="_blank" rel="noopener">Open full size</a></figcaption>
-  <iframe src="c/index.html" title="c: Long night" loading="lazy"></iframe>
-</figure>
-</section>
-<h2>How they differ</h2>
-<div class="table">
-<table>
-<thead><tr><th>Concept</th><th>Starting references</th><th>Principles borrowed</th><th>What is new</th><th>Signature move</th><th>Fonts</th><th>Colors</th><th>Common patterns</th></tr></thead>
-<tbody>
-<tr><td><strong>a: Chart recorder</strong><br>The first view is the app: tonight&#39;s firing curve against its schedule, with the three messages one tap away.</td><td>None</td><td>No adopted references (see REFERENCES.md). From the brief: potters already read firing curves on their kiln controllers, so the page speaks in that chart and those numbers.</td><td>The schedule drawn as a dashed line under the live trace, so a stall shows as a gap opening between the two lines before any alert text appears.</td><td><code>product-demo</code><br>Drag across the firing curve to read the time, the temperature and how far the kiln is behind its schedule at any minute. Switch between Peak, Stall and Cooled to see the curve, the log and the message Conelark sends in each case.</td><td>Display: Martian Mono, width 87.5%, weight 500<br>Body: IBM Plex Sans</td><td><span class="swatch" style="background: oklch(0.975 0.004 240)"></span>base: oklch(0.975 0.004 240)<br><span class="swatch" style="background: oklch(0.29 0.012 250)"></span>support: oklch(0.29 0.012 250)<br><span class="swatch" style="background: oklch(0.6 0.2 33)"></span>accent: oklch(0.6 0.2 33)</td><td>None found</td></tr>
-<tr><td><strong>b: Cone pack</strong><br>Three poster-size numerals stand in for the cones in the peephole. Drag the heat and watch 5, then 6, slump onto the pat.</td><td>None</td><td>No adopted references (see REFERENCES.md). From the brief: the cone pack is the check every potter already trusts, so the page shows the message arriving at the moment the firing cone bends.</td><td>Numerals that soften and slump at the temperature of the cone they name, so the headline type itself is the heat gauge.</td><td><code>type-led</code><br>The numerals 5, 6 and 7 stand on a line like a cone pack. Dragging the temperature from 1,150 to 1,260 °C makes each numeral lean and slump as its cone would. When 6 is down the message Conelark sends appears, and if 7 goes down too the page says the firing went past six. On arrival the heat climbs once to cone 6 by itself.</td><td>Display: Anton<br>Body: Work Sans</td><td><span class="swatch" style="background: oklch(0.34 0.15 263)"></span>base: oklch(0.34 0.15 263)<br><span class="swatch" style="background: oklch(0.94 0.018 85)"></span>support: oklch(0.94 0.018 85)<br><span class="swatch" style="background: oklch(0.8 0.16 65)"></span>accent: oklch(0.8 0.16 65)</td><td>None found</td></tr>
-<tr><td><strong>c: Long night</strong><br>One cone 6 firing told in the order it happens: scroll through twenty hours while the page glows and cools with the kiln.</td><td>None</td><td>No adopted references (see REFERENCES.md). From the brief: a firing is a long night with a known order, so the page tells it in that order.</td><td>The page color is the kiln&#39;s own glow at each temperature, so the reader sees the heat rise and fall without a single picture.</td><td><code>scroll-narrative</code><br>A pinned section runs the firing from 18:10 to 14:15 as you scroll. The clock and the temperature count with the scroll, the canvas moves from soot black through cherry and orange to near white and back, and Conelark&#39;s messages appear at the hours they would arrive. Built from color fields and type only, so the final version needs no photos or video.</td><td>Display: Gloock<br>Body: Newsreader</td><td><span class="swatch" style="background: oklch(0.16 0.012 45)"></span>base: oklch(0.16 0.012 45)<br><span class="swatch" style="background: oklch(0.55 0.19 35)"></span>support: oklch(0.55 0.19 35)<br><span class="swatch" style="background: oklch(0.95 0.06 95)"></span>accent: oklch(0.95 0.06 95)</td><td>None found</td></tr>
-</tbody>
-</table>
+<main class="page">
+<header class="top">
+<div>
+<p class="eyebrow">showpiece · concepts</p>
+<h1>demo-job</h1>
+<p class="lead">Each column is a working concept. Try its signature move in the frame, or enlarge it. Pick the one that fits, in your own words; a mix, such as one concept with another's type, is fine too.</p>
+<p class="meta">Axes that differ · <span class="id">a</span>–<span class="id">b</span> 6/6 · <span class="id">a</span>–<span class="id">c</span> 6/6 · <span class="id">b</span>–<span class="id">c</span> 6/6</p>
 </div>
+<div class="seg" role="group" aria-label="Preview size"><button type="button" data-view="desktop" aria-pressed="true">Desktop<small>1440</small></button><button type="button" data-view="mobile" aria-pressed="false">Mobile<small>390</small></button></div>
+</header>
+<section class="cols" aria-label="Concepts side by side" style="--n: 3">
+<article class="concept" aria-label="a: Chart recorder"><header class="c-head"><span class="c-id">a</span><h2 class="c-name">Chart recorder</h2><a class="open" href="a/index.html" target="_blank" rel="noopener">Open full size ↗</a></header><div class="preview"><iframe src="a/index.html" title="a: Chart recorder" loading="lazy"></iframe><button class="expand" type="button" data-src="a/index.html" data-title="a: Chart recorder" aria-label="Enlarge a: Chart recorder">Enlarge</button></div><section class="sec"><p class="one">The first view is the app: tonight&#39;s firing curve against its schedule, with the three messages one tap away.</p></section><section class="sec"><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">product-demo</span><span class="pill">M1 · state changes only</span></div><p class="body">Drag across the firing curve to read the time, the temperature and how far the kiln is behind its schedule at any minute. Switch between Peak, Stall and Cooled to see the curve, the log and the message Conelark sends in each case.</p></section><section class="sec"><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.975 0.004 240)"></span><span style="flex: 3; background: oklch(0.29 0.012 250)"></span><span style="flex: 1; background: oklch(0.6 0.2 33)"></span></div><ul class="swatches"><li><i style="background: oklch(0.975 0.004 240)"></i><span>Base</span><code>oklch(0.975 0.004 240)</code></li><li><i style="background: oklch(0.29 0.012 250)"></i><span>Support</span><code>oklch(0.29 0.012 250)</code></li><li><i style="background: oklch(0.6 0.2 33)"></i><span>Accent</span><code>oklch(0.6 0.2 33)</code></li></ul></section><section class="sec"><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Martian Mono, width 87.5%, weight 500</strong></dd><dt>body</dt><dd><strong>IBM Plex Sans</strong></dd></dl></section><section class="sec"><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>split screen: headline left, working app panel right</dd><dt>Type voice</dt><dd>narrow technical mono over a plain sans</dd><dt>Color anchor</dt><dd>chart-paper grey, graphite ink, one signal vermilion</dd><dt>Move type</dt><dd>product-demo</dd><dt>Density</dt><dd>dense</dd><dt>Motion</dt><dd>M1</dd></dl></section><section class="sec"><h3 class="lbl">What is new</h3><p class="body">The schedule drawn as a dashed line under the live trace, so a stall shows as a gap opening between the two lines before any alert text appears.</p></section><section class="sec"><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">No adopted references (see REFERENCES.md). From the brief: potters already read firing curves on their kiln controllers, so the page speaks in that chart and those numbers.</p></section><section class="sec"><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
+<article class="concept" aria-label="b: Cone pack"><header class="c-head"><span class="c-id">b</span><h2 class="c-name">Cone pack</h2><a class="open" href="b/index.html" target="_blank" rel="noopener">Open full size ↗</a></header><div class="preview"><iframe src="b/index.html" title="b: Cone pack" loading="lazy"></iframe><button class="expand" type="button" data-src="b/index.html" data-title="b: Cone pack" aria-label="Enlarge b: Cone pack">Enlarge</button></div><section class="sec"><p class="one">Three poster-size numerals stand in for the cones in the peephole. Drag the heat and watch 5, then 6, slump onto the pat.</p></section><section class="sec"><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">type-led</span><span class="pill">M2 · one staged moment</span></div><p class="body">The numerals 5, 6 and 7 stand on a line like a cone pack. Dragging the temperature from 1,150 to 1,260 °C makes each numeral lean and slump as its cone would. When 6 is down the message Conelark sends appears, and if 7 goes down too the page says the firing went past six. On arrival the heat climbs once to cone 6 by itself.</p></section><section class="sec"><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.34 0.15 263)"></span><span style="flex: 3; background: oklch(0.94 0.018 85)"></span><span style="flex: 1; background: oklch(0.8 0.16 65)"></span></div><ul class="swatches"><li><i style="background: oklch(0.34 0.15 263)"></i><span>Base</span><code>oklch(0.34 0.15 263)</code></li><li><i style="background: oklch(0.94 0.018 85)"></i><span>Support</span><code>oklch(0.94 0.018 85)</code></li><li><i style="background: oklch(0.8 0.16 65)"></i><span>Accent</span><code>oklch(0.8 0.16 65)</code></li></ul></section><section class="sec"><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Anton</strong></dd><dt>body</dt><dd><strong>Work Sans</strong></dd></dl></section><section class="sec"><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>type poster: one numeral band across the full width</dd><dt>Type voice</dt><dd>tall condensed poster capitals</dd><dt>Color anchor</dt><dd>one deep cobalt field with bisque type</dd><dt>Move type</dt><dd>type-led</dd><dt>Density</dt><dd>medium</dd><dt>Motion</dt><dd>M2</dd></dl></section><section class="sec"><h3 class="lbl">What is new</h3><p class="body">Numerals that soften and slump at the temperature of the cone they name, so the headline type itself is the heat gauge.</p></section><section class="sec"><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">No adopted references (see REFERENCES.md). From the brief: the cone pack is the check every potter already trusts, so the page shows the message arriving at the moment the firing cone bends.</p></section><section class="sec"><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
+<article class="concept" aria-label="c: Long night"><header class="c-head"><span class="c-id">c</span><h2 class="c-name">Long night</h2><a class="open" href="c/index.html" target="_blank" rel="noopener">Open full size ↗</a></header><div class="preview"><iframe src="c/index.html" title="c: Long night" loading="lazy"></iframe><button class="expand" type="button" data-src="c/index.html" data-title="c: Long night" aria-label="Enlarge c: Long night">Enlarge</button></div><section class="sec"><p class="one">One cone 6 firing told in the order it happens: scroll through twenty hours while the page glows and cools with the kiln.</p></section><section class="sec"><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">scroll-narrative</span><span class="pill">M3 · scroll narrative</span></div><p class="body">A pinned section runs the firing from 18:10 to 14:15 as you scroll. The clock and the temperature count with the scroll, the canvas moves from soot black through cherry and orange to near white and back, and Conelark&#39;s messages appear at the hours they would arrive. Built from color fields and type only, so the final version needs no photos or video.</p></section><section class="sec"><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.16 0.012 45)"></span><span style="flex: 3; background: oklch(0.55 0.19 35)"></span><span style="flex: 1; background: oklch(0.95 0.06 95)"></span></div><ul class="swatches"><li><i style="background: oklch(0.16 0.012 45)"></i><span>Base</span><code>oklch(0.16 0.012 45)</code></li><li><i style="background: oklch(0.55 0.19 35)"></i><span>Support</span><code>oklch(0.55 0.19 35)</code></li><li><i style="background: oklch(0.95 0.06 95)"></i><span>Accent</span><code>oklch(0.95 0.06 95)</code></li></ul></section><section class="sec"><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Gloock</strong></dd><dt>body</dt><dd><strong>Newsreader</strong></dd></dl></section><section class="sec"><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>full-bleed pinned canvas, one scene at a time</dd><dt>Type voice</dt><dd>high-contrast editorial serif</dd><dt>Color anchor</dt><dd>kiln glow: the background is the color of the kiln at that hour</dd><dt>Move type</dt><dd>scroll-narrative</dd><dt>Density</dt><dd>sparse</dd><dt>Motion</dt><dd>M3</dd></dl></section><section class="sec"><h3 class="lbl">What is new</h3><p class="body">The page color is the kiln&#39;s own glow at each temperature, so the reader sees the heat rise and fall without a single picture.</p></section><section class="sec"><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">No adopted references (see REFERENCES.md). From the brief: a firing is a long night with a known order, so the page tells it in that order.</p></section><section class="sec"><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
+</section>
+</main>
+<dialog class="zoom" aria-labelledby="zoom-title">
+<div class="zbar"><span class="ztitle" id="zoom-title"></span><a class="zopen" target="_blank" rel="noopener">Open full size ↗</a><button type="button" class="zclose">Close</button></div>
+<div class="preview"></div>
+</dialog>
+<script>
+(() => {
+  const root = document.documentElement;
+  root.classList.add('js');
+  // Each concept is drawn at a real window size, then scaled to fit its box: [width, height, top margin].
+  const sizes = { desktop: [1440, 900, 0], mobile: [390, 844, 14] };
+  const fit = (box) => {
+    const frame = box.querySelector('iframe');
+    if (!frame) return;
+    const [w, h, pad] = sizes[root.dataset.view] ?? sizes.desktop;
+    const scale = Math.min(box.clientWidth / w, (box.clientHeight - 2 * pad) / h);
+    if (!(scale > 0)) return;
+    frame.style.width = w + 'px';
+    frame.style.height = h + 'px';
+    frame.style.transform = 'scale(' + scale + ')';
+    frame.style.left = Math.max(0, (box.clientWidth - w * scale) / 2) + 'px';
+    frame.style.top = pad + 'px';
+  };
+  const watch = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
+  document.querySelectorAll('.preview').forEach((box) => watch.observe(box));
+  const switches = document.querySelectorAll('.seg button');
+  switches.forEach((button) => button.addEventListener('click', () => {
+    root.dataset.view = button.dataset.view;
+    switches.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+    document.querySelectorAll('.preview').forEach(fit);
+  }));
+  const zoom = document.querySelector('dialog.zoom');
+  const zoomBox = zoom.querySelector('.preview');
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('.expand');
+    if (!button) return;
+    zoom.querySelector('.ztitle').textContent = button.dataset.title;
+    zoom.querySelector('.zopen').href = button.dataset.src;
+    const frame = document.createElement('iframe');
+    frame.title = button.dataset.title;
+    frame.src = button.dataset.src;
+    zoomBox.replaceChildren(frame);
+    zoom.showModal();
+    fit(zoomBox);
+  });
+  zoom.querySelector('.zclose').addEventListener('click', () => zoom.close());
+  zoom.addEventListener('close', () => zoomBox.replaceChildren());
+})();
+</script>
 </body>
 </html>
