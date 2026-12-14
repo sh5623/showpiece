@@ -59,7 +59,7 @@ Then ask for a screen as you normally would, for example "design a landing page 
 ## Requirements
 
 - **Node 20 or later.** The scripts use only Node's standard library.
-- **Playwright with Chromium** for the browser checks: `npm i -D playwright && npx playwright install chromium`. The agent asks before installing it. Without it the review is reduced and never called a pass.
+- **Playwright with Chromium** for the browser checks: `npm i -D playwright && npx playwright install chromium`. A project with `@playwright/test` already has Playwright. The agent asks before installing it. Without it the review is reduced and never called a pass.
 - **Web access** helps scout. Without it the agent works from the references you give it.
 
 ## What it leaves in your project

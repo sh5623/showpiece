@@ -72,7 +72,7 @@ node <skill dir>/scripts/gate.mjs <stage> <job dir>
 - **Exit 1** prints one `MISSING <file>#<section>` line per gap and then `GO BACK TO: <stage>`. Stop. Tell the user what is missing and that you are going back to that stage, then go back and do that stage's work. Never fill a section with filler just to pass. A section counts as empty while it still contains `_TODO_` or holds nothing but HTML comments.
 - **Exit 2** means the command was wrong. Fix the stage name or the job path and run it again.
 
-Run the scripts from the root folder of the user's project: the capture and measure scripts use the Playwright installed there before any other.
+Run the scripts from the root folder of the user's project: the capture and measure scripts use the Playwright installed there before any other, including the one that comes with `@playwright/test`.
 
 Brief has no gate because it is the first stage. Review only skips the gate; [stages/review.md](stages/review.md) explains how to start without the earlier files.
 
