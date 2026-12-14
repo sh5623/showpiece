@@ -4,6 +4,8 @@
 
 **A design skill for AI coding agents.** It asks, studies real sites, draws two or three concepts, builds only the one you pick, and checks it in a browser.
 
+![A 20-second demo of showpiece: one request, a few questions, seven reference cards, three working concepts side by side, picking concept A with C's colours, the built landing page on desktop and phone, and the install command](docs/demo/demo-en.webp)
+
 [![The showpiece landing page: the headline "Pick before it's built." next to a live concept and a note from each stage](docs/images/landing.png)](https://seungho-apps.vercel.app/showpiece)
 
 **[See the landing page →](https://seungho-apps.vercel.app/showpiece)**, made with showpiece · [Install](#install) · [Demo job](examples/demo-job/) · [Evals](evals/)
