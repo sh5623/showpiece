@@ -200,6 +200,39 @@ test('scout.md starts with its gate and covers the three source tiers and the ca
   assert.match(t, /never use a reference you have not opened/i);
 });
 
+test('scout.md decides what to look for before it looks, and caps the site list at two', () => {
+  const t = read('skills/showpiece/stages/scout.md');
+  const hs = headings(t);
+  assert.ok(hs.indexOf('Decide what to look for') > 0 && hs.indexOf('Decide what to look for') < hs.indexOf('Where to look'), 'needs come before sources');
+  const tiers = ['**User-provided.**', '**Site list.**', '**Live sites.**', '**No references.**'].map((s) => t.indexOf(s));
+  assert.ok(tiers.every((i) => i > 0) && tiers.every((i, n) => n === 0 || i > tiers[n - 1]), 'tier order');
+  for (const s of ['](../library/reference-sites.md)', '`Looking for`', 'at most two', 'adopt none', '`From: site list`']) assert.ok(t.includes(s), s);
+  for (const f of ['From', 'Principle']) assert.ok(scoutCardFields().includes(f), f);
+});
+
+test('reference-sites.md cards carry every field, with the vocabulary the concepts check uses', () => {
+  const t = read('skills/showpiece/library/reference-sites.md');
+  const cards = h3Entries(t.slice(t.indexOf('\n## Cards\n'), t.indexOf('\n## Adding a site\n')));
+  assert.ok(cards.length >= 8, 'cards found');
+  const coverage = new Map(tableRows(t, 'Coverage').map((row) => row.split('|').map((c) => c.trim())).map((c) => [c[1], Number(c[2])]));
+  const perField = new Map();
+  for (const { name, text } of cards) {
+    const field = (label) => text.match(new RegExp('^- ' + label + ': (.+)$', 'm'))?.[1];
+    for (const f of ['URL', 'Field', 'Screen', 'Principle', 'Device', 'Best for', 'Avoid when', 'Signature type', 'Motion', 'Access', 'Checked']) assert.ok(field(f), `${name}: ${f}`);
+    assert.match(field('URL'), /^https:\/\/\S+$/, name);
+    assert.ok(WOW_TYPES.some((w) => field('Signature type') === '`' + w + '`'), `${name}: signature type`);
+    assert.ok(MOTION_LEVELS.includes(field('Motion').slice(0, 2)), `${name}: motion`);
+    assert.match(field('Checked'), /^\d{4}-\d{2}-\d{2}$/, name);
+    assert.ok(coverage.has(field('Field')), `${name}: field is a Coverage row`);
+    perField.set(field('Field'), (perField.get(field('Field')) ?? 0) + 1);
+  }
+  for (const [name, count] of coverage) assert.equal(perField.get(name) ?? 0, count, `Coverage count of ${name}`);
+  const index = tableRows(t, 'Index').map((row) => row.split(/(?<!\\)\|/).map((c) => c.trim()));
+  assert.deepEqual(index.map((c) => c[2]), cards.map((c) => c.name), 'Index lists every card, in card order');
+  for (const c of index) assert.ok(c[1].length > 0 && coverage.has(c[3]), `Index row of ${c[2]}`);
+  for (const s of ['At most two', 'none is fine', 'Open it again', 'not a style catalogue']) assert.ok(t.includes(s), s);
+});
+
 test('reference-sources.md lists access for every source and includes the owner-added ones', () => {
   const t = read('skills/showpiece/library/reference-sources.md');
   for (const s of ['httpster','Really Good Emails','Savee','Siteinspire','Minimal Gallery']) assert.ok(t.includes(s));

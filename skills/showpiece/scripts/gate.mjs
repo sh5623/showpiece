@@ -19,6 +19,7 @@ export const DIRECTION_DEFAULTS = {
   primaryScreen: '',
 };
 export const STAGES = ['scout', 'concepts', 'build', 'review'];
+export const SITE_LIST_MAX = 2;
 
 const ORDER = ['brief', 'scout', 'concepts', 'build'];
 
@@ -40,14 +41,20 @@ function checkHeadings(jobDir, file, headings, goBack, extra = {}) {
   return out;
 }
 
+// "Looking for" is checked only when the file has that section, so a job started from the earlier template still passes.
+// Cards that say "From: site list" came from library/reference-sites.md; a job may adopt at most SITE_LIST_MAX of them.
 function checkReferences(jobDir) {
   const text = readText(jobDir, 'REFERENCES.md');
   if (text === null) return [{ item: 'REFERENCES.md', goBack: 'scout' }];
   const sections = parseSections(text);
+  const out = [];
+  if (sections.has('Looking for') && !isFilled(sections.get('Looking for'))) out.push({ item: 'REFERENCES.md#Looking for', goBack: 'scout' });
   const adopted = stripComments(sections.get('Adopted') ?? '');
   const hasCard = /^### +\S/m.test(adopted);
-  if (hasCard || isFilled(sections.get('No references'))) return [];
-  return [{ item: 'REFERENCES.md#Adopted', goBack: 'scout' }];
+  if (!hasCard && !isFilled(sections.get('No references'))) out.push({ item: 'REFERENCES.md#Adopted', goBack: 'scout' });
+  const fromList = (adopted.match(/^[ \t]*[-*][ \t]*From:[ \t]*site list\b/gim) ?? []).length;
+  if (fromList > SITE_LIST_MAX) out.push({ item: `REFERENCES.md#Adopted (at most ${SITE_LIST_MAX} cards from the site list, found ${fromList})`, goBack: 'scout' });
+  return out;
 }
 
 function checkDirection(jobDir) {

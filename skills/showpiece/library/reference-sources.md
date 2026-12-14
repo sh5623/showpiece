@@ -2,6 +2,8 @@
 
 Where to find live sites to study in the scout stage. Use a gallery to find site names, then open each site itself: the gallery's thumbnails are not references.
 
+Single sites that earlier jobs already opened are in [reference-sites.md](reference-sites.md). A job takes at most two from there, so the search here is still needed.
+
 "Readable without login" means the listing opened without signing in and its site or category names could be read as text. Access changes, so every row carries the date it was last checked. When a source marked readable refuses you, tell the user and ask them for addresses instead.
 
 ## Sources

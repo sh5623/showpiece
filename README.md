@@ -6,7 +6,7 @@
 
 [![The showpiece landing page: the headline "Pick before it's built." next to a live concept and a note from each stage](docs/images/landing.png)](https://seungho-apps.vercel.app/showpiece)
 
-**[See the landing page →](https://seungho-apps.vercel.app/showpiece)**, made with showpiece · [Install](#install) · [Demo job](examples/demo-job/) · Pre-release until both [evals](evals/) pass
+**[See the landing page →](https://seungho-apps.vercel.app/showpiece)**, made with showpiece · [Install](#install) · [Demo job](examples/demo-job/) · [Evals](evals/)
 
 ## Why
 
