@@ -14,6 +14,10 @@
   "references": [],
   "borrowed": "",
   "invented": "",
+  "tradeoff": {
+    "gain": "",
+    "cost": ""
+  },
   "fonts": {
     "display": "",
     "body": "",

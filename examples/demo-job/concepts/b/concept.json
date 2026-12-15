@@ -14,6 +14,16 @@
   "references": [],
   "borrowed": "No adopted references (see REFERENCES.md). From the brief: the cone pack is the check every potter already trusts, so the page shows the message arriving at the moment the firing cone bends.",
   "invented": "Numerals that soften and slump at the temperature of the cone they name, so the headline type itself is the heat gauge.",
+  "tradeoff": {
+    "gain": "The page could only be Conelark's: the headline numerals bend with the heat, and the visitor does it by hand.",
+    "cost": "The waitlist form is below the first view. Only an outlined button in the header leads to it."
+  },
+  "implementationRisk": {
+    "assets": [],
+    "approximations": [
+      "Each numeral slumps as one shape, skewed and flattened. A real cone bends from its tip, which takes drawn outlines or a variable font."
+    ]
+  },
   "fonts": {
     "display": "Anton",
     "body": "Work Sans"

@@ -10,10 +10,18 @@
     "density": "sparse",
     "motionLevel": "M3"
   },
-  "wow": "A pinned section runs the firing from 18:10 to 14:15 as you scroll. The clock and the temperature count with the scroll, the canvas moves from soot black through cherry and orange to near white and back, and Conelark's messages appear at the hours they would arrive. Built from color fields and type only, so the final version needs no photos or video.",
+  "wow": "A pinned section runs the firing from 18:10 to 14:15 as you scroll. The clock and the temperature count with the scroll, the canvas moves from soot black through cherry and orange to near white and back, and Conelark's messages appear at the hours they would arrive.",
   "references": [],
   "borrowed": "No adopted references (see REFERENCES.md). From the brief: a firing is a long night with a known order, so the page tells it in that order.",
   "invented": "The page color is the kiln's own glow at each temperature, so the reader sees the heat rise and fall without a single picture.",
+  "tradeoff": {
+    "gain": "The visitor feels the twenty hours and sees each message at the hour it would arrive.",
+    "cost": "The waitlist form comes at the end of the firing, seven screens down, with only a text link in the header before it."
+  },
+  "implementationRisk": {
+    "assets": [],
+    "approximations": []
+  },
   "fonts": {
     "display": "Gloock",
     "body": "Newsreader"

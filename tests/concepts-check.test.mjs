@@ -26,6 +26,8 @@ const conceptA = () => ({
   invented: 'Each chapter is a ledger line the whole club signs.',
   fonts: { display: 'Inter', body: 'Inter', label: 'IBM Plex Mono' },
   colors: { base: 'oklch(0.98 0.01 90)', support: 'oklch(0.35 0.02 250)', accent: 'oklch(0.65 0.19 30)' },
+  tradeoff: { gain: 'Progress is readable at a glance.', cost: 'The first view looks like a spreadsheet.' },
+  implementationRisk: { assets: [], approximations: [] },
 });
 const conceptB = () => ({
   ...conceptA(),
@@ -60,6 +62,7 @@ function makeConceptJob(concepts, { references = CARDS, noIndex = [], files = {}
   for (const [name, content] of Object.entries(files)) writeFileSync(path.join(job, name), content);
   return job;
 }
+const escapeForHtml = (s) => s.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 const run = (...args) => spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' });
 const problemsOf = (dir, opts) => checkConcepts(dir, opts).problems.join('\n');
 
@@ -139,7 +142,7 @@ test('board escapes HTML in concept names', () => {
 test('board shows each concept as a column with its sections, and says when the pattern scan did not run', () => {
   const html = readFileSync(buildBoard(makeConceptJob([{ ...conceptA(), commonPatterns: ['centered-hero'] }, { ...conceptB(), commonPatterns: [] }, conceptC()])), 'utf8');
   assert.equal(html.split('<article class="concept"').length - 1, 3);
-  for (const label of ['Signature move', 'Color', 'Type', 'Six axes', 'What is new', 'Borrowed from', 'Common patterns']) {
+  for (const label of ['Signature move', 'Color', 'Type', 'Six axes', 'What is new', 'Borrowed from', 'Trade-off', 'Build risk', 'Common patterns']) {
     assert.equal(html.split('<h3 class="lbl">' + label + '</h3>').length - 1, 3, label);
   }
   for (const text of ['r1', 'A dated left rail', 'ledger line the whole club signs', 'Ticking a chapter', 'IBM Plex Mono', 'oklch(0.65 0.19 30)', 'split screen', 'bookish serif', 'scroll-narrative', 'centered-hero', 'None found', 'Not scanned']) assert.ok(html.includes(text), text);
@@ -172,7 +175,7 @@ test('borrowed and invented are shown escaped, marked when empty, and not enforc
 });
 
 test('board fills its slots in one pass, so a name holding a slot marker stays text', () => {
-  const name = '{{concepts}} {{meta}} {{count}} {{title}}';
+  const name = '{{concepts}} {{meta}} {{count}} {{title}} {{comparison}}';
   const html = readFileSync(buildBoard(makeConceptJob([{ ...conceptA(), name }, conceptB()])), 'utf8');
   assert.equal(html.split('<iframe').length - 1, 2);
   assert.equal(html.split('<article class="concept"').length - 1, 2);
@@ -254,11 +257,159 @@ test('CLI exits 2 with one line when the job folder is missing or is a file', ()
 test('the shipped concept.json template names every field and fails the check until filled', () => {
   const t = JSON.parse(readFileSync(path.join(SKILL, 'templates', 'concept.json'), 'utf8'));
   // commonPatterns is left out on purpose: the pattern scan adds it, and until then the board says "Not scanned".
-  assert.deepEqual(Object.keys(t), ['id', 'name', 'oneLiner', 'axes', 'wow', 'references', 'borrowed', 'invented', 'fonts', 'colors']);
+  // implementationRisk is left out too: an empty list is an answer ("None"), so the template must not give one.
+  assert.deepEqual(Object.keys(t), ['id', 'name', 'oneLiner', 'axes', 'wow', 'references', 'borrowed', 'invented', 'tradeoff', 'fonts', 'colors']);
+  assert.deepEqual(Object.keys(t.tradeoff), ['gain', 'cost']);
   assert.deepEqual(Object.keys(t.axes), ['layout', 'typeVoice', 'colorAnchor', 'wowType', 'density', 'motionLevel']);
   assert.deepEqual(Object.keys(t.fonts), ['display', 'body', 'label']);
   assert.deepEqual(Object.keys(t.colors), ['base', 'support', 'accent']);
   const p = problemsOf(makeConceptJob([{ ...t, id: 'a' }, { ...t, id: 'b' }]));
   for (const f of ['name', 'oneLiner', 'axes.layout', 'wowType', 'motionLevel', 'fonts.display', 'colors.accent']) assert.ok(p.includes(f), f);
   assert.match(p, /a: wow is empty/);
+});
+
+// ---- trade-off, build risk and the comparison ----
+
+const comparison = (over = {}) => ({
+  criteria: {
+    purpose: { lead: 'c', why: 'The first view lets a member tick a chapter.' },
+    hierarchy: { lead: 'a', why: 'One heading, one table, one button.' },
+    brand: { lead: ['b', 'c'], why: 'Both read as a book club, a from its type and c from its shelf.' },
+    buildRisk: { lead: null, why: 'None of the three needs an asset, so there is nothing to tell them apart.' },
+  },
+  recommendation: {
+    concept: 'c',
+    because: 'The brief puts trying the club before reading about it.',
+    switchTo: [{ concept: 'a', when: 'the club mostly opens the page to check progress' }],
+  },
+  ...over,
+});
+const withComparison = (value, concepts = [conceptA(), conceptB(), conceptC()]) =>
+  makeConceptJob(concepts, { files: { 'concepts/comparison.json': typeof value === 'string' ? value : JSON.stringify(value, null, 2) } });
+
+test('trade-off and build risk tell a missing key from an empty list, each part on its own', () => {
+  const dir = makeConceptJob([
+    { ...conceptA(), tradeoff: { gain: 'Fast to <read>.' }, implementationRisk: { assets: ['A film of the <club>'] } },
+    { ...conceptB(), tradeoff: undefined, implementationRisk: undefined },
+  ]);
+  assert.equal(checkConcepts(dir).ok, true, 'neither field is enforced');
+  const html = readFileSync(buildBoard(dir), 'utf8');
+  const [, a, b] = html.split('<article class="concept"');
+  // A: gain written, cost missing; assets listed, approximations missing.
+  assert.ok(a.includes('Fast to &lt;read&gt;.') && !a.includes('<read>'));
+  assert.ok(a.includes('<li>A film of the &lt;club&gt;</li>'));
+  assert.equal(a.split('Not filled').length - 1, 2);
+  assert.ok(!a.includes('class="none"'));
+  // B: nothing written at all.
+  assert.equal(b.split('Not filled').length - 1, 4);
+  // An empty list is an answer.
+  const none = readFileSync(buildBoard(makeConceptJob([conceptA(), conceptB()])), 'utf8');
+  assert.equal(none.split('<span class="none">None</span>').length - 1, 4);
+  assert.ok(!none.includes('Not filled'));
+});
+
+test('without comparison.json the check passes and the board says the concepts were not compared', () => {
+  const dir = makeConceptJob([conceptA(), conceptB(), conceptC()]);
+  assert.equal(checkConcepts(dir).ok, true);
+  const html = readFileSync(buildBoard(dir), 'utf8');
+  assert.equal(html.split('<section class="compare"').length - 1, 1);
+  assert.ok(html.includes('Not compared'));
+  assert.ok(html.indexOf('<section class="compare"') > html.lastIndexOf('<article class="concept"'), 'the comparison sits under the columns');
+});
+
+test('a filled comparison.json is shown under the columns with its recommendation and switch conditions', () => {
+  const dir = withComparison(comparison());
+  assert.deepEqual(checkConcepts(dir).problems, []);
+  const html = readFileSync(buildBoard(dir), 'utf8');
+  const from = html.indexOf('<section class="compare"');
+  const cmp = html.slice(from, html.indexOf('</section>', from));
+  for (const text of ["Serves the screen's purpose", 'Clearest hierarchy', 'Most this brand', 'Lowest build risk', 'The first view lets a member tick a chapter.', 'Recommendation', 'The brief puts trying the club before reading about it.', 'the club mostly opens the page to check progress']) {
+    assert.ok(cmp.includes(escapeForHtml(text)), text);
+  }
+  assert.ok(cmp.includes('Equal'), 'a tie is shown as a tie');
+  assert.ok(cmp.includes('Undecided'), 'a withheld judgment is shown as one');
+  assert.ok(!cmp.includes('Not compared'));
+  // Leads are never added up into a score.
+  assert.doesNotMatch(cmp, /\b\d+\s*(?:\/|of)\s*4\b|\bscore\b|\btotal\b/i);
+});
+
+test('comparison.json text is escaped on the board', () => {
+  const c = comparison();
+  c.criteria.purpose.why = '<b>bold</b>';
+  c.recommendation.because = '<script>x</script>';
+  c.recommendation.switchTo[0].when = '<i>when</i>';
+  const html = readFileSync(buildBoard(withComparison(c)), 'utf8');
+  for (const raw of ['<b>bold', '<script>x', '<i>when']) assert.ok(!html.includes(raw), raw);
+  assert.ok(html.includes('&lt;b&gt;bold&lt;/b&gt;'));
+});
+
+test('a comparison.json that is there is checked strictly', () => {
+  assert.match(problemsOf(withComparison('{ not json')), /concepts\/comparison\.json is not valid JSON/);
+  assert.match(problemsOf(withComparison('[]')), /concepts\/comparison\.json is not valid JSON/);
+
+  const unknown = comparison();
+  unknown.recommendation.concept = 'z';
+  assert.match(problemsOf(withComparison(unknown)), /comparison\.json: recommendation\.concept "z" is not a concept \(use one of: a, b, c\)/);
+
+  const noSwitch = comparison();
+  noSwitch.recommendation.switchTo = [];
+  assert.match(problemsOf(withComparison(noSwitch)), /comparison\.json: recommendation\.switchTo is empty/);
+  delete noSwitch.recommendation.switchTo;
+  assert.match(problemsOf(withComparison(noSwitch)), /comparison\.json: recommendation\.switchTo is empty/);
+
+  const switchToSelf = comparison();
+  switchToSelf.recommendation.switchTo = [{ concept: 'c', when: 'never' }];
+  assert.match(problemsOf(withComparison(switchToSelf)), /recommendation\.switchTo\[0\]\.concept is the recommended concept/);
+
+  const noWhen = comparison();
+  noWhen.recommendation.switchTo = [{ concept: 'a', when: ' ' }];
+  assert.match(problemsOf(withComparison(noWhen)), /recommendation\.switchTo\[0\]\.when is missing/);
+
+  const noBecause = comparison();
+  noBecause.recommendation.because = '';
+  assert.match(problemsOf(withComparison(noBecause)), /recommendation\.because is missing/);
+
+  const noRow = comparison();
+  delete noRow.criteria.brand;
+  assert.match(problemsOf(withComparison(noRow)), /comparison\.json: criteria\.brand is missing/);
+
+  const noWhy = comparison();
+  noWhy.criteria.hierarchy.why = '';
+  assert.match(problemsOf(withComparison(noWhy)), /criteria\.hierarchy\.why is missing/);
+
+  const badLead = comparison();
+  badLead.criteria.purpose.lead = 'z';
+  assert.match(problemsOf(withComparison(badLead)), /criteria\.purpose\.lead names "z", which is not a concept/);
+
+  const noLead = comparison();
+  delete noLead.criteria.purpose.lead;
+  assert.match(problemsOf(withComparison(noLead)), /criteria\.purpose\.lead is missing/);
+
+  const oneWayTie = comparison();
+  oneWayTie.criteria.brand.lead = ['b'];
+  assert.match(problemsOf(withComparison(oneWayTie)), /criteria\.brand\.lead: a tie names at least two concepts/);
+});
+
+test('CLI exits 1 on a bad comparison.json and writes no board', () => {
+  const dir = withComparison('{ not json');
+  const r = run(dir);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /concepts\/comparison\.json is not valid JSON/);
+  assert.ok(!existsSync(path.join(dir, 'concepts', 'index.html')));
+});
+
+test('extend path leaves the comparison out and does not check it', () => {
+  const dir = withComparison('{ not json', [conceptA()]);
+  assert.deepEqual(checkConcepts(dir, { extend: true }).problems, []);
+  assert.ok(!readFileSync(buildBoard(dir), 'utf8').includes('<section class="compare"'));
+});
+
+test('the shipped comparison.json template names the four questions and fails the check until filled', () => {
+  const raw = readFileSync(path.join(SKILL, 'templates', 'comparison.json'), 'utf8');
+  const t = JSON.parse(raw);
+  assert.deepEqual(Object.keys(t), ['criteria', 'recommendation']);
+  assert.deepEqual(Object.keys(t.criteria), ['purpose', 'hierarchy', 'brand', 'buildRisk']);
+  assert.deepEqual(Object.keys(t.recommendation), ['concept', 'because', 'switchTo']);
+  const p = problemsOf(withComparison(raw));
+  for (const s of ['criteria.purpose.lead', 'criteria.buildRisk.why', 'recommendation.concept', 'recommendation.because', 'recommendation.switchTo']) assert.ok(p.includes(s), s);
 });

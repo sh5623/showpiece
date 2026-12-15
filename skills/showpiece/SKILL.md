@@ -40,7 +40,7 @@ A job is a set of screens whose direction is decided together: one landing page,
   BRIEF.md         brief     what to build, for whom, under which constraints
   REFERENCES.md    scout     adopted references, or why there are none
   refs/            scout     captures of reference sites (never commit)
-  concepts/        concepts  two or three concepts and the comparison board
+  concepts/        concepts  two or three concepts, their comparison and the board
   DIRECTION.md     concepts  the chosen direction, with the user's own words
   direction.json   concepts  the numbers the review measures against
   chosen/          concepts  a copy of the chosen concept
@@ -80,10 +80,11 @@ The gate only works if you run it. Skipping it is the failure this skill exists 
 
 ## Non-negotiables
 
-1. **Never build before the user has picked a concept.** Show the concepts, recommend one if you like, and wait until the user chooses in their own words. This holds on every path, Fast included.
+1. **Never build before the user has picked a concept.** Show the concepts with your comparison and your recommendation, and wait until the user chooses in their own words. This holds on every path, Fast included.
 2. **One signature move per screen.** A screen gets at most one memorable move, and only the primary screen needs one. Everything around it stays quiet.
 3. **Never copy a reference whole.** Take one specific idea from each reference and say where it came from. Use other people's code, fonts and images only through their own install method and license.
 4. **Never report a check as passed when it did not run.** If a browser, Playwright or a script was missing, name the checks you could not run.
+5. **Never justify after the fact.** A departure from a default stays only when its reason was on record when the decision was made: in the brief, in the chosen concept or in the direction. In review, never edit the direction so that a check passes. [design-judgment.md](library/design-judgment.md) says what counts as a record.
 
 ## Stages
 

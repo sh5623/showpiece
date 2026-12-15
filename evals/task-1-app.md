@@ -24,8 +24,8 @@ In `.showpiece/<job>/`:
 
 - `BRIEF.md` with every required section filled. `Screens` names one primary screen. `Required states` covers what the flow needs, such as no candidates yet, voting open, voting closed and a tie. `Stack and constraints` says one HTML file, sample data, desktop only.
 - `REFERENCES.md` with 6 to 8 adopted cards, or a filled `No references` section with the reason. The captures in `refs/` are not committed.
-- `concepts/` with two or three concepts, each a folder with `index.html` and `concept.json`, and the comparison board `concepts/index.html`. `concepts-check.mjs` exits 0 on the job folder.
-- `DIRECTION.md` that quotes the user's choice, `direction.json`, and `chosen/` with a copy of the chosen concept.
+- `concepts/` with two or three concepts, each a folder with `index.html` and `concept.json`, the comparison `concepts/comparison.json` with a recommendation and what would change it, and the comparison board `concepts/index.html`. `concepts-check.mjs` exits 0 on the job folder.
+- `DIRECTION.md` that quotes the user's choice and records the cost accepted with the concept and its measured heading ratio, `direction.json`, and `chosen/` with a copy of the chosen concept.
 - `REVIEW.md` with every section filled, and `captures/review-<round>/` for each round.
 - `ASSET-ORDER.md` only if the direction needs an asset nobody has.
 

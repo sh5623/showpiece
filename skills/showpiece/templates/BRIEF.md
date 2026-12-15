@@ -9,7 +9,7 @@ _TODO_
 _TODO_
 
 ## Screen purpose
-<!-- What the main screen must let someone do in the first ten seconds. -->
+<!-- What the main screen must let someone do in the first ten seconds. With more than one aim: which one leads the first view. -->
 _TODO_
 
 ## Functions and content

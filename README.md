@@ -13,7 +13,7 @@
 Screens an AI agent makes tend to fit any product, and banning the usual defaults only moves the model to the next common choice. showpiece changes the order of the work instead.
 
 - **Real references first.** Live sites the agent opened and measured, not a bundled style catalogue.
-- **You pick before anything is built.** Two or three working HTML concepts with your real content.
+- **You pick before anything is built.** Two or three working HTML concepts with your real content. Each says what it gives up, and the board says which one leads on which question and when to pick another.
 - **One signature move that comes from the product,** not decoration that fits anything.
 - **Checked in a real browser** at 1440, 768 and 390 px, and judged by a reviewer who did not build it.
 
@@ -25,16 +25,16 @@ Screens an AI agent makes tend to fit any product, and banning the usual default
 |---|---|---|
 | 1. `brief` | Reads your project, then asks at most 5 questions a round, each with a recommended answer | `BRIEF.md` |
 | 2. `scout` | Keeps 6 to 8 real sites as cards, each with the one idea worth taking | `REFERENCES.md` |
-| 3. `concepts` | Draws 2 or 3 HTML concepts that differ on at least 4 of 6 axes | `concepts/` |
+| 3. `concepts` | Draws 2 or 3 HTML concepts that differ on at least 4 of 6 axes, then compares them: what each gives up, which leads on which question, and when to pick another | `concepts/` |
 | 4. Pick | You choose in your own words. A mix is fine | `DIRECTION.md` |
 | 5. `build` | Builds it in your stack, signature move first, every state with sample data | your code |
-| 6. `review` | Captures, measures and scans it, and a fresh reviewer judges it. Up to 3 rounds of fixes | `REVIEW.md` |
+| 6. `review` | Captures, measures and scans it, and a fresh reviewer judges it. A reason written after the build does not excuse a finding. Up to 3 rounds of fixes | `REVIEW.md` |
 
 A gate script opens each stage and stops while a required section is still empty.
 
 ![The landing page at phone width, one frame per step: Ask, Scout, Draw three, You pick, Build and Check](docs/images/landing-story.png)
 
-![The comparison board of the demo job: three concepts for a fictional kiln sensor side by side](docs/images/concept-board.png)
+![The comparison board of the demo job: three concepts for a fictional kiln sensor side by side, each with its trade-off and build risk, and under them which concept leads on each question, the recommendation and when to pick another](docs/images/concept-board.png)
 
 ![Concept A of the demo job captured at 1440, 768 and 390 px wide and set side by side](docs/images/review-captures.png)
 

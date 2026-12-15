@@ -37,7 +37,7 @@ The list leans heavily toward product landing pages, and it has nothing yet for 
 |---|---|---|
 | Interactive and experimental web | 4 | 8 to 10 |
 | SaaS and product pages | 16 | 6 to 8 |
-| Editorial and typography | 3 | 5 to 6 |
+| Editorial and typography | 4 | 5 to 6 |
 | Dashboards and productivity tools | 0 | 6 to 8 |
 | Commerce and catalogues | 3 | 4 to 6 |
 | Portfolios and branding | 4 | 4 to 6 |
@@ -79,6 +79,7 @@ One line per card: the problem its principle solves. Read this table against you
 | Sell the life and keep the task on the picture | Chapitre Résidentiel | Commerce and catalogues |
 | Give a specimen a fiction | PP Neue Montreal | Editorial and typography |
 | Make navigation part of the picture | Units | Commerce and catalogues |
+| Let one picture's device frame everything else | Frontier Design Benchmark | Editorial and typography |
 
 ## Cards
 
@@ -501,6 +502,20 @@ One line per card: the problem its principle solves. Read this table against you
 - Motion: M2, estimated from stills. The page opens on the wordmark alone and loads a scroll library.
 - Access: Opened in a headless browser.
 - Checked: 2026-12-14
+
+### Frontier Design Benchmark
+
+- URL: https://contralabs.com/frontierdesign/
+- Field: Editorial and typography
+- Screen: Home page of a research benchmark: a ranking chart, a gallery of design tasks and links to the research.
+- Principle: Find one picture that holds the site's question, take one device from it, and let that device frame everything else on the site.
+- Device: A still-life painting of flowers in grey, on which blue boxes with a label and a score show their contents in color, as a detector would mark them. The page opens on it; the painting then shrinks to a tile among gallery thumbnails that carry the same blue labelled box. Lower down, lines run from three of the boxes to three link cards that use the boxed crop as their picture.
+- Best for: Research reports, benchmarks and archives, and any site whose subject is judging or sorting a large body of work.
+- Avoid when: No single picture carries the subject, or the product's own screen is the better picture. The opening scene delays the headline, so not for a page that must state its offer at once.
+- Signature type: `frame-break`
+- Motion: M3. An opening scene, then the painting returns in a scene tied to the scroll. On a phone the lines are gone and the three links stack as cards.
+- Access: Opened with the capture script.
+- Checked: 2026-12-15
 
 ## Adding a site
 

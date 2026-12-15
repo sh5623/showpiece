@@ -5,7 +5,7 @@
 _TODO_
 
 ## Chosen concept
-<!-- Which concept was chosen and its one-line description. -->
+<!-- Which concept was chosen and its one-line description. Then "Accepted cost:" with what the concept gives up, as the user saw it. -->
 _TODO_
 
 ## Signature move
@@ -13,7 +13,7 @@ _TODO_
 _TODO_
 
 ## Type
-<!-- Typefaces, sizes, weights, line heights. -->
+<!-- Typefaces, sizes, weights, line heights. Then "Measured heading ratio:" with the ratio measured on the chosen concept. -->
 _TODO_
 
 ## Color roles

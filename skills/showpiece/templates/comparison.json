@@ -1,0 +1,30 @@
+{
+  "criteria": {
+    "purpose": {
+      "lead": "",
+      "why": ""
+    },
+    "hierarchy": {
+      "lead": "",
+      "why": ""
+    },
+    "brand": {
+      "lead": "",
+      "why": ""
+    },
+    "buildRisk": {
+      "lead": "",
+      "why": ""
+    }
+  },
+  "recommendation": {
+    "concept": "",
+    "because": "",
+    "switchTo": [
+      {
+        "concept": "",
+        "when": ""
+      }
+    ]
+  }
+}

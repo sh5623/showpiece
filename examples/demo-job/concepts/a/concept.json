@@ -14,6 +14,14 @@
   "references": [],
   "borrowed": "No adopted references (see REFERENCES.md). From the brief: potters already read firing curves on their kiln controllers, so the page speaks in that chart and those numbers.",
   "invented": "The schedule drawn as a dashed line under the live trace, so a stall shows as a gap opening between the two lines before any alert text appears.",
+  "tradeoff": {
+    "gain": "A potter sees what the app will show them, and the waitlist form is in the first view.",
+    "cost": "The first view reads as a plain app screen: its heading is the quietest of the three, and nothing in it would be remembered as a brand."
+  },
+  "implementationRisk": {
+    "assets": [],
+    "approximations": []
+  },
   "fonts": {
     "display": "Martian Mono, width 87.5%, weight 500",
     "body": "IBM Plex Sans"
