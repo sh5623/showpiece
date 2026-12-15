@@ -20,7 +20,7 @@ Then read `BRIEF.md` and `REFERENCES.md` in the job folder. On the Extend path, 
 - **A page, not a description.** Each concept is a single HTML file that opens in a browser with nothing to install, whatever the final stack is. Keep the CSS and scripts inside the file. You may load one motion library from a CDN, no more. Concepts are quick to make and meant to be thrown away.
 - **Real content.** Fill each concept with the real content from `Functions and content` in `BRIEF.md`. No placeholder text.
 - **Scope.** The first view of the primary screen, one core section, and the states listed under `Required states` in `BRIEF.md`. The user should see the main screen and its states before choosing.
-- **The signature move works.** In its minimal form, one interaction or one scroll section really runs. The rest may be still. For heavy types such as 3D or an image sequence, show a simplified approximation, say on the page that it is one, and name the assets the final version needs.
+- **The signature move works.** In its minimal form, one interaction or one scroll section really runs. The rest may be still. For heavy types such as 3D or an image sequence, show a simplified approximation, say on the page that it is one, and list what the final version needs under `implementationRisk` in its `concept.json`.
 - **Each concept states** at least two starting references from `REFERENCES.md`, never shared with another concept; the principles it borrows from them; what it invents that no reference has; one signature move and its type; a font pairing; the three color roles; a motion level. Take one idea from each reference, never the reference whole.
 
 ## Six axes
@@ -83,13 +83,17 @@ The [type atlas](../library/type-atlas.json) lists free fonts by mood. Each entr
    | `id` | The folder name. |
    | `name`, `oneLiner` | The short name and the one-line idea. |
    | `axes` | The six axis values. |
-   | `wow` | The signature move in one or two sentences: what the user does and what happens. For an approximation, add the assets the final version needs. |
+   | `wow` | The signature move in one or two sentences: what the user does and what happens. What it takes to build goes under `implementationRisk`, not here. |
    | `references` | The starting references, each named exactly as on its `REFERENCES.md` card. When `REFERENCES.md` fills `No references` instead, the check skips this rule. |
    | `borrowed` | The principle taken from each starting reference, in a sentence or two. Write it as `<reference> — <principle>` for each reference in turn, for example "r1 — the dated left rail. r2 — tight table rows.", and the board shows each principle under its reference. Fill it for every concept. |
    | `invented` | What this concept invents that none of its references has. Fill it for every concept. |
+   | `tradeoff` | `gain`: what this concept gets right that the others do not, in one sentence. `cost`: what it gives up for that, in one sentence the user can check on the page, for example "the waitlist button is quiet in the first view". The cost of the concept the user picks becomes part of the direction. Fill both for every concept. |
+   | `implementationRisk` | Not in the template: add it. `assets`: every photo, video, 3D model, illustration or paid font the final version needs and the user does not have. `approximations`: every part this concept only approximates. Write `[]` for a list with nothing in it. On the board an empty list reads "None" and a missing one reads "Not filled", each list by itself. |
    | `fonts` | `display` and `body`, and `label` when a third face is used. |
    | `colors` | `base`, `support` and `accent`, as OKLCH values. |
    | `commonPatterns` | Not yet. The pattern scan below adds it. |
+
+   A `concept.json` written before `implementationRisk` existed may keep its asset note in `wow`. It still reads as it is; do not rewrite it.
 
 3. Run the concepts check:
 
@@ -117,17 +121,42 @@ node <skill dir>/scripts/slop-scan.mjs "<job dir>/concepts/<id>/" --json
 
 Write the pattern ids the scan found in each concept into its `commonPatterns`, or `[]` when it found none. Do not fix them: the user chooses knowing which common patterns each concept contains. Then run the concepts check again so the board shows them. If the scan cannot run, leave `commonPatterns` out, so the board says "Not scanned", and tell the user the scan did not run.
 
+## Compare the concepts
+
+Do this after the scan and before the user sees anything. The distance rule made the concepts differ. The comparison says which one suits this brief, and why.
+
+1. Read [design-judgment.md](../library/design-judgment.md). Then read the index of the [design cases](../library/design-cases/index.md) and open at most two cases whose conflict is the one between your concepts. Not before this point: a case read before drawing becomes a look to follow.
+2. Copy the [comparison template](../templates/comparison.json) to `concepts/comparison.json` and fill it:
+
+   | Field | What to write |
+   |---|---|
+   | `criteria.purpose` | Which concept best serves `Screen purpose` in `BRIEF.md`. |
+   | `criteria.hierarchy` | Which concept makes it clearest what to look at first and what to do. |
+   | `criteria.brand` | Which concept could least be mistaken for another product's page. |
+   | `criteria.buildRisk` | Which concept carries the least risk in the build, read from each `implementationRisk`. |
+   | `lead` | In each of the four: the id of the concept that leads, a list of ids such as `["a", "c"]` when they are level, or `null` when concepts cannot answer the question. |
+   | `why` | In each of the four: the reason, as something the user can check on the board. For `null`, why it cannot be judged. |
+   | `recommendation.concept`, `because` | The concept you recommend and the reason, tied to what `Screen purpose` puts first. |
+   | `recommendation.switchTo` | At least one entry: another concept, and `when` it becomes the better pick, for example "the size of the waitlist matters more than the first impression". |
+
+3. Keep to these rules:
+   - Level and undecided are answers. Do not force a lead.
+   - Never count the leads. The recommendation follows what the brief puts first, not the number of questions a concept leads.
+   - Always say what would change the recommendation.
+   - Build risk alone never rules a concept out. Name the risk and let the user weigh it.
+4. Run the concepts check again. A `comparison.json` that is there is checked strictly: invalid JSON, a question without `lead` or `why`, a concept that does not exist, and a recommendation with no `switchTo` each fail the check. Without the file the check still passes and the board says "Not compared", so the check will not remind you. The comparison is part of this stage: the board is not ready to show without it.
+
 ## Show the board
 
 - If you can open a local page in a browser, open `concepts/index.html` for the user. Otherwise give them its path.
-- The board gives each concept a column: a preview drawn at 1440 px, then its idea, signature move, colors, type, six axes, what is new, what it borrows and its common patterns, each section level across the columns. An axis value another concept shares is marked. The switch at the top redraws every preview at 390 px, and Enlarge opens one large enough to try its signature move.
-- Introduce each concept in two or three lines: its idea, its signature move and how to try it, and the common patterns the scan found in it.
-- Recommend one and say why, but do not choose. Wait for the user.
+- The board gives each concept a column: a preview drawn at 1440 px, then its idea, signature move, colors, type, six axes, what is new, what it borrows, its trade-off, its build risk and its common patterns, each section level across the columns. An axis value another concept shares is marked. The switch at the top redraws every preview at 390 px, and Enlarge opens one large enough to try its signature move. Under the columns, the comparison shows which concept leads each question, then the recommendation and what would change it.
+- Introduce each concept in two or three lines: its idea, its signature move and how to try it, what it gives up, and the common patterns the scan found in it.
+- Give your recommendation as the comparison has it: the concept, the reason, and when you would pick another instead. Recommend, but do not choose. Wait for the user.
 
 ## The user picks
 
 - The user picks in their own words. Keep their exact words: they go into `DIRECTION.md`.
-- A mix is fine, such as "B with A's type". Redraw the mix once, straight into `chosen/` as `chosen/index.html` with a `chosen/concept.json` that describes the mix. A mix can carry common patterns that neither concept's scan showed, so scan it the same way:
+- A mix is fine, such as "B with A's type". Redraw the mix once, straight into `chosen/` as `chosen/index.html` with a `chosen/concept.json` that describes the mix, with a `tradeoff` and an `implementationRisk` of its own. A mix can carry common patterns that neither concept's scan showed, so scan it the same way:
 
   ```
   node <skill dir>/scripts/slop-scan.mjs "<job dir>/chosen/" --json
@@ -141,7 +170,7 @@ Write the pattern ids the scan found in each concept into its `commonPatterns`, 
 
 Use this when the job follows a direction that already exists: the Extend path, or Existing design when the user chose to keep the existing direction.
 
-1. Draw one concept of the new screens in the existing direction, with its typefaces, colors, spacing, motion budget and layout principles. Use the same layout: `concepts/<id>/index.html` and `concepts/<id>/concept.json`. In `wow`, write how the existing signature move shows up on these screens, or why these screens stay quiet.
+1. Draw one concept of the new screens in the existing direction, with its typefaces, colors, spacing, motion budget and layout principles. Use the same layout: `concepts/<id>/index.html` and `concepts/<id>/concept.json`. In `wow`, write how the existing signature move shows up on these screens, or why these screens stay quiet. `tradeoff` and `implementationRisk` are welcome and not required, and there is no comparison: one concept has nothing to be compared with.
 2. Check it:
 
    ```
@@ -157,14 +186,21 @@ Use this when the job follows a direction that already exists: the Extend path, 
 Once the user has picked:
 
 1. Copy the chosen concept folder to `chosen/` in the job folder, so that it holds `chosen/index.html` and `chosen/concept.json`. For a mix, `chosen/` already holds the redrawn mix and its scanned `commonPatterns`.
-2. Copy the [DIRECTION template](../templates/DIRECTION.md) to `DIRECTION.md` and fill every section. On the Extend path, skip this step and the next: the copied `DIRECTION.md` and `direction.json` stay, with only the additions step 4 of "Extend path" names.
+2. Measure the heading ratio of the chosen concept, from the project's root folder:
+
+   ```
+   node <skill dir>/scripts/measure.mjs --url "<file address of chosen/index.html>" --widths 1440
+   ```
+
+   The address is a `file://` one. `node -p "require('node:url').pathToFileURL(process.argv[1]).href" "<job dir>/chosen/index.html"` prints it with spaces and non-Latin letters encoded. Read the `value` in the `heading-ratio` row: that is the ratio the user chose. On exit 3, when no browser is there, work the ratio out from the concept's CSS and say that it was not measured in a browser. On the Extend path, skip this step and the two after it: the copied `DIRECTION.md` and `direction.json` stay, with only the additions step 4 of "Extend path" names.
+3. Copy the [DIRECTION template](../templates/DIRECTION.md) to `DIRECTION.md` and fill every section.
 
    | Section | What to write |
    |---|---|
    | User's choice | The user's words, verbatim, each line starting with `> `. |
-   | Chosen concept | The concept id and name, its one-line idea, and the path of the copy, `chosen/index.html`. |
+   | Chosen concept | The concept id and name, its one-line idea, and the path of the copy, `chosen/index.html`. Then a line that starts `Accepted cost:` and gives `tradeoff.cost` of the chosen concept as the user saw it on the board. The review keeps what this line names and does not call it a defect. |
    | Signature move | One sentence. |
-   | Type | The font pairing with sizes, weights and line heights, and how each font is loaded: install method and license. |
+   | Type | The font pairing with sizes, weights and line heights, and how each font is loaded: install method and license. Then a line that starts `Measured heading ratio:` with the number from step 2. |
    | Color roles | Base, support and accent, each with its OKLCH value and where it is used. |
    | Scale and spacing | The type scale and the spacing steps. |
    | Motion budget | The motion level, what moves and for how long (reactions within 400 ms), and what remains under `prefers-reduced-motion`. |
@@ -172,7 +208,7 @@ Once the user has picked:
    | Accepted patterns | The common patterns in `chosen/concept.json` that the user accepted, each with the reason. Write "None" when there are none. |
    | Not doing | What this direction leaves out on purpose, including the common patterns the user did not accept. |
 
-3. Copy the [direction.json template](../templates/direction.json) to `direction.json` and fill it:
+4. Copy the [direction.json template](../templates/direction.json) to `direction.json` and fill it:
 
    | Field | What to write |
    |---|---|
@@ -180,9 +216,10 @@ Once the user has picked:
    | `acceptedPatterns` | The ids from `commonPatterns` in `chosen/concept.json` that the user accepted. For a mix they come from the scan of `chosen/`, not from the concepts it mixes. |
    | `fixedAxes` | `typeVoice` when the brand typeface is fixed, `colorAnchor` when the brand colors are fixed, `[]` when neither is. |
    | `primaryScreen` | The primary screen named under `Screens` in `BRIEF.md`. |
-   | `headingRatioMin`, `headingLineHeightMax`, `motionMaxMs`, `accentAreaWarn`, `widths` | Keep the defaults unless the direction needs other numbers, and give the reason in `DIRECTION.md`. |
+   | `headingRatioMin` | The floor the build is measured against, not the measured ratio itself: the ratio from step 2 less 0.25, rounded down to a half, and never above 4. A concept measured at 3.96 gets 3.5, and one at 5.2 keeps 4. The floor leaves room for small differences between the concept and the build. A heading that grew or shrank is caught in review, where the build is held against the chosen concept. |
+   | `headingLineHeightMax`, `motionMaxMs`, `accentAreaWarn`, `widths` | Keep the defaults unless the direction needs other numbers, and give the reason in `DIRECTION.md`. |
 
-4. When the chosen concept and `DIRECTION.md` disagree later, the concept decides how things look and `BRIEF.md` decides what the screen shows.
+5. When the chosen concept and `DIRECTION.md` disagree later, the concept decides how things look and `BRIEF.md` decides what the screen shows.
 
 ## Hand off
 
@@ -193,5 +230,5 @@ Once the user has picked:
    ```
 
    It must print `OK build`. Each `MISSING` line names a file or section to finish. Never fill one with filler just to pass.
-2. Tell the user in a few lines the chosen direction, its signature move and the patterns they accepted.
+2. Tell the user in a few lines the chosen direction, its signature move, the cost they accepted with it and the patterns they accepted.
 3. Go to the next stage: read [build.md](build.md) in this folder.

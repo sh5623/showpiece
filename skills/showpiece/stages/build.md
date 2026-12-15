@@ -54,7 +54,7 @@ Choose techniques and libraries from the tables in `library/`, and stay inside t
 ## Assets
 
 - When an asset the direction needs is missing, follow "When the assets are missing" in [wow-types.md](../library/wow-types.md). Never fill an empty space with a stock photo.
-- When the direction needs photos, video, an image sequence or a 3D model the user does not have, write an asset order. Copy the [ASSET-ORDER template](../templates/ASSET-ORDER.md) into the job folder as `ASSET-ORDER.md`, and fill one block per asset: the scene, the size, ratio and format, the count (frames for a sequence), the color and mood, and where to get it. [asset-sources.md](../library/asset-sources.md) lists places the user can get assets from, with the date each was checked.
+- When the direction needs photos, video, an image sequence or a 3D model the user does not have, write an asset order. Start from `implementationRisk` in `chosen/concept.json`: each entry of `assets` the user still lacks gets a block, and each entry of `approximations` is a part to build for real now. Copy the [ASSET-ORDER template](../templates/ASSET-ORDER.md) into the job folder as `ASSET-ORDER.md`, and fill one block per asset: the scene, the size, ratio and format, the count (frames for a sequence), the color and mood, and where to get it. [asset-sources.md](../library/asset-sources.md) lists places the user can get assets from, with the date each was checked.
 - Until the assets arrive, build with placeholders: a block of the right ratio, in the direction's colors, labelled with the asset's name. Keep the file names from the order's `Delivery` section, so the real files can replace the placeholders without code changes.
 - Tell the user which parts are placeholders, and give them the asset order. The skill never makes, buys or downloads assets.
 
@@ -64,6 +64,7 @@ Choose techniques and libraries from the tables in `library/`, and stay inside t
 - Build every state listed under `Required states` in `BRIEF.md`: empty, loading, error, narrow width and any others it names. An error, an empty state or a disabled control says why and what to do next, as the UX principles in [motion-ux.md](../library/motion-ux.md) describe.
 - Only the primary screen has a signature move. The other screens stay quiet and reuse the direction's type, colors, spacing and layout principles.
 - Keep the patterns listed under `Accepted patterns` in `DIRECTION.md`. Do not add common patterns the chosen concept did not have.
+- Keep the cost named after `Accepted cost:` under `Chosen concept` in `DIRECTION.md` as the concept has it. The user chose it: do not repair it, and do not let it grow. A quiet button stays quiet and stays in view.
 - Build what `Motion budget` in `DIRECTION.md` says remains under `prefers-reduced-motion`, and check both versions.
 
 ## Record licenses

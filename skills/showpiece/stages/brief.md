@@ -37,7 +37,7 @@ Every section except `Assumptions` is required. The gate treats a section as emp
 |---|---|---|
 | Product verb | One sentence on what the product does, built on one verb ("book a court", "track a parcel"). | concepts: the raw material for the signature move. |
 | Users and frequency | Who looks at the screen and how often: a tool used every day, or a page seen once. | concepts and build: the motion budget. Daily tools get less motion. |
-| Screen purpose | The one action the user should take on this screen. | concepts and build: the hierarchy and the primary button. |
+| Screen purpose | The one action the user should take on this screen. When the request gives the screen more than one aim, such as building excitement and collecting sign-ups, say which one leads the first view and which one waits. Ask when the request does not settle it, or write your reading as an assumption. | concepts and build: the hierarchy and the primary button. concepts: what the recommendation follows. |
 | Functions and content | What the screen must do, with its rules, and the real content it shows. Copied, not designed: see the rule below. | concepts content, build, review. |
 | Screens | The primary screen first, then every other screen in scope. | concepts: what to draw. Only the primary screen needs a signature move. |
 | Mood words | Up to three words for the feel. | concepts: font and color choices. |

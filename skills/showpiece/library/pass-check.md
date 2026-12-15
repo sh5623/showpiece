@@ -1,6 +1,6 @@
 # Pass check
 
-Twelve questions a reviewer answers by looking at the captures of the built screens. They come from a study of well-made sites, so a screen is judged against them rather than by taste. Questions 1–10 apply to every job. Questions 11–12 are for app screens, the tools people come back to; on a page seen once, such as a landing page, answer them N/A with that reason.
+Twelve questions a reviewer answers by looking at the captures of the built screens. They come from a study of well-made sites, so a screen is judged against them rather than by taste. Questions 1–10 apply to every job. Questions 11–12 are for app screens, the tools people come back to; on a page seen once, such as a landing page, answer them N/A with that reason. The [critique](critique-rubric.md) asks about craft in a second sheet, and [design-judgment.md](design-judgment.md) says how the answers are weighed.
 
 ## How to answer
 
@@ -26,7 +26,7 @@ Twelve questions a reviewer answers by looking at the captures of the built scre
 4. Are there two or three typefaces, each with its own role (or one typeface whose weights and letter spacing were tuned on purpose), and none left at its default?
    - Yes looks like: display and body faces with clear roles, chosen for this direction, their sizes, weights and spacing set deliberately.
    - No looks like: the framework's default face everywhere at default settings, or four or more faces with no clear role.
-5. Is the size contrast between headings and body text as clear as the direction asks? By default, headings are at least 4 times the body size, with a heading line height of 1.05 or less.
+5. Is the size contrast between headings and body text as clear as the direction asks? The direction gives the ratio its chosen concept was measured at, after `Measured heading ratio:` under `Type` in `DIRECTION.md`: judge against that. Without a direction, the reference is headings at least 4 times the body size. Either way the heading line height is 1.05 or less unless the direction says otherwise.
    - Yes looks like: the headings stand apart at a glance and the hierarchy reads from across the room.
    - No looks like: headings only a little larger than the body, loose heading lines, every level looking alike.
 6. Is there at most one accent color, or, when there are several, is each one a color field that fills a whole section?

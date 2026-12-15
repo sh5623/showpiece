@@ -16,6 +16,10 @@ _TODO_
 <!-- Fill from the review step. -->
 _TODO_
 
+## Critique
+<!-- Fill from the review step. -->
+_TODO_
+
 ## Fidelity to chosen concept
 <!-- Fill from the review step. -->
 _TODO_

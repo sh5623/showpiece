@@ -57,9 +57,9 @@
   /* The size switch and Enlarge need the script below; without it each frame simply fills its box. */
   .seg, .expand { visibility: hidden; }
   .js .seg, .js .expand { visibility: visible; }
-  /* Every column fills the same 10 rows (head, preview, eight sections), so one section lines up across columns. */
-  .cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(10, auto); gap: 0 20px; max-width: calc(var(--n) * 640px); }
-  .concept { grid-row: span 10; display: grid; grid-template-rows: subgrid; min-width: 0; padding: 18px 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+  /* Every column fills the same 12 rows (head, preview, ten sections), so one section lines up across columns. */
+  .cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(12, auto); gap: 0 20px; max-width: calc(var(--n) * 640px); }
+  .concept { grid-row: span 12; display: grid; grid-template-rows: subgrid; min-width: 0; padding: 18px 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
   @media (max-width: 960px) {
     .cols { grid-template-columns: minmax(0, 1fr); gap: 20px; }
     .concept { grid-row: auto; grid-template-rows: none; }
@@ -100,6 +100,27 @@
   .kv dt { font: 500 11px/1.9 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); }
   .kv dd { margin: 0; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
   .note { display: block; font-size: 13px; color: var(--muted); }
+  .none { color: var(--muted); }
+  .plain { display: grid; gap: 4px; margin: 0; padding-left: 1.1em; }
+  /* Under the columns: who leads on each question, then the recommendation. Leads are shown, never added up. */
+  .compare { max-width: calc(var(--n) * 640px); margin-top: 20px; padding: 22px 22px 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+  .cmp-title { margin: 0; font-size: 20px; font-weight: 660; letter-spacing: -0.012em; }
+  .compare .lead { margin-top: 6px; font-size: 14px; }
+  .cmp { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14.5px; line-height: 1.6; }
+  .cmp th, .cmp td { padding: 11px 16px 11px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  .cmp thead th { padding-top: 0; border-top: 0; font: 500 11px/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+  .cmp tbody th { width: 22%; font-weight: 600; }
+  .cmp .who { width: 14%; font: 500 13px/1.75 var(--mono); }
+  .tie { margin-right: 6px; color: var(--muted); }
+  .rec { margin-top: 6px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .rec-pick { margin: 0 0 6px; font-size: 18px; font-weight: 660; }
+  .rec-pick .id { margin-right: 4px; color: var(--accent); }
+  .switch { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 14.5px; color: var(--muted); }
+  @media (max-width: 640px) {
+    .cmp thead { display: none; }
+    .cmp, .cmp tbody, .cmp tr, .cmp th, .cmp td, .cmp tbody th, .cmp .who { display: block; width: auto; }
+    .cmp td { padding-top: 0; border-top: 0; }
+  }
   .same { color: var(--muted); }
   .same-tag { display: inline-block; margin-left: 6px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--sunk); color: var(--muted); font: 500 11px/1 var(--mono); white-space: nowrap; }
   .refs { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
@@ -128,6 +149,7 @@
 <section class="cols" aria-label="Concepts side by side" style="--n: {{count}}">
 {{concepts}}
 </section>
+{{comparison}}
 </main>
 <dialog class="zoom" aria-labelledby="zoom-title">
 <div class="zbar"><span class="ztitle" id="zoom-title"></span><a class="zopen" target="_blank" rel="noopener">Open full size ↗</a><button type="button" class="zclose">Close</button></div>

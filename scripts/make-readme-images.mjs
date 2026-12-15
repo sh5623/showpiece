@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Makes the README pictures from the demo job in examples/demo-job:
-//   docs/images/concept-board.png    the comparison board, first view at 1440 px
+//   docs/images/concept-board.png    the whole comparison board at 1440 px, down to the comparison under the columns
 //   docs/images/review-captures.png  one concept captured at 1440, 768 and 390 px, side by side
 // Usage: node scripts/make-readme-images.mjs   (from any folder; overwrites both files)
 //   exit 0 done, 1 the demo job fails the concepts check, 3 Playwright or Chromium is missing
@@ -67,7 +67,8 @@ async function boardImage(browser, boardFile) {
       await page.waitForTimeout(SETTLE_MS);
       await fontsReady(page);
       stopOnFailed(failed);
-      await page.screenshot({ path: BOARD_PNG });
+      // The full page: the trade-offs, the build risk and the comparison sit below the first view.
+      await page.screenshot({ path: BOARD_PNG, fullPage: true });
     } finally {
       await page.close();
     }

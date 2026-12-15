@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BRIEF_HEADINGS } from '../skills/showpiece/scripts/gate.mjs';
-import { AXES, MOTION_LEVELS, WOW_TYPES } from '../skills/showpiece/scripts/concepts-check.mjs';
+import { AXES, CRITERIA, MOTION_LEVELS, WOW_TYPES } from '../skills/showpiece/scripts/concepts-check.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKILL_DIR = path.join(ROOT, 'skills', 'showpiece');
@@ -420,4 +420,103 @@ test('agent notes do not state the repository access status', () => {
   for (const f of ['claude-code.md', 'codex.md', 'other-agents.md']) {
     assert.doesNotMatch(read(`skills/showpiece/references/agents/${f}`), /\bprivate\b/i, f);
   }
+});
+
+// ---- Design judgment, critique and design cases ----
+
+const CASE_DIR = 'skills/showpiece/library/design-cases';
+const CASE_FIELDS = [
+  'Source', 'Checked', 'Screen', 'Brief', 'Conflict', 'Designer', 'Designer gained', 'Designer gave up',
+  'Model', 'Model gained', 'Model gave up', 'Against the defaults', 'Flips when', 'Principle', 'Do not apply when', 'Outputs',
+];
+
+// File names of the cases, without index.md.
+const caseFiles = () => readdirSync(path.join(ROOT, CASE_DIR)).filter((f) => f.endsWith('.md') && f !== 'index.md').sort();
+
+test('design-judgment.md keeps four judgments apart and counts only reasons on record', () => {
+  const t = read('skills/showpiece/library/design-judgment.md');
+  for (const s of ['Defects', 'Fit to purpose', 'Distinctness', 'Intent']) assert.ok(t.includes(`| ${s} |`), s);
+  assert.match(t, /never add the four into one score/i);
+  assert.match(t, /fewer defects does not make the better design/i);
+  assert.match(t, /a clean pattern scan is not a sign of quality/i);
+  assert.match(t, /does not count/i);
+  for (const s of ['BRIEF.md', 'concept.json', 'DIRECTION.md', 'chosen/index.html']) assert.ok(t.includes(s), s);
+  assert.match(t, /never count the leads/i);
+  assert.match(t, /build risk alone never removes a concept/i);
+});
+
+test('every design case fills every field once, with the cost of the designer\'s design', () => {
+  const files = caseFiles();
+  assert.ok(files.length >= 3, 'at least three cases');
+  for (const f of files) {
+    const t = read(`${CASE_DIR}/${f}`);
+    for (const field of CASE_FIELDS) {
+      const lines = t.split('\n').filter((l) => l.startsWith(`- ${field}: `));
+      assert.equal(lines.length, 1, `${f}: one "${field}" line`);
+      const least = field === 'Checked' ? 10 : 16;
+      assert.ok(lines[0].length >= `- ${field}: `.length + least, `${f}: "${field}" is filled`);
+    }
+    assert.match(t, /^- Source: https:\/\//m, `${f}: source is a link`);
+    assert.match(t, /^- Checked: \d{4}-\d{2}-\d{2}$/m, `${f}: checked date`);
+    assert.equal((t.match(/^- Outputs: .*$/m)[0].match(/https:\/\//g) ?? []).length, 2, `${f}: two live outputs`);
+    assert.doesNotMatch(t, /!\[/, `${f}: links and words only, no images`);
+  }
+});
+
+test('the design-cases index lists every case and says when to read them', () => {
+  const t = read(`${CASE_DIR}/index.md`);
+  for (const f of caseFiles()) assert.ok(t.includes(`](${f})`), `index links ${f}`);
+  assert.equal([...t.matchAll(/\]\(([a-z0-9-]+\.md)\)/g)].length, caseFiles().length, 'index lists only cases that exist');
+  assert.match(t, /never read a case before the concepts exist/i);
+  assert.match(t, /the designer is not always right/i);
+  for (const s of ['## Rules', '## Case fields', '## Index', '## Adding a case']) assert.ok(t.includes(s), s);
+});
+
+test('design cases are read in the concepts stage only, after drawing', () => {
+  assert.doesNotMatch(stageDoc('brief'), /design-cases/);
+  assert.doesNotMatch(stageDoc('scout'), /design-cases/);
+  const c = stageDoc('concepts');
+  const at = (s) => c.indexOf(s);
+  assert.ok(at('design-cases') > at('## Scan for common patterns'), 'cases come after the scan');
+  assert.ok(at('## Compare the concepts') > at('## Scan for common patterns'), 'compare follows the scan');
+  assert.ok(at('## Show the board') > at('## Compare the concepts'), 'the board is shown after the comparison');
+});
+
+test('concepts.md names the trade-off, the build risk and the comparison, with its rules', () => {
+  const c = stageDoc('concepts');
+  for (const s of ['`tradeoff`', '`implementationRisk`', '`concepts/comparison.json`', '`recommendation.switchTo`', 'templates/comparison.json', 'design-judgment.md']) assert.ok(c.includes(s), s);
+  for (const [key] of CRITERIA) assert.ok(c.includes(`\`criteria.${key}\``), key);
+  assert.match(c, /never count the leads/i);
+  assert.match(c, /build risk alone never rules a concept out/i);
+  assert.match(c, /the board is not ready to show without it/i);
+  assert.match(c, /Accepted cost:/);
+  assert.match(c, /Measured heading ratio:/);
+  assert.match(c, /measure\.mjs --url/);
+});
+
+test('critique-rubric.md has ten numbered questions and gives no score', () => {
+  const t = read('skills/showpiece/library/critique-rubric.md');
+  const ids = [...t.matchAll(/^- \*\*C(\d+)\. /gm)].map((m) => Number(m[1]));
+  assert.deepEqual(ids, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  for (const s of ['`pass`', '`minor`', '`major`', '`accepted`', '`N/A`']) assert.ok(t.includes(s), s);
+  assert.match(t, /never add them up/i);
+  assert.match(t, /Accepted patterns/);
+});
+
+test('review.md closes the door on reasons written after the build', () => {
+  const r = stageDoc('review');
+  for (const s of ['## What counts as a reason', 'critique-rubric.md', 'design-judgment.md', 'Accepted cost:', 'Measured heading ratio:']) assert.ok(r.includes(s), s);
+  assert.match(r, /never change `DIRECTION\.md` or `direction\.json` during the review so that a row passes/i);
+  assert.match(r, /a reason first thought of in review is not one/i);
+  assert.match(r, /does not say the screens are good/i);
+  assert.match(r, /\| Critique \|/);
+  assert.ok(headings(read('skills/showpiece/templates/REVIEW.md')).includes('Critique'), 'REVIEW template has a Critique section');
+});
+
+test('reviewer-prompt.md asks for the critique and keeps accepted costs out of the defects', () => {
+  const t = read('skills/showpiece/references/reviewer-prompt.md');
+  assert.match(t, /Part 3, critique/);
+  assert.ok(t.includes('critique-rubric.md'));
+  assert.match(t, /is answered accepted/);
+  assert.match(t, /^C<number>: pass \| minor \| major \| accepted \| N\/A/m);
 });

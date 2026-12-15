@@ -1,0 +1,37 @@
+{
+  "criteria": {
+    "purpose": {
+      "lead": "a",
+      "why": "It is the only concept with the waitlist form in the first view, next to a working picture of what the app shows. In B and C the form is below it."
+    },
+    "hierarchy": {
+      "lead": [
+        "a",
+        "b"
+      ],
+      "why": "A sets heading, sentence and form in one column in reading order. B has one headline and one control. C splits its first view between a headline and a large temperature."
+    },
+    "brand": {
+      "lead": "b",
+      "why": "Numerals that slump like cones belong to pottery. The chart in A could introduce any monitoring product."
+    },
+    "buildRisk": {
+      "lead": "a",
+      "why": "A chart, three states and a form, with nothing approximated. B approximates the slump, and C has a pinned scroll scene that needs tuning on phones."
+    }
+  },
+  "recommendation": {
+    "concept": "a",
+    "because": "The brief wants a potter to understand Conelark within ten seconds and join the waitlist. A does both in the first view.",
+    "switchTo": [
+      {
+        "concept": "b",
+        "when": "being remembered and passed around among potters matters more than sign-ups on the first visit"
+      },
+      {
+        "concept": "c",
+        "when": "most visitors arrive from an article or a newsletter, ready to read, and the page can take its time"
+      }
+    ]
+  }
+}

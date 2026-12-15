@@ -1,4 +1,5 @@
-// Concepts check: are the concepts far enough apart, and the comparison board that shows them.
+// Concepts check: are the concepts far enough apart, is the comparison (concepts/comparison.json, optional) well formed,
+// and the board that shows the concepts with the comparison under them.
 // Usage: node concepts-check.mjs <jobDir> [--fixed typeVoice,colorAnchor] [--extend]
 //   exit 0 pass (prints the board path), 1 problems (prints them, writes no board), 2 usage or no job folder
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -10,6 +11,13 @@ import { parseSections, isFilled } from './lib/md.mjs';
 export const AXES = ['layout', 'typeVoice', 'colorAnchor', 'wowType', 'density', 'motionLevel'];
 export const WOW_TYPES = ['product-demo', 'scroll-narrative', 'object-3d', 'type-led', 'material', 'frame-break'];
 export const MOTION_LEVELS = ['M0', 'M1', 'M2', 'M3'];
+// The four questions a comparison answers, in board order: [key in comparison.json, label on the board].
+export const CRITERIA = [
+  ['purpose', "Serves the screen's purpose"],
+  ['hierarchy', 'Clearest hierarchy'],
+  ['brand', 'Most this brand'],
+  ['buildRisk', 'Lowest build risk'],
+];
 
 const REQUIRED = ['id', 'name', 'oneLiner', ...AXES.map((a) => `axes.${a}`), 'fonts.display', 'fonts.body', 'colors.base', 'colors.support', 'colors.accent'];
 const BOARD_TEMPLATE = fileURLToPath(new URL('../templates/concept-board.html', import.meta.url));
@@ -50,6 +58,66 @@ function referencesOf(data) {
 
 // The same reference written twice in one concept counts once.
 const referenceCount = (data) => new Set(referencesOf(data).map(norm)).size;
+
+// concepts/comparison.json: null when the file is not there, { error } when it is not a JSON object, else { data }.
+function loadComparison(jobDir) {
+  const file = path.join(jobDir, 'concepts', 'comparison.json');
+  if (!existsSync(file)) return null;
+  try {
+    const data = JSON.parse(readFileSync(file, 'utf8'));
+    if (data === null || typeof data !== 'object' || Array.isArray(data)) throw new Error('not an object');
+    return { data };
+  } catch {
+    return { error: 'concepts/comparison.json is not valid JSON' };
+  }
+}
+
+// The comparison is optional, but one that is there must be whole: every question answered with its reason, a
+// recommendation that names a concept, and at least one condition under which another concept would be the pick.
+// A lead is one concept, a list of two or more for a tie, or null when the question cannot be judged.
+function comparisonProblems(jobDir, labels) {
+  const c = loadComparison(jobDir);
+  if (c === null) return [];
+  if (c.error) return [c.error];
+  const out = [];
+  const known = `use one of: ${labels.join(', ')}`;
+  const isConcept = (v) => isText(v) && labels.includes(v.trim());
+  const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+  for (const [key] of CRITERIA) {
+    const at = `comparison.json: criteria.${key}`;
+    const row = get(c.data, 'criteria.' + key);
+    if (!isObject(row)) {
+      out.push(`${at} is missing`);
+      continue;
+    }
+    const { lead } = row;
+    if (lead === undefined) out.push(`${at}.lead is missing (write null when the question cannot be judged)`);
+    else if (Array.isArray(lead)) {
+      const bad = lead.find((v) => !isConcept(v));
+      if (bad !== undefined) out.push(`${at}.lead names "${bad}", which is not a concept (${known})`);
+      else if (new Set(lead.map((v) => v.trim())).size < 2) out.push(`${at}.lead: a tie names at least two concepts`);
+    } else if (lead !== null && !isConcept(lead)) {
+      out.push(`${at}.lead names "${lead}", which is not a concept (${known}, a list of them for a tie, or null when it cannot be judged)`);
+    }
+    if (!isText(row.why)) out.push(`${at}.why is missing`);
+  }
+
+  const at = 'comparison.json: recommendation';
+  const rec = c.data.recommendation;
+  if (!isObject(rec)) return [...out, `${at} is missing`];
+  if (!isConcept(rec.concept)) out.push(`${at}.concept "${rec.concept ?? ''}" is not a concept (${known})`);
+  if (!isText(rec.because)) out.push(`${at}.because is missing`);
+  const switchTo = Array.isArray(rec.switchTo) ? rec.switchTo : [];
+  if (switchTo.length === 0) out.push(`${at}.switchTo is empty: say when another concept would be the better pick`);
+  switchTo.forEach((s, i) => {
+    const here = `${at}.switchTo[${i}]`;
+    if (!isObject(s) || !isConcept(s.concept)) out.push(`${here}.concept "${(isObject(s) && s.concept) || ''}" is not a concept (${known})`);
+    else if (isText(rec.concept) && s.concept.trim() === rec.concept.trim()) out.push(`${here}.concept is the recommended concept: name another one`);
+    if (!isObject(s) || !isText(s.when)) out.push(`${here}.when is missing`);
+  });
+  return out;
+}
 
 function conceptProblems(jobDir, c, checkReferences) {
   const out = [];
@@ -113,6 +181,8 @@ export function checkConcepts(jobDir, opts = {}) {
         }
       }
     }
+    // A single concept on the extend path has nothing to be compared with.
+    problems.push(...comparisonProblems(jobDir, loaded.map((c) => c.label)));
   }
   return { ok: problems.length === 0, problems, pairs };
 }
@@ -177,7 +247,20 @@ function sharing(c, all, axis) {
   return all.filter((o) => o !== c && norm(get(o.data, 'axes.' + axis)) === norm(v)).map((o) => o.label);
 }
 
-// One concept as a column: head, preview, then eight sections in the order the template's grid rows expect.
+const notFilled = () => el('span', { class: 'empty' }, 'Not filled');
+const textOrNotFilled = (v) => (isText(v) ? escapeHtml(v.trim()) : notFilled());
+
+// A list that was never written is "Not filled"; an empty one is an answer and reads "None".
+function listOrNone(v) {
+  if (!Array.isArray(v)) return notFilled();
+  const items = v.filter(isText);
+  if (items.length === 0) return el('span', { class: 'none' }, 'None');
+  return el('ul', { class: 'plain' }, ...items.map((s) => el('li', {}, escapeHtml(s.trim()))));
+}
+
+const pairs = (...rows) => el('dl', { class: 'kv' }, ...rows.map(([k, v]) => el('dt', {}, k) + el('dd', {}, v)));
+
+// One concept as a column: head, preview, then ten sections in the order the template's grid rows expect.
 function column(c, all) {
   const d = c.data;
   const src = encodeURIComponent(c.dir) + '/index.html';
@@ -262,6 +345,11 @@ function column(c, all) {
     section('Six axes', el('dl', { class: 'kv' }, ...axes)),
     section('What is new', isText(d.invented) ? para('body', d.invented) : missing('Not filled')),
     section('Borrowed from', ...borrowed),
+    section('Trade-off', pairs(['Gains', textOrNotFilled(get(d, 'tradeoff.gain'))], ['Gives up', textOrNotFilled(get(d, 'tradeoff.cost'))])),
+    section(
+      'Build risk',
+      pairs(['Assets needed', listOrNone(get(d, 'implementationRisk.assets'))], ['Approximated', listOrNone(get(d, 'implementationRisk.approximations'))]),
+    ),
     section('Common patterns', patterns),
   );
 }
@@ -279,6 +367,51 @@ function distances(concepts) {
   return parts.length > 0 ? el('p', { class: 'meta' }, 'Axes that differ · ' + parts.join(' · ')) : '';
 }
 
+// Who leads one question: a concept, several that are level, or nobody when it cannot be judged.
+function leadCell(lead) {
+  if (Array.isArray(lead)) return el('span', { class: 'tie' }, 'Equal') + ids(lead.filter(isText).map((s) => s.trim()));
+  return isText(lead) ? ids([lead.trim()]) : el('span', { class: 'empty' }, 'Undecided');
+}
+
+// The comparison under the columns: one row per question, then the recommendation and when it would change.
+// Leads are shown as written and never counted. Nothing for a single concept, which has nothing to be compared with.
+function comparisonBlock(jobDir, concepts) {
+  if (concepts.length < 2) return '';
+  const attrs = { class: 'compare', 'aria-label': 'Comparison', style: '--n: ' + concepts.length };
+  const title = el('h2', { class: 'cmp-title' }, 'Comparison');
+  const c = loadComparison(jobDir);
+  if (c === null || c.error) return el('section', attrs, title, missing('Not compared'));
+  const rows = CRITERIA.map(([key, label]) => {
+    const row = get(c.data, 'criteria.' + key) ?? {};
+    return el('tr', {}, el('th', { scope: 'row' }, escapeHtml(label)), el('td', { class: 'who' }, leadCell(row.lead)), el('td', {}, isText(row.why) ? escapeHtml(row.why) : notFilled()));
+  });
+  const rec = c.data.recommendation ?? {};
+  const picked = concepts.find((x) => isText(rec.concept) && x.label === rec.concept.trim());
+  const switches = (Array.isArray(rec.switchTo) ? rec.switchTo : [])
+    .filter((s) => s !== null && typeof s === 'object' && isText(s.concept) && isText(s.when))
+    .map((s) => el('li', {}, 'Pick ' + ids([s.concept.trim()]) + ' instead when ' + escapeHtml(s.when.trim())));
+  return el(
+    'section',
+    attrs,
+    title,
+    el('p', { class: 'lead' }, 'Which concept leads on each question, and why. The rows are not added up: the recommendation follows what the brief puts first.'),
+    el(
+      'table',
+      { class: 'cmp' },
+      el('thead', {}, el('tr', {}, ...['Question', 'Leads', 'Why'].map((h) => el('th', { scope: 'col' }, h)))),
+      el('tbody', {}, ...rows),
+    ),
+    el(
+      'div',
+      { class: 'rec' },
+      el('h3', { class: 'lbl' }, 'Recommendation'),
+      el('p', { class: 'rec-pick' }, isText(rec.concept) ? ids([rec.concept.trim()]) + (picked ? ' ' + escapeHtml(picked.data.name) : '') : notFilled()),
+      isText(rec.because) ? para('body', rec.because) : missing('Not filled'),
+      switches.length > 0 ? el('ul', { class: 'switch' }, ...switches) : '',
+    ),
+  );
+}
+
 export function buildBoard(jobDir) {
   const concepts = loadConcepts(jobDir).filter((c) => !c.error);
   const slots = {
@@ -286,9 +419,10 @@ export function buildBoard(jobDir) {
     count: String(Math.max(1, concepts.length)),
     meta: distances(concepts),
     concepts: concepts.map((c) => column(c, concepts)).join('\n'),
+    comparison: comparisonBlock(jobDir, concepts),
   };
   // One pass over the template only, so a slot marker inside a concept's own text is never filled.
-  const html = readFileSync(BOARD_TEMPLATE, 'utf8').replace(/\{\{(title|count|meta|concepts)\}\}/g, (_, key) => slots[key]);
+  const html = readFileSync(BOARD_TEMPLATE, 'utf8').replace(/\{\{(title|count|meta|concepts|comparison)\}\}/g, (_, key) => slots[key]);
   const out = path.join(jobDir, 'concepts', 'index.html');
   writeFileSync(out, html);
   return out;
