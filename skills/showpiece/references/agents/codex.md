@@ -2,7 +2,7 @@
 
 Agent-specific notes for running showpiece in Codex (CLI, IDE extension or app). The skill files themselves never name these tools.
 
-Verified on 2026-12-14: `npx skills --help` (skills CLI, run without installing anything globally), the skills CLI agent table at `vercel-labs/skills` (`docs/agents.md`), and the Codex skills page (learn.chatgpt.com/docs/build-skills, reached from developers.openai.com/codex/skills). Not verified: the Codex sub-agents page could not be read (HTTP 404), and showpiece has not been run end to end in Codex.
+Verified on 2026-12-14: `npx skills --help` (skills CLI, run without installing anything globally), the skills CLI agent table at `vercel-labs/skills` (`docs/agents.md`), and the Codex skills page (learn.chatgpt.com/docs/build-skills, reached from developers.openai.com/codex/skills). Run end to end in Codex on 2026-12-14 by the author: concepts, then build, then review; the result is one of the samples on the landing page. Not verified: the Codex sub-agents page could not be read (HTTP 404).
 
 ## Install
 

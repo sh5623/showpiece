@@ -8,6 +8,8 @@
 
 **[See the landing page →](https://seungho-apps.vercel.app/showpiece)**, made with showpiece · [Install](#install) · [Demo job](examples/demo-job/) · [Evals](evals/)
 
+https://github.com/user-attachments/assets/a058844e-c6bf-4b27-b0ed-7654d4028c04
+
 ## Why
 
 Screens an AI agent makes tend to fit any product, and banning the usual defaults only moves the model to the next common choice. showpiece changes the order of the work instead.
