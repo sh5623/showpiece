@@ -1,5 +1,6 @@
 {
   "name": "showpiece",
+  "description": "Marketplace for showpiece, a web UI/UX design skill: pick one of two or three drawn concepts before anything is built, then review the rendered page in a real browser.",
   "owner": {
     "name": "sh5623"
   },
