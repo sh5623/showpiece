@@ -274,26 +274,40 @@ test('every reference-sources.md row has five cells, a link, a Readable answer a
   assert.deepEqual(sourceRowProblems(read('skills/showpiece/library/reference-sources.md')), []);
 });
 
+// A Sources table with one well-formed row, written here so the broken copies below do not depend on the real file's wording or dates.
+const SAMPLE_SOURCES = [
+  '## Sources',
+  '',
+  '| Source | What it is | Look here when | Readable without login | Checked |',
+  '|---|---|---|---|---|',
+  '| [Sample Gallery](https://gallery.example) | A sample gallery. | Any brief. | Yes. | Verified on 2026-01-15 |',
+  '',
+].join('\n');
+
 test('the reference-sources.md row check fails on broken copies', () => {
-  const t = read('skills/showpiece/library/reference-sources.md');
-  const row = t.split('\n').find((l) => l.startsWith('| [Minimal Gallery]'));
-  assert.ok(row, 'Minimal Gallery row found');
+  const row = SAMPLE_SOURCES.split('\n').find((l) => l.startsWith('| [Sample Gallery]'));
+  assert.deepEqual(sourceRowProblems(SAMPLE_SOURCES), [], 'the sample itself is well formed');
   const cells = row.split('|');
   const broken = {
-    'a cell dropped': row.replace(' Hand-picked minimal websites. |', ''),
-    'a plain name, no link': row.replace('[Minimal Gallery](https://minimal.gallery)', 'Minimal Gallery'),
-    'an http link': row.replace('(https://minimal.gallery)', '(http://minimal.gallery)'),
+    'a cell dropped': row.replace(' A sample gallery. |', ''),
+    'a plain name, no link': row.replace('[Sample Gallery](https://gallery.example)', 'Sample Gallery'),
+    'an http link': row.replace('(https://gallery.example)', '(http://gallery.example)'),
     'an empty Readable cell': [...cells.slice(0, 4), '  ', ...cells.slice(5)].join('|'),
     'Readable says not confirmed, Checked says verified': row.replace('| Yes. |', '| Not confirmed. |'),
-    'no date in Checked': row.replace('Verified on 2026-12-13', 'Verified recently'),
-    'a short date in Checked': row.replace('Verified on 2026-12-13', 'Verified on 2026-12-3'),
-    'an impossible date in Checked': row.replace('Verified on 2026-12-13', 'Verified on 2026-13-40'),
+    'no date in Checked': row.replace('Verified on 2026-01-15', 'Verified recently'),
+    'a short date in Checked': row.replace('Verified on 2026-01-15', 'Verified on 2026-01-5'),
+    'an impossible date in Checked': row.replace('Verified on 2026-01-15', 'Verified on 2026-13-40'),
   };
   for (const [what, bad] of Object.entries(broken)) {
     assert.notEqual(bad, row, `${what}: the copy changed`);
-    assert.ok(sourceRowProblems(t.replace(row, bad)).length > 0, what);
+    assert.ok(sourceRowProblems(SAMPLE_SOURCES.replace(row, bad)).length > 0, what);
   }
-  assert.ok(sourceRowProblems(t.replace(/^## Sources\n/m, '## Sauces\n')).length > 0, 'a missing Sources table');
+  assert.deepEqual(
+    sourceRowProblems(SAMPLE_SOURCES.replace('| Yes. | Verified on 2026-01-15 |', '| Not confirmed. | Access not confirmed on 2026-01-15 |')),
+    [],
+    'not confirmed on both sides',
+  );
+  assert.ok(sourceRowProblems(SAMPLE_SOURCES.replace(/^## Sources\n/m, '## Sauces\n')).length > 0, 'a missing Sources table');
 });
 
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
