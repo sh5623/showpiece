@@ -83,7 +83,7 @@ One line per card: the problem its principle solves. Read this table against you
 | Run an expert's commentary beside the main story | Ethiack | Interactive and experimental web |
 | Put the one call at the center of the scale it starts | Modal | SaaS and product pages |
 | Show a quiet tool at work on finished, striking samples | Scootch | SaaS and product pages |
-| Lay a short task out as panels that narrow each other | Cal.com | Dashboards and productivity tools |
+| Let a stranger settle a back-and-forth task in one visit | Cal.com | Dashboards and productivity tools |
 | Keep the whole text in view while one part is read in full | Fish eye | Editorial and typography |
 
 ## Cards
@@ -569,7 +569,7 @@ One line per card: the problem its principle solves. Read this table against you
 - URL: https://cal.com/rick
 - Field: Dashboards and productivity tools
 - Screen: Public booking page for one meeting type, as the invitee sees it without an account. This one is the company's own demo page.
-- Principle: Lay a short task with dependent choices out as one row of panels, each narrowing the next (what and with whom, which day, which time), so a stranger sees the whole task at once and finishes it in a few clicks without signing up.
+- Principle: Let a stranger settle in one visit a task that usually takes messages back and forth, such as agreeing on a time: show every choice the answer depends on at once, each narrowing the next, so they see what is possible before they commit and finish in a few clicks without signing up.
 - Device: Three columns in one white frame. On the left, the host's photo, the meeting name, its length and the time zone. In the middle, a month grid where bookable days are filled grey tiles, the rest are bare numbers and the selected day is black. On the right, a list of time buttons for that day under a 12h/24h switch. Small icons in the top right corner switch between month, week and column views.
 - Best for: Booking, scheduling and other short flows with two to four choices that depend on each other: delivery slots, appointment pickers, seat or size selection.
 - Avoid when: The choices do not depend on each other, or one of them needs a long explanation. On a phone the columns stack and this page's time list runs far below the calendar, so plan a shorter list or a compact time picker there.
