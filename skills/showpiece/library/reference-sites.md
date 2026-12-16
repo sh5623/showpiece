@@ -35,8 +35,8 @@ The list leans heavily toward product landing pages, and it has nothing yet for 
 
 | Field | Cards | Aim |
 |---|---|---|
-| Interactive and experimental web | 4 | 8 to 10 |
-| SaaS and product pages | 16 | 6 to 8 |
+| Interactive and experimental web | 5 | 8 to 10 |
+| SaaS and product pages | 18 | 6 to 8 |
 | Editorial and typography | 4 | 5 to 6 |
 | Dashboards and productivity tools | 0 | 6 to 8 |
 | Commerce and catalogues | 3 | 4 to 6 |
@@ -80,6 +80,9 @@ One line per card: the problem its principle solves. Read this table against you
 | Give a specimen a fiction | PP Neue Montreal | Editorial and typography |
 | Make navigation part of the picture | Units | Commerce and catalogues |
 | Let one picture's device frame everything else | Frontier Design Benchmark | Editorial and typography |
+| Run an expert's commentary beside the main story | Ethiack | Interactive and experimental web |
+| Put the one call at the center of the scale it starts | Modal | SaaS and product pages |
+| Show a quiet tool at work on finished, striking samples | Scootch | SaaS and product pages |
 
 ## Cards
 
@@ -516,6 +519,48 @@ One line per card: the problem its principle solves. Read this table against you
 - Motion: M3. An opening scene, then the painting returns in a scene tied to the scroll. On a phone the lines are gone and the three links stack as cards.
 - Access: Opened with the capture script.
 - Checked: 2026-12-15
+
+### Ethiack
+
+- URL: https://ethiack.com
+- Field: Interactive and experimental web
+- Screen: Product landing page for an automated security testing service.
+- Principle: Run a second voice beside the main story: while the visitor scrolls, a narrow side column retells each section in the expert reader's working language, and a row of section names shows where they are.
+- Device: The desktop page sits in a code editor frame. Section names are file tabs along the top that light up as each section is reached, and a console pane on the right types a few more lines of pseudo-code for every section. The hero is a night photo of office blocks with red finding tags pinned to single windows; later scenes stay pinned while large raster-type statements glitch in and out.
+- Best for: Developer, security and infrastructure products sold to technical buyers, on a long page read once.
+- Avoid when: The audience does not read the second language, or the page is a daily tool. On a phone the side column has no room: this site drops the frame there and keeps the stacked sections.
+- Signature type: `scroll-narrative`
+- Motion: M3. Seen across scroll steps: the console grows and the tabs advance with the scroll, and the statement scenes stay pinned while their type changes.
+- Access: Opened with the capture script and in a headless browser. A cookie banner covers the first view until it is dismissed, and a sign-up dialog opens partway down the page.
+- Checked: 2026-12-16
+
+### Modal
+
+- URL: https://modal.com
+- Field: SaaS and product pages
+- Screen: Product landing page for cloud compute for AI workloads.
+- Principle: Put the one short call that starts the product at the center of its picture, and fill the frame around it with the scale that call sets off, so that how little it asks and how much it does are seen at once.
+- Device: Each product tab shows a dark panel with a single command in a small box (an endpoint create command, a sandbox create call) in the middle of a field of grey cells, some of them lit or grouped. The hero draws the four products as four green dot-matrix shapes made of the same dots, and a dotted world map shows where capacity runs. The page turns from near-black to light grey at the customer quotes.
+- Best for: APIs, SDKs and infrastructure, where the visible part of the product is one line of code and the value is the scale behind it.
+- Avoid when: Using the product takes real setup, because one line would then mislead, or the result has no count or spread to show.
+- Signature type: `product-demo`
+- Motion: M2, estimated from stills. The page draws 14 canvases, and the cell fields and dot shapes appear to animate.
+- Access: Opened with the capture script and in a headless browser.
+- Checked: 2026-12-16
+
+### Scootch
+
+- URL: https://www.scootch.dev
+- Field: SaaS and product pages
+- Screen: Landing page for a design inspection tool that runs inside a React app.
+- Principle: Show a quiet tool at work on striking, finished material: each feature acts on a different sample worth looking at, so the visitor judges the tool by what it touches while its own panel stays plain.
+- Device: The hero's own paragraph is selected, with its padding labelled, beside a plain white inspector panel. Four lettered features, A to D, each act on a different invented magazine spread (a spacing box on a serif headline, a type token on a portrait, a ruler across a blackletter title, a pinned comment on a cover). Everything else is a black blob wordmark and plain grotesk on flat grey, and the first install tab is a prompt to paste into a coding agent.
+- Best for: Tools whose output is someone else's work: inspectors, editors, filters, plug-ins, design and review tools.
+- Avoid when: There is no budget for the sample material, or the product's own interface is the thing to judge.
+- Signature type: `product-demo`
+- Motion: M1, estimated from stills. Panels sit on the samples; nothing suggests more than small movement.
+- Access: Opened with the capture script and in a headless browser.
+- Checked: 2026-12-16
 
 ## Adding a site
 
