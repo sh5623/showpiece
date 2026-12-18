@@ -63,6 +63,7 @@ async function runSet(browser, opts, width, reduced, shots, state) {
   try {
     const page = await context.newPage();
     const response = await open(page, opts.url, state);
+    const waitUntil = state.waitUntil; // how this set was opened: 'networkidle', or 'load' after the fallback
     if (response && response.status() >= 400) {
       const err = new Error(`Could not open ${opts.url}: HTTP ${response.status()}`);
       err.code = 'OPEN_FAILED';
@@ -73,7 +74,7 @@ async function runSet(browser, opts, width, reduced, shots, state) {
       const scrollY = await page.evaluate(() => Math.round(window.scrollY));
       const file = `${dirName}/${name}.png`;
       await page.screenshot({ path: join(opts.out, file), fullPage, animations: fullPage ? 'disabled' : 'allow' });
-      shots.push({ width, reducedMotion: reduced, kind, scrollY: fullPage ? 0 : scrollY, file });
+      shots.push({ width, reducedMotion: reduced, kind, scrollY: fullPage ? 0 : scrollY, waitUntil, file });
     };
 
     await add('full', 'full', true);
@@ -116,8 +117,7 @@ export async function capture(opts) {
   } finally {
     await browser.close();
   }
-  // waitUntil is 'load' when the network never went idle and the shots were taken after the load fallback.
-  const manifest = { url: o.url, takenAt: new Date().toISOString(), waitUntil: state.waitUntil, shots };
+  const manifest = { url: o.url, takenAt: new Date().toISOString(), shots };
   await mkdir(o.out, { recursive: true });
   await writeFile(join(o.out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
@@ -165,7 +165,7 @@ async function main() {
   }
   try {
     const manifest = await capture(opts);
-    if (manifest.waitUntil === 'load') {
+    if (manifest.shots.some((s) => s.waitUntil === 'load')) {
       process.stderr.write(`network never went idle within ${openTimeout() / 1000} s; captured after the load event plus ${LOAD_FALLBACK_WAIT_MS / 1000} s\n`);
     }
     process.stdout.write(join(opts.out, 'manifest.json') + '\n');

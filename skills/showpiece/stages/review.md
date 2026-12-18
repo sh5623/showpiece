@@ -34,7 +34,7 @@ node <skill dir>/scripts/capture.mjs --url <local url> --out "<job dir>/captures
 
 The script ends in one of these ways:
 
-- **Exit 0** prints the path of `manifest.json`, which lists every screenshot with its width, scroll position and whether reduced motion was on.
+- **Exit 0** prints the path of `manifest.json`, which lists every screenshot with its width, scroll position, whether reduced motion was on, and `waitUntil`: `networkidle`, or `load` when the shot was taken after the load fallback described under Exit 4.
 - **Exit 3** means Playwright or its browser is missing, and the script prints how to install them. Offer the user that step, and never install anything without asking. After an install, run the command again. If the user declines or the install cannot be done here, go to "Reduced review" below.
 - **Exit 4** means the page could not open. Check that the dev server is running and that the address is right, then run it again. The script waits until no request has been open for half a second, for at most 30 seconds. A page that keeps polling, or holds a request open as long polling and streamed responses do, never gets there; then the script opens it once more, waits for its load event and 6 more seconds, captures it, and prints one line on stderr saying so. Exit 4 after that means the page did not even finish loading.
 - **Exit 2** means the command was wrong.

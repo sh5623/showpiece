@@ -110,14 +110,20 @@ browserTest('CLI succeeds and prints the manifest path', () => {
   assert.equal(r.stdout.trim(), join(out, 'manifest.json'));
 });
 
-// A local server whose /hang never answers. Page 'idle' never lets the network go idle, page 'stuck' never reaches load.
+// A local server whose /hang never answers. Page 'idle' never lets the network go idle, page 'stuck' never reaches load,
+// /reset drops the connection without a response and /broken answers 500. hits counts the requests for each path,
+// which shows how many times capture opened a page.
 async function hangingServer() {
+  const hits = {};
   const pages = {
     '/idle': '<!doctype html><title>idle</title><p>Drawn.</p><script>fetch("/hang")</script>',
     '/stuck': '<!doctype html><title>stuck</title><p>Waiting.</p><img src="/hang" alt="">',
+    '/plain': '<!doctype html><title>plain</title><p>Nothing left open.</p>',
   };
   const server = createServer((req, res) => {
+    hits[req.url] = (hits[req.url] ?? 0) + 1;
     if (req.url === '/hang') return; // keep the request open
+    if (req.url === '/reset') return req.socket.destroy();
     if (req.url === '/broken') { res.writeHead(500); return res.end('no'); }
     const body = pages[req.url];
     if (!body) { res.writeHead(404); return res.end(); }
@@ -127,7 +133,7 @@ async function hangingServer() {
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   const base = `http://127.0.0.1:${server.address().port}`;
   const close = () => { server.closeAllConnections(); return new Promise((done) => server.close(done)); };
-  return { base, close };
+  return { base, close, hits };
 }
 
 // Runs the CLI without blocking this process, so the server above can still answer it.
@@ -156,13 +162,27 @@ browserTest('a page that never goes network-idle is captured after load plus 6 s
   assert.match(r.stderr, FALLBACK_NOTE);
   assert.equal(r.stderr.trim().split('\n').length, 1);
   const m = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'));
-  assert.equal(m.waitUntil, 'load');
   assert.deepEqual([...new Set(m.shots.map((s) => s.width))], [1440, 390]);
+  assert.ok(m.shots.every((s) => s.waitUntil === 'load'), JSON.stringify(m.shots));
   for (const s of m.shots) assert.ok(existsSync(join(out, s.file)), s.file);
-  // One networkidle timeout, then the load fallback and its 6 s wait for each width; no second timeout for 390.
+  // 1440: the networkidle open that times out, then the load open. 390 goes straight to the load open,
+  // so there are 3 opens, not 4.
+  assert.equal(srv.hits['/idle'], 3);
+  // Each load open is followed by the 6 s wait.
   const took = Date.now() - started;
   assert.ok(took >= 2000 + 2 * 6000, String(took));
-  assert.ok(took < 2 * 2000 + 2 * 6000 + 15000, String(took));
+});
+
+browserTest('a page that goes network-idle is opened once per width and its shots say networkidle', async (t) => {
+  const srv = await hangingServer();
+  t.after(srv.close);
+  const out = tmp('idle ok');
+  const r = await runCli(['--url', `${srv.base}/plain`, '--out', out, '--widths', '1440,390'], SHORT_OPEN);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stderr, '');
+  const m = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'));
+  assert.ok(m.shots.every((s) => s.waitUntil === 'networkidle'), JSON.stringify(m.shots));
+  assert.equal(srv.hits['/plain'], 2);
 });
 
 browserTest('a page that never reaches load either still exits 4 when the fallback fails too', async (t) => {
@@ -182,7 +202,7 @@ browserTest('errors that are not a timeout exit 4 at once, without the load fall
   const closed = await new Promise((done) => {
     const s = createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => done(port)); });
   });
-  for (const url of [`http://127.0.0.1:${closed}/`, `${srv.base}/broken`]) {
+  for (const url of [`http://127.0.0.1:${closed}/`, `${srv.base}/broken`, `${srv.base}/reset`]) {
     const started = Date.now();
     const r = await runCli(['--url', url, '--out', tmp('no fallback'), '--widths', '390'], SHORT_OPEN);
     assert.equal(r.status, 4, url);
@@ -190,4 +210,7 @@ browserTest('errors that are not a timeout exit 4 at once, without the load fall
     assert.doesNotMatch(r.stderr, FALLBACK_NOTE, url);
     assert.ok(Date.now() - started < 6000, `${url} took ${Date.now() - started} ms`);
   }
+  // A dropped connection makes goto throw, and it is not a timeout, so the page is not opened a second time.
+  assert.equal(srv.hits['/reset'], 1);
+  assert.equal(srv.hits['/broken'], 1);
 });
