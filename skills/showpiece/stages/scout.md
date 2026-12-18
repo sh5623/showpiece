@@ -53,7 +53,7 @@ node <skill dir>/scripts/capture.mjs --url <url> --out "<job dir>/refs/<name>" -
 
 - **Exit 0** prints the path of `manifest.json`, which lists the screenshots. Look at them.
 - **Exit 3** means Playwright or its browser is missing, and the script prints how to install them. Offer the user that step, and never install anything without asking. Until then, open the site in another way you have, or read its HTML and CSS, and write on the card that you did not see it rendered.
-- **Exit 4** means the page could not open. Drop the site, or ask the user for a capture.
+- **Exit 4** means the page could not open. Drop the site, or ask the user for a capture. A site that keeps a connection open, as dashboards and app demos often do, usually does not end this way: when the network has not gone quiet within 30 seconds, the script opens the page once more, waits for its load event and 6 more seconds, captures it and says so in one line on stderr. It still ends in exit 4 when even the load event never comes. Check that those shots show the page, not a loading screen.
 - **Exit 2** means the command was wrong.
 
 Read the facts from the page itself, not from memory: the font families (from the CSS and the font files it loads), the type sizes and weights, each color and where it appears, the spacing, and the libraries it loads (for example a scroll or 3D library, from its script names). Mark what you could only guess as a guess.
