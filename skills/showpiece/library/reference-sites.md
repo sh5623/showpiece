@@ -36,7 +36,7 @@ The list leans heavily toward product landing pages. It has one card for product
 | Field | Cards | Aim |
 |---|---|---|
 | Interactive and experimental web | 5 | 8 to 10 |
-| SaaS and product pages | 18 | 6 to 8 |
+| SaaS and product pages | 16 | 6 to 8 |
 | Editorial and typography | 5 | 5 to 6 |
 | Dashboards and productivity tools | 1 | 6 to 8 |
 | Commerce and catalogues | 3 | 4 to 6 |
@@ -60,7 +60,6 @@ One line per card: the problem its principle solves. Read this table against you
 | Show raw material becoming order | brand.ai | SaaS and product pages |
 | Put people into a product that looks like machinery | Dust | SaaS and product pages |
 | Build the surface from the product's medium | fal | SaaS and product pages |
-| Turn the product on the page itself | Fontsight | SaaS and product pages |
 | Show work in the form of the maker's tool | Aonnoy Sengupta | Portfolios and branding |
 | Lead with the finished result | Audienceful | SaaS and product pages |
 | Let the work fill the screen | DFY | Portfolios and branding |
@@ -72,7 +71,6 @@ One line per card: the problem its principle solves. Read this table against you
 | Show one subject through several lenses | Rayon | SaaS and product pages |
 | Set the voice with scale and candour | TypeSafe AI | Interactive and experimental web |
 | Draw the headline's claim literally | hilos | SaaS and product pages |
-| Show the whole cost of adopting it | Blacksmith | SaaS and product pages |
 | Hold unlike items in one frame | Innovation Endeavors | Portfolios and branding |
 | Warm a serious product | Tines | SaaS and product pages |
 | Draw the argument as a diagram | Craft, engineered | Portfolios and branding |
@@ -242,20 +240,6 @@ One line per card: the problem its principle solves. Read this table against you
 - Access: Opened in a headless browser.
 - Checked: 2026-12-14
 
-### Fontsight
-
-- URL: https://fontsight.xyz
-- Field: SaaS and product pages
-- Screen: Landing page for a browser extension that names fonts.
-- Principle: Turn the product on the page itself: the headline is the first thing the product inspects.
-- Device: Each word of the headline is set in a different typeface with a label naming it, an inspector cursor measures one letter, and a switch offers to try the tool on this page. Each section takes one flat color.
-- Best for: Tools that inspect, measure, annotate or transform what is on a screen: extensions, developer tools, analyzers.
-- Avoid when: The product works on things a web page cannot contain.
-- Signature type: `product-demo`
-- Motion: M2, estimated from stills. The inspector cursor moves over the headline.
-- Access: Opened in a headless browser.
-- Checked: 2026-12-14
-
 ### Aonnoy Sengupta
 
 - URL: https://aonnoysengupta.com
@@ -407,20 +391,6 @@ One line per card: the problem its principle solves. Read this table against you
 - Avoid when: Serious or regulated subjects, or no budget for illustration.
 - Signature type: `frame-break`
 - Motion: M1, estimated from stills. Nothing in the stills suggests more than small movements.
-- Access: Opened in a headless browser.
-- Checked: 2026-12-14
-
-### Blacksmith
-
-- URL: https://www.blacksmith.sh
-- Field: SaaS and product pages
-- Screen: Product landing page for a CI runner service.
-- Principle: Show the whole cost of adopting the product in the first view: the one thing the customer has to change.
-- Device: A two-line code diff, one line removed and one added, under a wall-width pixel wordmark on one flat yellow field.
-- Best for: Drop-in replacements, developer tools, anything whose strength is how little it asks.
-- Avoid when: Adoption takes real work, because the first view would then mislead.
-- Signature type: `type-led`
-- Motion: M1, estimated from stills. A cursor blinks after the diff.
 - Access: Opened in a headless browser.
 - Checked: 2026-12-14
 
