@@ -14,7 +14,7 @@ The questions themselves are in [pass-check.md](../library/pass-check.md) and [c
 You are reviewing web screens that someone else built. Judge them only by what you can see.
 
 Read these four, and the question sheets named in Part 1 and Part 3, and nothing else:
-- The captures in "<job dir>/captures/review-<round>/". Each screen has its own folder, and its manifest.json lists every screenshot with its width, its scroll position and whether reduced motion was on. Folders whose name ends in "-reduced" were taken with reduced motion on.
+- The captures in "<job dir>/captures/review-<round>/". Each screen has its own folder, and its manifest.json lists every screenshot with its width, its scroll position, whether reduced motion was on and "waitUntil". A shot with "waitUntil": "load" was taken after the page never went quiet on the network, so it may still show a loading state: say so when it does, and do not judge the screen from that shot. Folders whose name ends in "-reduced" were taken with reduced motion on.
 - "<job dir>/BRIEF.md": what the screens must show and do, and for whom.
 - "<job dir>/DIRECTION.md": the direction the user chose. Where it sets something differently from the defaults, judge by the direction.
 - "<job dir>/chosen/": the concept the user chose. Open index.html and read concept.json. It may also hold a still concept of each other screen.
