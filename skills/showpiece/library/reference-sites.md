@@ -31,14 +31,14 @@ Sites that an earlier showpiece job or a maintainer opened, studied and found wo
 
 ## Coverage
 
-The list leans heavily toward product landing pages, and it has nothing yet for dashboards or app screens. A row at 0 has nothing for that kind of screen: go straight to the search.
+The list leans heavily toward product landing pages. It has one card for productivity tools and nothing yet for dashboards or app screens on a phone. A row at 0 has nothing for that kind of screen: go straight to the search.
 
 | Field | Cards | Aim |
 |---|---|---|
-| Interactive and experimental web | 4 | 8 to 10 |
+| Interactive and experimental web | 5 | 8 to 10 |
 | SaaS and product pages | 16 | 6 to 8 |
-| Editorial and typography | 4 | 5 to 6 |
-| Dashboards and productivity tools | 0 | 6 to 8 |
+| Editorial and typography | 5 | 5 to 6 |
+| Dashboards and productivity tools | 1 | 6 to 8 |
 | Commerce and catalogues | 3 | 4 to 6 |
 | Portfolios and branding | 4 | 4 to 6 |
 | Mobile and app interfaces | 0 | 5 to 6 |
@@ -60,7 +60,6 @@ One line per card: the problem its principle solves. Read this table against you
 | Show raw material becoming order | brand.ai | SaaS and product pages |
 | Put people into a product that looks like machinery | Dust | SaaS and product pages |
 | Build the surface from the product's medium | fal | SaaS and product pages |
-| Turn the product on the page itself | Fontsight | SaaS and product pages |
 | Show work in the form of the maker's tool | Aonnoy Sengupta | Portfolios and branding |
 | Lead with the finished result | Audienceful | SaaS and product pages |
 | Let the work fill the screen | DFY | Portfolios and branding |
@@ -72,7 +71,6 @@ One line per card: the problem its principle solves. Read this table against you
 | Show one subject through several lenses | Rayon | SaaS and product pages |
 | Set the voice with scale and candour | TypeSafe AI | Interactive and experimental web |
 | Draw the headline's claim literally | hilos | SaaS and product pages |
-| Show the whole cost of adopting it | Blacksmith | SaaS and product pages |
 | Hold unlike items in one frame | Innovation Endeavors | Portfolios and branding |
 | Warm a serious product | Tines | SaaS and product pages |
 | Draw the argument as a diagram | Craft, engineered | Portfolios and branding |
@@ -80,6 +78,11 @@ One line per card: the problem its principle solves. Read this table against you
 | Give a specimen a fiction | PP Neue Montreal | Editorial and typography |
 | Make navigation part of the picture | Units | Commerce and catalogues |
 | Let one picture's device frame everything else | Frontier Design Benchmark | Editorial and typography |
+| Run an expert's commentary beside the main story | Ethiack | Interactive and experimental web |
+| Put the one call at the center of the scale it starts | Modal | SaaS and product pages |
+| Show a quiet tool at work on finished, striking samples | Scootch | SaaS and product pages |
+| Let a stranger settle a back-and-forth task in one visit | Cal.com | Dashboards and productivity tools |
+| Keep the whole text in view while one part is read in full | Fish eye | Editorial and typography |
 
 ## Cards
 
@@ -237,20 +240,6 @@ One line per card: the problem its principle solves. Read this table against you
 - Access: Opened in a headless browser.
 - Checked: 2026-12-14
 
-### Fontsight
-
-- URL: https://fontsight.xyz
-- Field: SaaS and product pages
-- Screen: Landing page for a browser extension that names fonts.
-- Principle: Turn the product on the page itself: the headline is the first thing the product inspects.
-- Device: Each word of the headline is set in a different typeface with a label naming it, an inspector cursor measures one letter, and a switch offers to try the tool on this page. Each section takes one flat color.
-- Best for: Tools that inspect, measure, annotate or transform what is on a screen: extensions, developer tools, analyzers.
-- Avoid when: The product works on things a web page cannot contain.
-- Signature type: `product-demo`
-- Motion: M2, estimated from stills. The inspector cursor moves over the headline.
-- Access: Opened in a headless browser.
-- Checked: 2026-12-14
-
 ### Aonnoy Sengupta
 
 - URL: https://aonnoysengupta.com
@@ -405,20 +394,6 @@ One line per card: the problem its principle solves. Read this table against you
 - Access: Opened in a headless browser.
 - Checked: 2026-12-14
 
-### Blacksmith
-
-- URL: https://www.blacksmith.sh
-- Field: SaaS and product pages
-- Screen: Product landing page for a CI runner service.
-- Principle: Show the whole cost of adopting the product in the first view: the one thing the customer has to change.
-- Device: A two-line code diff, one line removed and one added, under a wall-width pixel wordmark on one flat yellow field.
-- Best for: Drop-in replacements, developer tools, anything whose strength is how little it asks.
-- Avoid when: Adoption takes real work, because the first view would then mislead.
-- Signature type: `type-led`
-- Motion: M1, estimated from stills. A cursor blinks after the diff.
-- Access: Opened in a headless browser.
-- Checked: 2026-12-14
-
 ### Innovation Endeavors
 
 - URL: https://www.innovationendeavors.com
@@ -516,6 +491,76 @@ One line per card: the problem its principle solves. Read this table against you
 - Motion: M3. An opening scene, then the painting returns in a scene tied to the scroll. On a phone the lines are gone and the three links stack as cards.
 - Access: Opened with the capture script.
 - Checked: 2026-12-15
+
+### Ethiack
+
+- URL: https://ethiack.com
+- Field: Interactive and experimental web
+- Screen: Product landing page for an automated security testing service.
+- Principle: Run a second voice beside the main story: while the visitor scrolls, a narrow side column retells each section in the expert reader's working language, and a row of section names shows where they are.
+- Device: The desktop page sits in a code editor frame. Section names are file tabs along the top that light up as each section is reached, and a console pane on the right types a few more lines of pseudo-code for every section. The hero is a night photo of office blocks with red finding tags pinned to single windows; later scenes stay pinned while large raster-type statements glitch in and out.
+- Best for: Developer, security and infrastructure products sold to technical buyers, on a long page read once.
+- Avoid when: The audience does not read the second language, or the page is a daily tool. On a phone the side column has no room: this site drops the frame there and keeps the stacked sections.
+- Signature type: `scroll-narrative`
+- Motion: M3. Seen across scroll steps: the console grows and the tabs advance with the scroll, and the statement scenes stay pinned while their type changes.
+- Access: Opened with the capture script and in a headless browser. A cookie banner covers the first view until it is dismissed, and a sign-up dialog opens partway down the page.
+- Checked: 2026-12-16
+
+### Modal
+
+- URL: https://modal.com
+- Field: SaaS and product pages
+- Screen: Product landing page for cloud compute for AI workloads.
+- Principle: Put the one short call that starts the product at the center of its picture, and fill the frame around it with the scale that call sets off, so that how little it asks and how much it does are seen at once.
+- Device: Each product tab shows a dark panel with a single command in a small box (an endpoint create command, a sandbox create call) in the middle of a field of grey cells, some of them lit or grouped. The hero draws the four products as four green dot-matrix shapes made of the same dots, and a dotted world map shows where capacity runs. The page turns from near-black to light grey at the customer quotes.
+- Best for: APIs, SDKs and infrastructure, where the visible part of the product is one line of code and the value is the scale behind it.
+- Avoid when: Using the product takes real setup, because one line would then mislead, or the result has no count or spread to show.
+- Signature type: `product-demo`
+- Motion: M2, estimated from stills. The page draws 14 canvases, and the cell fields and dot shapes appear to animate.
+- Access: Opened with the capture script and in a headless browser.
+- Checked: 2026-12-16
+
+### Scootch
+
+- URL: https://www.scootch.dev
+- Field: SaaS and product pages
+- Screen: Landing page for a design inspection tool that runs inside a React app.
+- Principle: Show a quiet tool at work on striking, finished material: each feature acts on a different sample worth looking at, so the visitor judges the tool by what it touches while its own panel stays plain.
+- Device: The hero's own paragraph is selected, with its padding labelled, beside a plain white inspector panel. Four lettered features, A to D, each act on a different invented magazine spread (a spacing box on a serif headline, a type token on a portrait, a ruler across a blackletter title, a pinned comment on a cover). Everything else is a black blob wordmark and plain grotesk on flat grey, and the first install tab is a prompt to paste into a coding agent.
+- Best for: Tools whose output is someone else's work: inspectors, editors, filters, plug-ins, design and review tools.
+- Avoid when: There is no budget for the sample material, or the product's own interface is the thing to judge.
+- Signature type: `product-demo`
+- Motion: M1, estimated from stills. Panels sit on the samples; nothing suggests more than small movement.
+- Access: Opened with the capture script and in a headless browser.
+- Checked: 2026-12-16
+
+### Cal.com
+
+- URL: https://cal.com/rick
+- Field: Dashboards and productivity tools
+- Screen: Public booking page for one meeting type, as the invitee sees it without an account. This one is the company's own demo page.
+- Principle: Let a stranger settle in one visit a task that usually takes messages back and forth, such as agreeing on a time: show every choice the answer depends on at once, each narrowing the next, so they see what is possible before they commit and finish in a few clicks without signing up.
+- Device: Three columns in one white frame. On the left, the host's photo, the meeting name, its length and the time zone. In the middle, a month grid where bookable days are filled grey tiles, the rest are bare numbers and the selected day is black. On the right, a list of time buttons for that day under a 12h/24h switch. Small icons in the top right corner switch between month, week and column views.
+- Best for: Booking, scheduling and other short flows with two to four choices that depend on each other: delivery slots, appointment pickers, seat or size selection.
+- Avoid when: The choices do not depend on each other, or one of them needs a long explanation. On a phone the columns stack and this page's time list runs far below the calendar, so plan a shorter list or a compact time picker there.
+- Signature type: `product-demo`
+- Motion: M0, estimated from stills. Nothing moved on load or scroll.
+- Access: Opened with the capture script at 1440 and 390, without login. Found through A1 Gallery, which lists the company's landing page; the booking page itself is not in the gallery.
+- Checked: 2026-12-17
+
+### Fish eye
+
+- URL: https://wattenberger.com/thoughts/fish-eye
+- Field: Editorial and typography
+- Screen: Interactive essay about showing information at several levels of detail.
+- Principle: Show the part being read in full and everything around it in shorter forms, so the reader keeps the shape of the whole text without leaving the detail.
+- Device: In a demo built on a fairy tale, the paragraph in focus sits at full length on a white card with a dark purple bar, the paragraphs beside it shrink to one-line summaries on paler cards, and those further away fade to empty grey bands. The focus follows the scroll. Earlier, one paragraph is set side by side at three zoom levels: full text, a short retelling, one sentence. Serif text on a pale pink page, with small drawn fish at the end of sections.
+- Best for: Long documents, transcripts, logs, changelogs, search results, and dashboards where one item is read in detail and its neighbours give the context.
+- Avoid when: Nobody can write or check the summaries, or the text is short enough to read whole.
+- Signature type: `product-demo`
+- Motion: M2. Seen across scroll steps: the full-length paragraph changes as the page scrolls, and its neighbours shorten or grow.
+- Access: Opened with the capture script at 1440 and 390. On a phone the cards fill the width, the side bars are gone and the focus still follows the scroll.
+- Checked: 2026-12-17
 
 ## Adding a site
 

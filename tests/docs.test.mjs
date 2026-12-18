@@ -239,6 +239,122 @@ test('reference-sources.md lists access for every source and includes the owner-
   assert.match(t, /Verified on \d{4}-\d{2}-\d{2}/);
 });
 
+// True for a YYYY-MM-DD string that names a real calendar day.
+const isRealDate = (s) => {
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+};
+
+// Problems in the "Sources" table of reference-sources.md, one line each; empty when every row is well formed.
+// A row has five cells, a [Name](https://...) link first, a "Readable without login" sentence, and a "Checked" cell of
+// "Verified on <date>" or "Access not confirmed on <date>" (an optional "(...)" note after the date). "Not confirmed"
+// in the Readable cell and "Access not confirmed" in Checked go together.
+function sourceRowProblems(md) {
+  const rows = tableRows(md, 'Sources');
+  if (rows.length === 0) return ['no rows in the Sources table'];
+  const out = [];
+  for (const row of rows) {
+    const cells = row.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim());
+    const name = cells[0] || row;
+    if (cells.length !== 5) {
+      out.push(`${name}: ${cells.length} columns, not 5`);
+      continue;
+    }
+    const [link, , , readable, checked] = cells;
+    if (!/^\[[^\]]+\]\(https:\/\/[^\s)]+\)$/.test(link)) out.push(`${name}: first cell is not a [Name](https://...) link`);
+    if (!/\S.*\.$/.test(readable)) out.push(`${name}: Readable without login is empty or not a sentence`);
+    const m = checked.match(/^(Verified on|Access not confirmed on) (\d{4}-\d{2}-\d{2})(?: \([^)]+\))?$/);
+    if (!m || !isRealDate(m[2])) out.push(`${name}: Checked is not "Verified on <date>" or "Access not confirmed on <date>"`);
+    else if (readable.startsWith('Not confirmed') !== (m[1] === 'Access not confirmed on')) out.push(`${name}: Readable and Checked disagree on whether access was confirmed`);
+  }
+  return out;
+}
+
+test('every reference-sources.md row has five cells, a link, a Readable answer and a dated Checked cell', () => {
+  assert.deepEqual(sourceRowProblems(read('skills/showpiece/library/reference-sources.md')), []);
+});
+
+// A Sources table with one well-formed row, written here so the broken copies below do not depend on the real file's wording or dates.
+const SAMPLE_SOURCES = [
+  '## Sources',
+  '',
+  '| Source | What it is | Look here when | Readable without login | Checked |',
+  '|---|---|---|---|---|',
+  '| [Sample Gallery](https://gallery.example) | A sample gallery. | Any brief. | Yes. | Verified on 2026-01-15 |',
+  '',
+].join('\n');
+
+test('the reference-sources.md row check fails on broken copies', () => {
+  const row = SAMPLE_SOURCES.split('\n').find((l) => l.startsWith('| [Sample Gallery]'));
+  assert.deepEqual(sourceRowProblems(SAMPLE_SOURCES), [], 'the sample itself is well formed');
+  const cells = row.split('|');
+  const broken = {
+    'a cell dropped': row.replace(' A sample gallery. |', ''),
+    'a plain name, no link': row.replace('[Sample Gallery](https://gallery.example)', 'Sample Gallery'),
+    'an http link': row.replace('(https://gallery.example)', '(http://gallery.example)'),
+    'an empty Readable cell': [...cells.slice(0, 4), '  ', ...cells.slice(5)].join('|'),
+    'Readable says not confirmed, Checked says verified': row.replace('| Yes. |', '| Not confirmed. |'),
+    'no date in Checked': row.replace('Verified on 2026-01-15', 'Verified recently'),
+    'a short date in Checked': row.replace('Verified on 2026-01-15', 'Verified on 2026-01-5'),
+    'an impossible date in Checked': row.replace('Verified on 2026-01-15', 'Verified on 2026-13-40'),
+  };
+  for (const [what, bad] of Object.entries(broken)) {
+    assert.notEqual(bad, row, `${what}: the copy changed`);
+    assert.ok(sourceRowProblems(SAMPLE_SOURCES.replace(row, bad)).length > 0, what);
+  }
+  assert.deepEqual(
+    sourceRowProblems(SAMPLE_SOURCES.replace('| Yes. | Verified on 2026-01-15 |', '| Not confirmed. | Access not confirmed on 2026-01-15 |')),
+    [],
+    'not confirmed on both sides',
+  );
+  assert.ok(sourceRowProblems(SAMPLE_SOURCES.replace(/^## Sources\n/m, '## Sauces\n')).length > 0, 'a missing Sources table');
+});
+
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+
+// Problems with the counts written in the prose above the Coverage table of reference-sites.md; empty when they match.
+// Only a number (digits or a word up to twelve) followed by "card" or "cards" is read. "<n> cards for <words>" must equal the
+// count of the one Coverage row whose name holds <words>; "<n> cards" with no "for" must equal the number of cards.
+function coverageIntroProblems(md) {
+  const cardCount = h3Entries(md.slice(md.indexOf('\n## Cards\n'), md.indexOf('\n## Adding a site\n'))).length;
+  const rows = tableRows(md, 'Coverage').map((row) => row.split('|').map((c) => c.trim())).map((c) => [c[1], Number(c[2])]);
+  const section = stripFences(md).split(/^(?=## )/m).find((c) => c.startsWith('## Coverage\n')) ?? '';
+  const intro = section.slice(section.indexOf('\n') + 1).split(/^\|/m)[0].replace(/\s+/g, ' ');
+  const re = new RegExp(`\\b(\\d+|${NUMBER_WORDS.join('|')}) cards?\\b(?: for ([a-z ]+?)(?=[.,;:]| and | or |$))?`, 'gi');
+  const out = [];
+  for (const m of intro.matchAll(re)) {
+    const n = /^\d+$/.test(m[1]) ? Number(m[1]) : NUMBER_WORDS.indexOf(m[1].toLowerCase());
+    if (!m[2]) {
+      if (n !== cardCount) out.push(`intro says "${m[0]}", the list has ${cardCount} cards`);
+      continue;
+    }
+    const hits = rows.filter(([name]) => name.toLowerCase().includes(m[2].toLowerCase()));
+    if (hits.length !== 1) out.push(`intro "${m[0]}" does not name exactly one Coverage row`);
+    else if (hits[0][1] !== n) out.push(`intro says "${m[0]}", the ${hits[0][0]} row says ${hits[0][1]}`);
+  }
+  return out;
+}
+
+test('the counts in the reference-sites.md Coverage intro match the table and the cards', () => {
+  assert.deepEqual(coverageIntroProblems(read('skills/showpiece/library/reference-sites.md')), []);
+});
+
+test('the Coverage intro check fails on wrong counts and passes prose without counts', () => {
+  const t = read('skills/showpiece/library/reference-sites.md');
+  const intro = t.slice(t.indexOf('## Coverage\n') + '## Coverage\n'.length, t.indexOf('\n| Field | Cards | Aim |'));
+  assert.ok(intro.trim().length > 0, 'Coverage intro found');
+  const cards = h3Entries(t.slice(t.indexOf('\n## Cards\n'), t.indexOf('\n## Adding a site\n'))).length;
+  const withIntro = (s) => t.replace(intro, `\n${s}\n`);
+  const dash = tableRows(t, 'Coverage').map((r) => r.split('|').map((c) => c.trim())).find((c) => c[1] === 'Dashboards and productivity tools');
+  const wrong = Number(dash[2]) + 1;
+  assert.ok(coverageIntroProblems(withIntro(`It has ${wrong} cards for productivity tools.`)).length > 0, 'wrong row count in digits');
+  assert.ok(coverageIntroProblems(withIntro(`It has ${NUMBER_WORDS[wrong]} cards for productivity tools.`)).length > 0, 'wrong row count in words');
+  assert.ok(coverageIntroProblems(withIntro(`The list has ${cards + 1} cards.`)).length > 0, 'wrong total');
+  assert.ok(coverageIntroProblems(withIntro('It has 2 cards for spaceships.')).length > 0, 'a row that does not exist');
+  assert.deepEqual(coverageIntroProblems(withIntro(`The list has ${cards} cards, ${dash[2]} cards for productivity tools.`)), [], 'right counts');
+  assert.deepEqual(coverageIntroProblems(withIntro('The list leans toward landing pages. Look at the table below.')), [], 'no counts at all');
+});
+
 test('asset-sources.md lists Lummi and Melius with cautions', () => {
   const t = read('skills/showpiece/library/asset-sources.md');
   for (const s of ['Lummi','Melius','AI-generated','user approval']) assert.ok(t.includes(s));

@@ -37,7 +37,7 @@ Then read, in the job folder:
 
    - **Exit 0** prints the path of `manifest.json`. Look at the screenshots next to `chosen/index.html`: does the signature move work at 1440 and at 390 px, do the type and colors match the concept, does anything spill sideways at 390 px?
    - **Exit 3** means Playwright or its browser is missing, and the script prints how to install them. Offer the user that step, and never install anything without asking. Until then, check the page in another way you have, and note that the mid-build check was not done in a browser.
-   - **Exit 4** means the page could not open. Check that the dev server is running and the address is right.
+   - **Exit 4** means the page could not open. Check that the dev server is running and the address is right. A page that keeps polling, or holds a request open, usually does not end this way: when the network has not gone quiet within 30 seconds, the script opens the page once more, waits for its load event and 6 more seconds, captures it and says so in one line on stderr. It still ends in exit 4 when even the load event never comes. Check that those shots show the page, not a loading screen.
    - **Exit 2** means the command was wrong.
 
    This is one check, not the review. Fix what it shows, then build the rest.

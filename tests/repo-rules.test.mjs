@@ -146,6 +146,30 @@ test('the description names the five stages and is the same in SKILL.md and both
   assert.equal(JSON.parse(readFileSync(path.join(ROOT, '.claude-plugin', 'marketplace.json'), 'utf8')).plugins[0].description, d);
 });
 
+// Problems when package.json and .claude-plugin/plugin.json carry different versions (texts of the two files).
+// The plugin install cache keys on the plugin.json version, so the two must move together.
+function versionProblems(packageText, pluginText) {
+  const pkg = JSON.parse(packageText).version;
+  const plugin = JSON.parse(pluginText).version;
+  return pkg === plugin ? [] : [`package.json has ${pkg}, .claude-plugin/plugin.json has ${plugin}`];
+}
+
+test('package.json and .claude-plugin/plugin.json carry the same version', () => {
+  const pkg = readFileSync(path.join(ROOT, 'package.json'), 'utf8');
+  const plugin = readFileSync(path.join(ROOT, '.claude-plugin', 'plugin.json'), 'utf8');
+  assert.match(JSON.parse(pkg).version, /^\d+\.\d+\.\d+$/);
+  assert.deepEqual(versionProblems(pkg, plugin), []);
+});
+
+test('the version check fails on a copy whose versions differ', () => {
+  const pkg = readFileSync(path.join(ROOT, 'package.json'), 'utf8');
+  const plugin = JSON.parse(readFileSync(path.join(ROOT, '.claude-plugin', 'plugin.json'), 'utf8'));
+  const bumped = JSON.parse(pkg).version.replace(/\d+$/, (n) => String(Number(n) + 1));
+  assert.ok(versionProblems(pkg, JSON.stringify({ ...plugin, version: bumped })).length > 0, 'plugin.json ahead');
+  const { version: _dropped, ...unversioned } = plugin;
+  assert.ok(versionProblems(pkg, JSON.stringify(unversioned)).length > 0, 'plugin.json without a version');
+});
+
 test('skill folder imports nothing outside itself', () => {
   assert.deepEqual(findOutsideImports(), []);
 });
