@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Multi-width screenshots: full page, scroll steps, optional dense range, optional reduced-motion set.
+// Exit codes: 0 done (manifest path on stdout), 2 bad usage, 3 Playwright or Chromium missing, 4 the page could not open.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isMain } from './lib/is-main.mjs';
@@ -9,6 +10,10 @@ const VIEW_H = 900;
 const SETTLE_MS = 300;
 const DENSE_GAP = 100;
 const DENSE_MAX = 30;
+// How long each page.goto may take. SHOWPIECE_OPEN_TIMEOUT_MS exists so the tests can shorten it.
+const openTimeout = () => Number(process.env.SHOWPIECE_OPEN_TIMEOUT_MS) || 30000;
+// After the load fallback, how long to wait for the page to draw what its scripts fetch.
+const LOAD_FALLBACK_WAIT_MS = 6000;
 const pad = (n) => String(n).padStart(2, '0');
 
 async function scrollTo(page, target) {
@@ -18,7 +23,37 @@ async function scrollTo(page, target) {
   return page.evaluate(() => Math.round(window.scrollY));
 }
 
-async function runSet(browser, opts, width, reduced, shots) {
+function openFailed(url, cause) {
+  const err = new Error(`Could not open ${url}: ${String(cause.message).split('\n')[0]}`, { cause });
+  err.code = 'OPEN_FAILED';
+  return err;
+}
+
+// Opens the page once the network is idle. A page that keeps a connection open (polling, long polling, a stream)
+// never gets there, so when that wait times out the page is opened once more, up to the load event, and given
+// LOAD_FALLBACK_WAIT_MS to draw. Other errors (DNS, refused connection, a missing file) are not retried.
+// Once one width has needed the fallback, the later widths of the same run go straight to it.
+async function open(page, url, state) {
+  const timeout = openTimeout();
+  if (state.waitUntil === 'networkidle') {
+    try {
+      return await page.goto(url, { waitUntil: 'networkidle', timeout });
+    } catch (cause) {
+      if (cause?.name !== 'TimeoutError') throw openFailed(url, cause);
+      state.waitUntil = 'load';
+    }
+  }
+  let response;
+  try {
+    response = await page.goto(url, { waitUntil: 'load', timeout });
+  } catch (cause) {
+    throw openFailed(url, cause);
+  }
+  await page.waitForTimeout(LOAD_FALLBACK_WAIT_MS);
+  return response;
+}
+
+async function runSet(browser, opts, width, reduced, shots, state) {
   const dirName = reduced ? `${width}-reduced` : String(width);
   await mkdir(join(opts.out, dirName), { recursive: true });
   const context = await browser.newContext({
@@ -27,14 +62,8 @@ async function runSet(browser, opts, width, reduced, shots) {
   });
   try {
     const page = await context.newPage();
-    let response;
-    try {
-      response = await page.goto(opts.url, { waitUntil: 'networkidle' });
-    } catch (cause) {
-      const err = new Error(`Could not open ${opts.url}: ${String(cause.message).split('\n')[0]}`, { cause });
-      err.code = 'OPEN_FAILED';
-      throw err;
-    }
+    const response = await open(page, opts.url, state);
+    const waitUntil = state.waitUntil; // how this set was opened: 'networkidle', or 'load' after the fallback
     if (response && response.status() >= 400) {
       const err = new Error(`Could not open ${opts.url}: HTTP ${response.status()}`);
       err.code = 'OPEN_FAILED';
@@ -45,7 +74,7 @@ async function runSet(browser, opts, width, reduced, shots) {
       const scrollY = await page.evaluate(() => Math.round(window.scrollY));
       const file = `${dirName}/${name}.png`;
       await page.screenshot({ path: join(opts.out, file), fullPage, animations: fullPage ? 'disabled' : 'allow' });
-      shots.push({ width, reducedMotion: reduced, kind, scrollY: fullPage ? 0 : scrollY, file });
+      shots.push({ width, reducedMotion: reduced, kind, scrollY: fullPage ? 0 : scrollY, waitUntil, file });
     };
 
     await add('full', 'full', true);
@@ -79,10 +108,11 @@ export async function capture(opts) {
   const pw = await loadPlaywright();
   const browser = await launchChromium(pw);
   const shots = [];
+  const state = { waitUntil: 'networkidle' };
   try {
     for (const width of o.widths) {
-      await runSet(browser, o, width, false, shots);
-      if (o.reducedMotion) await runSet(browser, o, width, true, shots);
+      await runSet(browser, o, width, false, shots, state);
+      if (o.reducedMotion) await runSet(browser, o, width, true, shots, state);
     }
   } finally {
     await browser.close();
@@ -134,7 +164,10 @@ async function main() {
     process.exit(2);
   }
   try {
-    await capture(opts);
+    const manifest = await capture(opts);
+    if (manifest.shots.some((s) => s.waitUntil === 'load')) {
+      process.stderr.write(`network never went idle within ${openTimeout() / 1000} s; captured after the load event plus ${LOAD_FALLBACK_WAIT_MS / 1000} s\n`);
+    }
     process.stdout.write(join(opts.out, 'manifest.json') + '\n');
   } catch (e) {
     if (e.code === 'NO_PLAYWRIGHT' || e.code === 'NO_BROWSER') {
