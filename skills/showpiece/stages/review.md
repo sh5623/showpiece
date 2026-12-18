@@ -36,7 +36,7 @@ The script ends in one of these ways:
 
 - **Exit 0** prints the path of `manifest.json`, which lists every screenshot with its width, scroll position and whether reduced motion was on.
 - **Exit 3** means Playwright or its browser is missing, and the script prints how to install them. Offer the user that step, and never install anything without asking. After an install, run the command again. If the user declines or the install cannot be done here, go to "Reduced review" below.
-- **Exit 4** means the page could not open. Check that the dev server is running and that the address is right, then run it again. A page that never goes quiet on the network can end this way too: the scripts wait until no request has been open for half a second, for at most 30 seconds, so a page that keeps polling, or holds a request open as long polling and streamed responses do, times out. Turn that off for the review, for example with the sample-data mode or a query parameter, or capture a production build, then run it again. If that cannot be done, write it under `Not verified`.
+- **Exit 4** means the page could not open. Check that the dev server is running and that the address is right, then run it again. The script waits until no request has been open for half a second, for at most 30 seconds. A page that keeps polling, or holds a request open as long polling and streamed responses do, never gets there; then the script opens it once more, waits for its load event and 6 more seconds, captures it, and prints one line on stderr saying so. Exit 4 after that means the page did not even finish loading.
 - **Exit 2** means the command was wrong.
 
 ## The four checks
@@ -55,7 +55,7 @@ It measures the rendered page at the widths in `direction.json` and prints one r
 - `needs-reason`: outside it. This is not a failure, and it is not settled by writing a reason now. Fix it, or keep it when its reason was on record before the build: "What counts as a reason" below says which records stand. Never change `DIRECTION.md` or `direction.json` during the review so that a row passes.
 - `n/a`: the page had nothing to measure for this check. The detail column says why.
 
-It exits 0 even when rows need a reason. Exit 3, 4 and 2 mean the same as for the capture script; on exit 3, go to "Reduced review".
+It exits 0 even when rows need a reason. Exit 3, 4 and 2 mean the same as for the capture script; on exit 3, go to "Reduced review". Unlike the capture script, it has no load fallback, so a page that never goes quiet on the network ends in exit 4 here even when its captures came out: turn the polling or the open request off for the review, for example with the sample-data mode or a query parameter, or measure a production build, then run it again. If that cannot be done, write it under `Not verified`.
 
 ### 2. Pattern scan
 
