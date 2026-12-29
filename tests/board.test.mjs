@@ -52,8 +52,28 @@ test('the HTML file alone supports previews, mixing and a manual clipboard fallb
   await page.goto(portableCopy(t));
   const frames = page.locator('.concept iframe');
   assert.equal(await frames.count(), 3);
-  assert.deepEqual(await frames.evaluateAll((els) => els.map((e) => e.sandbox.value)), Array(3).fill('allow-scripts'));
+  assert.deepEqual(await frames.evaluateAll((els) => els.map((e) => e.sandbox.value)), Array(3).fill('allow-scripts allow-forms'));
+  for (const iframe of await frames.all()) {
+    const frame = iframe.contentFrame();
+    const email = frame.locator('#email');
+    await email.fill('invalid');
+    await frame.locator('#join button').click();
+    assert.equal(await email.getAttribute('aria-invalid'), 'true');
+    await email.fill('sample@example.com');
+    await frame.locator('#join button').click();
+    assert.match(await frame.locator('#join .done').innerText(), /sample@example.com/);
+  }
   const first = frames.nth(0).contentFrame();
+  // A simulated submit works, but an unhandled native form must not post to an external service.
+  const blocked = await first.locator('body').evaluate((body) => new Promise((resolve) => {
+    document.addEventListener('securitypolicyviolation', (e) => resolve(e.effectiveDirective), { once: true });
+    const form = document.createElement('form');
+    form.action = 'https://example.invalid/submit';
+    body.append(form);
+    form.submit();
+    form.remove();
+  }));
+  assert.equal(blocked, 'form-action');
   const stall = first.getByRole('radio', { name: 'Stall' });
   await stall.click();
   assert.equal(await stall.getAttribute('aria-checked'), 'true');
@@ -66,8 +86,10 @@ test('the HTML file alone supports previews, mixing and a manual clipboard fallb
   await zoom.locator('#heat').press('End');
   assert.match(await zoom.locator('#reading').innerText(), /1,260/);
   // A focused sandboxed document handles its own keystrokes.
-  await page.locator('.zclose').click();
+  await page.locator('.zpick').click();
   await page.locator('.zoom').waitFor({ state: 'hidden' });
+  assert.match(await page.locator('#message').inputValue(), /Cone pack/);
+  await page.keyboard.press('Escape');
   for (const width of [1440, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     for (const label of ['Show details', 'Hide details']) {
@@ -77,6 +99,11 @@ test('the HTML file alone supports previews, mixing and a manual clipboard fallb
   }
   await page.locator('.pick').nth(1).click();
   const reply = page.locator('#message');
+  assert.ok(await reply.evaluate(() => getComputedStyle(document.documentElement).overflowY === 'hidden'));
+  for (const [width, height] of [[1366, 650], [390, 640]]) {
+    await page.setViewportSize({ width, height });
+    assert.ok(await page.locator('.copy').evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight));
+  }
   assert.match(await reply.inputValue(), /Cone pack/);
   await page.getByLabel('Typography from').selectOption('0');
   await page.getByLabel('Colors from').selectOption('2');
@@ -84,7 +111,7 @@ test('the HTML file alone supports previews, mixing and a manual clipboard fallb
   assert.equal(await page.locator('.palette-note .strip').innerHTML(), await page.locator('article .strip').last().innerHTML());
   await page.locator('#notes').fill('신청 버튼은 첫 화면에 남겨줘.');
   const text = await reply.inputValue();
-  for (const phrase of ['Cone pack', 'Chart recorder', 'Long night', 'confirmation', '신청 버튼']) {
+  for (const phrase of ['Cone pack', 'Chart recorder', 'Long night', 'confirmation', 'original font in the signature move', '신청 버튼']) {
     assert.ok(text.includes(phrase), phrase);
   }
   assert.equal(await page.evaluate(() => window.copied), undefined);

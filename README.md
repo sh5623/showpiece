@@ -14,7 +14,7 @@ Open the [board file](examples/demo-job/concepts/index.html) on GitHub, click **
 
 1. In **A**, click **Stall** to see the kiln fall behind schedule.
 2. Enlarge **B** and drag the heat slider. Scroll inside **C** to follow the same firing overnight.
-3. Choose **Pick B**, set **Typography from** to **A**, then **Copy reply**. The board drafts a message you can paste into your chat. It sends nothing. In a real job, your agent shows the mix for confirmation before building.
+3. Choose **Pick B**, set **Typography from** to **A**, then **Copy reply**. The draft asks for A’s heading and body fonts while keeping B’s bending numerals. Paste it into your chat to request the mix. Your agent shows it for confirmation before building.
 
 Conelark is a fictional product. Its [brief](examples/demo-job/BRIEF.md) is the only source in this example. For your own project, showpiece looks for real references and records what it borrows.
 

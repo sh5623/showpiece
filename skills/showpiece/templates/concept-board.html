@@ -39,7 +39,8 @@
     }
   }
   * { box-sizing: border-box; }
-  html { background: var(--bg); color: var(--ink); }
+  html { background: var(--bg); color: var(--ink); scrollbar-gutter: stable; }
+  html:has(dialog[open]) { overflow: hidden; }
   body { margin: 0; font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
   a { color: inherit; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -68,7 +69,9 @@
   .pick, .copy { color: var(--bg); border: 0; background: var(--ink); }
   .pick:hover, .copy:hover { background: var(--accent); color: var(--panel); }
   .pick { margin-left: auto; flex-shrink: 0; max-width: 45%; overflow-wrap: anywhere; }
-  .reply { width: min(92vw, 520px); max-width: none; padding: clamp(18px,4vw,28px); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow-wrap: anywhere; }
+  .reply { --pad: clamp(18px,4vw,28px); width: min(92vw, 520px); max-width: none; max-height: calc(100dvh - 36px); padding: 0; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow-wrap: anywhere; }
+  .reply[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .reply-main { padding: var(--pad) var(--pad) 10px; overflow: auto; overscroll-behavior: contain; }
   .reply::backdrop { background: oklch(0.15 0.01 265 / 0.62); }
   .reply h2 { margin: 0; font-size: 25px; letter-spacing: -.025em; }
   .reply p { margin: 8px 0; font-size: 14px; color: var(--muted); }
@@ -78,8 +81,15 @@
   .mix[hidden] { display: none; }
   .reply select, .reply textarea { display: block; width: 100%; padding: 10px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 16px/1.5 var(--sans); }
   .reply textarea { resize: vertical; }
-  .reply .tools { justify-content: flex-end; gap: 8px; }
-  .reply .status { min-height: 1.55em; color: var(--accent); }
+  .reply .tools { padding: 12px var(--pad); border-top: 1px solid var(--line); justify-content: flex-end; gap: 8px; }
+  .reply .status { flex-basis: 100%; margin: 0; color: var(--accent); }
+  .reply .status:empty { display: none; }
+  @media (max-height: 780px) {
+    .reply { --pad: 16px; }
+    .reply label { margin-top: 10px; }
+    .reply textarea { padding: 6px 10px; }
+    .reply #message { height: 90px; }
+  }
   /* Every column fills the same 12 rows (head, preview, ten sections), so one section lines up across columns. */
   .cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(12, auto); gap: 0 20px; max-width: calc(var(--n) * 640px); }
   .concept { grid-row: span 12; display: grid; grid-template-rows: subgrid; min-width: 0; padding: 18px 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
@@ -163,7 +173,9 @@
   .ztitle { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .zbar .zclose { margin-left: auto; }
   .zbar a { margin-left: auto; font-size: 13px; color: var(--muted); }
-  .zbar button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunk); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+  .zbar button { flex: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunk); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+  .zbar .zpick { margin-left: auto; color: var(--bg); background: var(--ink); }
+  .zpick:not([hidden]) + .zclose { margin-left: 0; }
   .zoom .preview { height: calc(100% - 50px); aspect-ratio: auto; border: 0; border-radius: 0; }
 </style>
 </head>
@@ -176,7 +188,7 @@
 <header class="top">
 <div>
 <h1>{{title}}</h1>
-<p class="lead ready-only">Try each design. Pick one or mix them, then copy your reply to the agent.</p>
+<p class="lead ready-only">Pick a base design, then mix in type or colors and copy your reply.</p>
 <p class="lead draft-only">Draft preview. Run the final check with <code>--ready</code> before sharing.</p>
 <noscript>Enable JavaScript to try a design or draft a reply.</noscript>
 </div>
@@ -192,7 +204,9 @@
 {{comparison}}
 </main>
 <dialog class="reply" aria-labelledby="reply-title">
+<div class="reply-main">
 <h2 id="reply-title"></h2>
+<p class="base-note"></p>
 <p class="cost"></p>
 <div class="mix">
 <label for="type">Typography from</label><select id="type" aria-describedby="type-note"></select>
@@ -202,14 +216,14 @@
 </div>
 <label for="notes">Changes or comments (optional)</label>
 <textarea id="notes" rows="2" placeholder="What would you keep or change?"></textarea>
-<label for="message">Your reply</label>
+<label for="message">Reply preview</label>
 <textarea id="message" rows="4" readonly></textarea>
-<p>Make it your own and paste it into your chat. Nothing is sent or built here.</p>
-<p class="status" role="status"></p>
-<div class="tools"><button class="cancel" type="button">Close</button><button class="copy" type="button">Copy reply</button></div>
+<p>Paste the reply into your chat to share your choice. Nothing is sent automatically.</p>
+</div>
+<div class="tools"><p class="status" role="status"></p><button class="cancel" type="button">Close</button><button class="copy" type="button">Copy reply</button></div>
 </dialog>
 <dialog class="zoom" aria-labelledby="zoom-title">
-<div class="zbar"><span class="ztitle" id="zoom-title"></span><a class="zopen" target="_blank" rel="noopener">Open full size ↗</a><button type="button" class="zclose">Close</button></div>
+<div class="zbar"><span class="ztitle" id="zoom-title"></span><a class="zopen" target="_blank" rel="noopener">Open full size ↗</a><button class="zpick" type="button" aria-haspopup="dialog" hidden></button><button type="button" class="zclose">Close</button></div>
 <div class="preview"></div>
 </dialog>
 <script>
@@ -246,6 +260,7 @@
   }));
   const zoom = document.querySelector('dialog.zoom');
   const zoomBox = zoom.querySelector('.preview');
+  const zoomPick = zoom.querySelector('.zpick');
   document.addEventListener('click', (event) => {
     const button = event.target.closest('.expand');
     if (!button) return;
@@ -255,6 +270,15 @@
     const link = zoom.querySelector('.zopen');
     link.hidden = frame.hasAttribute('srcdoc');
     if (!link.hidden) link.href = frame.src;
+    const pick = button.closest('article').querySelector('.pick');
+    zoomPick.hidden = !pick;
+    if (pick) {
+      zoomPick.textContent = 'Pick ' + pick.dataset.id.toUpperCase();
+      zoomPick.onclick = () => {
+        zoom.close();
+        pick.click();
+      };
+    }
     zoomBox.replaceChildren(frame);
     zoom.showModal();
     fit(zoomBox);
@@ -270,6 +294,7 @@
   const message = reply.querySelector('#message');
   const status = reply.querySelector('.status');
   const picks = [...document.querySelectorAll('.pick')];
+  if (picks.length === 1) document.querySelector('.lead.ready-only').textContent = 'Try this design and send your agent a confirmation or a change request.';
   const cards = picks.map((button) => button.closest('article'));
   const labels = picks.map((button, i) => {
     const id = button.dataset.id;
@@ -287,10 +312,15 @@
     reply.querySelector('.type-note').textContent = fonts.map((el) => el.textContent).join(' / ');
     reply.querySelector('.palette-note').replaceChildren(cards[palette.selectedIndex].querySelector('.strip').cloneNode(true));
     const changes = [];
-    if (type.selectedIndex !== base) changes.push('typography from ' + labels[type.selectedIndex]);
+    const lettering = picks[base].dataset.move === 'type-led' && type.selectedIndex !== base;
+    reply.querySelector('.base-note').textContent = 'Keep the layout and signature move from ' + labels[base] + '.'
+      + (lettering ? ' The lettering in the signature move keeps its original font.' : '');
+    if (type.selectedIndex !== base) changes.push('heading and body fonts from ' + labels[type.selectedIndex]);
     if (palette.selectedIndex !== base) changes.push('colors from ' + labels[palette.selectedIndex]);
     const choice = changes.length
-      ? 'Start with ' + labels[base] + ' and use ' + changes.join(' and ') + '. Show me the mix for confirmation before building.'
+      ? 'Keep the layout and signature move from ' + labels[base] + '. Use ' + changes.join(' and ') + '.'
+        + (lettering ? ' Keep the original font in the signature move.' : '')
+        + ' Show me the mix for confirmation before building.'
       : 'I pick ' + labels[base] + '.';
     message.value = choice + (notes.value.trim() ? '\n' + notes.value.trim() : '');
     drafts.set(base, { type: type.selectedIndex, palette: palette.selectedIndex, notes: notes.value });

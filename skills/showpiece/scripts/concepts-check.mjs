@@ -322,13 +322,13 @@ function column(c, all, embedded) {
     { class: 'c-head' },
     el('span', { class: [...c.label].length > 2 ? 'c-id long' : 'c-id' }, escapeHtml(c.label)),
     el('h2', { class: 'c-name' }, escapeHtml(d.name)),
-    embedded ? el('button', { class: 'pick', type: 'button', 'data-id': c.label }, 'Pick ', ids([c.label]), ' ↗')
+    embedded ? el('button', { class: 'pick', type: 'button', 'data-id': c.label, 'data-move': d.axes.wowType, 'aria-haspopup': 'dialog' }, 'Pick ', ids([c.label]))
       : el('a', { class: 'open', href: src, target: '_blank', rel: 'noopener' }, 'Open full size ↗'),
   );
   const preview = el(
     'div',
     { class: 'preview' },
-    el('iframe', { ...(embedded ? { srcdoc: embedded, sandbox: 'allow-scripts' } : { src }), title, loading: 'lazy' }),
+    el('iframe', { ...(embedded ? { srcdoc: embedded, sandbox: 'allow-scripts allow-forms' } : { src }), title, loading: 'lazy' }),
     el('button', { class: 'expand', type: 'button', 'aria-label': 'Enlarge ' + title }, 'Enlarge'),
   );
 
@@ -467,7 +467,8 @@ function comparisonBlock(jobDir, concepts) {
 // A srcdoc frame inherits the board URL. Keep #fragment links inside the concept instead.
 function embedConcept(jobDir, dir) {
   const html = readFileSync(path.join(jobDir, 'concepts', dir, 'index.html'), 'utf8');
-  const base = '<base href="about:srcdoc">';
+  // Let local submit handlers run while preventing native form posts outside the preview.
+  const base = `<base href="about:srcdoc"><meta http-equiv="Content-Security-Policy" content="form-action 'none'">`;
   const head = /<head(?:\s[^>]*)?>/i;
   if (head.test(html)) return html.replace(head, (tag) => tag + base);
   return html.replace(/^(?:\s*<!doctype[^>]*>)?(?:\s*<html(?:\s[^>]*)?>)?/i, (start) => start + base);

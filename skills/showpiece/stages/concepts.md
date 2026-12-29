@@ -162,7 +162,8 @@ Do this after the scan and before the user sees anything. The distance rule made
 ## The user picks
 
 - The user picks in their own words. Keep their exact words: they go into `DIRECTION.md`.
-- A mix is fine, such as "B with A's type". Redraw the mix once, straight into `chosen/` as `chosen/index.html` with a `chosen/concept.json` that describes the mix, with a `tradeoff` and an `implementationRisk` of its own. A mix can carry common patterns that neither concept's scan showed, so scan it the same way:
+- For a mix such as "B with A's type", keep B's layout and signature move. By default, take A's display and body fonts for headings and body text. If B's signature uses lettering as the picture, keep its original typeface there. Follow the user's explicit changes over these defaults.
+- Redraw the mix once, straight into `chosen/` as `chosen/index.html` with a `chosen/concept.json` that describes the mix, with a `tradeoff` and an `implementationRisk` of its own. A mix can carry common patterns that neither concept's scan showed, so scan it the same way:
 
   ```
   node <skill dir>/scripts/slop-scan.mjs "<job dir>/chosen/" --json
