@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-view="desktop">
+<html lang="en" data-view="desktop" data-mode="ready">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Concepts: demo-job</title>
+<title>Concepts: Conelark</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -42,31 +42,54 @@
   html { background: var(--bg); color: var(--ink); }
   body { margin: 0; font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
   a { color: inherit; }
-  button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .page { max-width: 1680px; margin: 0 auto; padding: 40px clamp(16px, 3vw, 48px) 80px; }
-  .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 40px; margin-bottom: 28px; }
-  .eyebrow { margin: 0 0 14px; font: 500 12px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 48px) 80px; }
+  .top, .tools, .mast { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .top, .mast { justify-content: space-between; margin-bottom: 20px; }
+  .mast { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 720; letter-spacing: -.04em; }
+  .brand svg { color: var(--accent); }
+  .jump { font-size: 14px; font-weight: 550; text-decoration: none; }
+  .jump:hover { text-decoration: underline; }
+  .top > div { min-width: 0; }
   h1 { margin: 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.04; letter-spacing: -0.028em; font-weight: 680; overflow-wrap: anywhere; }
-  .lead { margin: 12px 0 0; max-width: 64ch; color: var(--muted); }
+  .lead { margin: 8px 0 0; max-width: 64ch; color: var(--muted); }
   .meta { margin: 10px 0 0; font: 12.5px/1.4 var(--mono); color: var(--faint); }
   .id { text-transform: uppercase; }
   .seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunk); }
   .seg button { padding: 9px 14px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 500 13px/1 var(--sans); cursor: pointer; }
   .seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px oklch(0 0 0 / 0.14); }
   .seg small { margin-left: 3px; font: 11px var(--mono); color: var(--faint); }
-  /* The size switch and Enlarge need the script below; without it each frame simply fills its box. */
-  .seg, .expand { visibility: hidden; }
-  .js .seg, .js .expand { visibility: visible; }
+  html:not(.js) :is(.tools,.expand,.pick,.ready-only), [data-mode="draft"] .ready-only, [data-mode="ready"] .draft-only { display: none; }
+  .js.compact .sec[data-detail] { display: none; }
+  .details, .pick, .copy, .cancel { min-height: 38px; padding: 8px 14px; border-radius: 999px; font: 580 14px/1.25 var(--sans); cursor: pointer; }
+  .details, .cancel { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+  .details:hover, .cancel:hover { background: var(--sunk); }
+  .pick, .copy { color: var(--bg); border: 0; background: var(--ink); }
+  .pick:hover, .copy:hover { background: var(--accent); color: var(--panel); }
+  .pick { margin-left: auto; flex-shrink: 0; max-width: 45%; overflow-wrap: anywhere; }
+  .reply { width: min(92vw, 520px); max-width: none; padding: clamp(18px,4vw,28px); color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow-wrap: anywhere; }
+  .reply::backdrop { background: oklch(0.15 0.01 265 / 0.62); }
+  .reply h2 { margin: 0; font-size: 25px; letter-spacing: -.025em; }
+  .reply p { margin: 8px 0; font-size: 14px; color: var(--muted); }
+  .reply label { display: block; margin: 16px 0 6px; font-size: 14px; font-weight: 600; }
+  .reply .type-note { font-size: 13px; margin-bottom: 0; }
+  .reply .strip { height: 10px; margin-top: 8px; border-radius: 4px; }
+  .mix[hidden] { display: none; }
+  .reply select, .reply textarea { display: block; width: 100%; padding: 10px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 16px/1.5 var(--sans); }
+  .reply textarea { resize: vertical; }
+  .reply .tools { justify-content: flex-end; gap: 8px; }
+  .reply .status { min-height: 1.55em; color: var(--accent); }
   /* Every column fills the same 12 rows (head, preview, ten sections), so one section lines up across columns. */
   .cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(12, auto); gap: 0 20px; max-width: calc(var(--n) * 640px); }
   .concept { grid-row: span 12; display: grid; grid-template-rows: subgrid; min-width: 0; padding: 18px 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
   @media (max-width: 960px) {
-    .cols { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .cols { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 20px; }
     .concept { grid-row: auto; grid-template-rows: none; }
   }
-  .c-head { display: flex; align-items: baseline; gap: 12px; min-width: 0; margin-bottom: 14px; }
+  .c-head { display: flex; align-items: center; gap: 12px; min-width: 0; margin-bottom: 14px; }
   .c-id { font: 300 40px/0.8 var(--sans); letter-spacing: -0.04em; text-transform: uppercase; }
-  .c-id.long { font-size: 22px; line-height: 1; letter-spacing: 0; }
+  .c-id.long { font-size: 22px; line-height: 1; letter-spacing: 0; max-width: 25%; overflow-wrap: anywhere; }
   .c-name { min-width: 0; margin: 0; font-size: 20px; font-weight: 660; letter-spacing: -0.012em; overflow-wrap: anywhere; }
   .open { margin-left: auto; font-size: 13px; color: var(--muted); text-decoration: none; white-space: nowrap; }
   .open:hover { color: var(--ink); }
@@ -103,7 +126,7 @@
   .none { color: var(--muted); }
   .plain { display: grid; gap: 4px; margin: 0; padding-left: 1.1em; }
   /* Under the columns: who leads on each question, then the recommendation. Leads are shown, never added up. */
-  .compare { max-width: calc(var(--n) * 640px); margin-top: 20px; padding: 22px 22px 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+  .compare { scroll-margin-top: 16px; max-width: calc(var(--n) * 640px); margin-top: 20px; padding: 22px 22px 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
   .cmp-title { margin: 0; font-size: 20px; font-weight: 660; letter-spacing: -0.012em; }
   .compare .lead { margin-top: 6px; font-size: 14px; }
   .cmp { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14.5px; line-height: 1.6; }
@@ -112,11 +135,19 @@
   .cmp tbody th { width: 22%; font-weight: 600; }
   .cmp .who { width: 14%; font: 500 13px/1.75 var(--mono); }
   .tie { margin-right: 6px; color: var(--muted); }
-  .rec { margin-top: 6px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .rec { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .rec .lbl { color: var(--accent); }
   .rec-pick { margin: 0 0 6px; font-size: 18px; font-weight: 660; }
   .rec-pick .id { margin-right: 4px; color: var(--accent); }
   .switch { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 14.5px; color: var(--muted); }
   @media (max-width: 640px) {
+    .tools { gap: 8px; }
+    .seg button { padding: 9px; }
+    .seg small { display: none; }
+    .page { padding-top: 14px; }
+    .concept { padding: 14px; }
+    .kv { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .kv dd + dt { margin-top: 6px; }
     .cmp thead { display: none; }
     .cmp, .cmp tbody, .cmp tr, .cmp th, .cmp td, .cmp tbody th, .cmp .who { display: block; width: auto; }
     .cmp td { padding-top: 0; border-top: 0; }
@@ -129,7 +160,8 @@
   dialog.zoom { width: min(96vw, 1680px); max-width: none; height: 94vh; max-height: none; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); }
   dialog.zoom::backdrop { background: oklch(0.15 0.01 265 / 0.62); }
   .zbar { display: flex; align-items: center; gap: 16px; height: 50px; padding: 0 14px; border-bottom: 1px solid var(--line); }
-  .ztitle { font-weight: 650; }
+  .ztitle { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .zbar .zclose { margin-left: auto; }
   .zbar a { margin-left: auto; font-size: 13px; color: var(--muted); }
   .zbar button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunk); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
   .zoom .preview { height: calc(100% - 50px); aspect-ratio: auto; border: 0; border-radius: 0; }
@@ -137,22 +169,1047 @@
 </head>
 <body>
 <main class="page">
+<div class="mast">
+<span class="brand"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 7 7 4v16l-6 3zM9 4l6-3v16l-6 3zM17 7l6-3v16l-6 3z"/></svg>showpiece</span>
+<a href="#comparison" class="jump">Comparison ↓</a>
+</div>
 <header class="top">
 <div>
-<p class="eyebrow">showpiece · concepts</p>
-<h1>demo-job</h1>
-<p class="lead">Each column is a working concept. Try its signature move in the frame, or enlarge it. Pick the one that fits, in your own words; a mix, such as one concept with another's type, is fine too.</p>
-<p class="meta">Axes that differ · <span class="id">a</span>–<span class="id">b</span> 6/6 · <span class="id">a</span>–<span class="id">c</span> 6/6 · <span class="id">b</span>–<span class="id">c</span> 6/6</p>
+<h1>Conelark</h1>
+<p class="lead ready-only">Try each design. Pick one or mix them, then copy your reply to the agent.</p>
+<p class="lead draft-only">Draft preview. Run the final check with <code>--ready</code> before sharing.</p>
+<noscript>Enable JavaScript to try a design or draft a reply.</noscript>
 </div>
+<div class="tools">
+<button type="button" class="details" aria-pressed="false">Show details</button>
 <div class="seg" role="group" aria-label="Preview size"><button type="button" data-view="desktop" aria-pressed="true">Desktop<small>1440</small></button><button type="button" data-view="mobile" aria-pressed="false">Mobile<small>390</small></button></div>
+</div>
 </header>
 <section class="cols" aria-label="Concepts side by side" style="--n: 3">
-<article class="concept" aria-label="a: Chart recorder"><header class="c-head"><span class="c-id">a</span><h2 class="c-name">Chart recorder</h2><a class="open" href="a/index.html" target="_blank" rel="noopener">Open full size ↗</a></header><div class="preview"><iframe src="a/index.html" title="a: Chart recorder" loading="lazy"></iframe><button class="expand" type="button" data-src="a/index.html" data-title="a: Chart recorder" aria-label="Enlarge a: Chart recorder">Enlarge</button></div><section class="sec"><p class="one">The first view is the app: tonight&#39;s firing curve against its schedule, with the three messages one tap away.</p></section><section class="sec"><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">product-demo</span><span class="pill">M1 · state changes only</span></div><p class="body">Drag across the firing curve to read the time, the temperature and how far the kiln is behind its schedule at any minute. Switch between Peak, Stall and Cooled to see the curve, the log and the message Conelark sends in each case.</p></section><section class="sec"><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.975 0.004 240)"></span><span style="flex: 3; background: oklch(0.29 0.012 250)"></span><span style="flex: 1; background: oklch(0.6 0.2 33)"></span></div><ul class="swatches"><li><i style="background: oklch(0.975 0.004 240)"></i><span>Base</span><code>oklch(0.975 0.004 240)</code></li><li><i style="background: oklch(0.29 0.012 250)"></i><span>Support</span><code>oklch(0.29 0.012 250)</code></li><li><i style="background: oklch(0.6 0.2 33)"></i><span>Accent</span><code>oklch(0.6 0.2 33)</code></li></ul></section><section class="sec"><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Martian Mono, width 87.5%, weight 500</strong></dd><dt>body</dt><dd><strong>IBM Plex Sans</strong></dd></dl></section><section class="sec"><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>split screen: headline left, working app panel right</dd><dt>Type voice</dt><dd>narrow technical mono over a plain sans</dd><dt>Color anchor</dt><dd>chart-paper grey, graphite ink, one signal vermilion</dd><dt>Move type</dt><dd>product-demo</dd><dt>Density</dt><dd>dense</dd><dt>Motion</dt><dd>M1</dd></dl></section><section class="sec"><h3 class="lbl">What is new</h3><p class="body">The schedule drawn as a dashed line under the live trace, so a stall shows as a gap opening between the two lines before any alert text appears.</p></section><section class="sec"><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">No adopted references (see REFERENCES.md). From the brief: potters already read firing curves on their kiln controllers, so the page speaks in that chart and those numbers.</p></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>A potter sees what the app will show them, and the waitlist form is in the first view.</dd><dt>Gives up</dt><dd>The first view reads as a plain app screen: its heading is the quietest of the three, and nothing in it would be remembered as a brand.</dd></dl></section><section class="sec"><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><span class="none">None</span></dd></dl></section><section class="sec"><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
-<article class="concept" aria-label="b: Cone pack"><header class="c-head"><span class="c-id">b</span><h2 class="c-name">Cone pack</h2><a class="open" href="b/index.html" target="_blank" rel="noopener">Open full size ↗</a></header><div class="preview"><iframe src="b/index.html" title="b: Cone pack" loading="lazy"></iframe><button class="expand" type="button" data-src="b/index.html" data-title="b: Cone pack" aria-label="Enlarge b: Cone pack">Enlarge</button></div><section class="sec"><p class="one">Three poster-size numerals stand in for the cones in the peephole. Drag the heat and watch 5, then 6, slump onto the pat.</p></section><section class="sec"><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">type-led</span><span class="pill">M2 · one staged moment</span></div><p class="body">The numerals 5, 6 and 7 stand on a line like a cone pack. Dragging the temperature from 1,150 to 1,260 °C makes each numeral lean and slump as its cone would. When 6 is down the message Conelark sends appears, and if 7 goes down too the page says the firing went past six. On arrival the heat climbs once to cone 6 by itself.</p></section><section class="sec"><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.34 0.15 263)"></span><span style="flex: 3; background: oklch(0.94 0.018 85)"></span><span style="flex: 1; background: oklch(0.8 0.16 65)"></span></div><ul class="swatches"><li><i style="background: oklch(0.34 0.15 263)"></i><span>Base</span><code>oklch(0.34 0.15 263)</code></li><li><i style="background: oklch(0.94 0.018 85)"></i><span>Support</span><code>oklch(0.94 0.018 85)</code></li><li><i style="background: oklch(0.8 0.16 65)"></i><span>Accent</span><code>oklch(0.8 0.16 65)</code></li></ul></section><section class="sec"><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Anton</strong></dd><dt>body</dt><dd><strong>Work Sans</strong></dd></dl></section><section class="sec"><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>type poster: one numeral band across the full width</dd><dt>Type voice</dt><dd>tall condensed poster capitals</dd><dt>Color anchor</dt><dd>one deep cobalt field with bisque type</dd><dt>Move type</dt><dd>type-led</dd><dt>Density</dt><dd>medium</dd><dt>Motion</dt><dd>M2</dd></dl></section><section class="sec"><h3 class="lbl">What is new</h3><p class="body">Numerals that soften and slump at the temperature of the cone they name, so the headline type itself is the heat gauge.</p></section><section class="sec"><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">No adopted references (see REFERENCES.md). From the brief: the cone pack is the check every potter already trusts, so the page shows the message arriving at the moment the firing cone bends.</p></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>The page could only be Conelark&#39;s: the headline numerals bend with the heat, and the visitor does it by hand.</dd><dt>Gives up</dt><dd>The waitlist form is below the first view. Only an outlined button in the header leads to it.</dd></dl></section><section class="sec"><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><ul class="plain"><li>Each numeral slumps as one shape, skewed and flattened. A real cone bends from its tip, which takes drawn outlines or a variable font.</li></ul></dd></dl></section><section class="sec"><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
-<article class="concept" aria-label="c: Long night"><header class="c-head"><span class="c-id">c</span><h2 class="c-name">Long night</h2><a class="open" href="c/index.html" target="_blank" rel="noopener">Open full size ↗</a></header><div class="preview"><iframe src="c/index.html" title="c: Long night" loading="lazy"></iframe><button class="expand" type="button" data-src="c/index.html" data-title="c: Long night" aria-label="Enlarge c: Long night">Enlarge</button></div><section class="sec"><p class="one">One cone 6 firing told in the order it happens: scroll through twenty hours while the page glows and cools with the kiln.</p></section><section class="sec"><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">scroll-narrative</span><span class="pill">M3 · scroll narrative</span></div><p class="body">A pinned section runs the firing from 18:10 to 14:15 as you scroll. The clock and the temperature count with the scroll, the canvas moves from soot black through cherry and orange to near white and back, and Conelark&#39;s messages appear at the hours they would arrive.</p></section><section class="sec"><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.16 0.012 45)"></span><span style="flex: 3; background: oklch(0.55 0.19 35)"></span><span style="flex: 1; background: oklch(0.95 0.06 95)"></span></div><ul class="swatches"><li><i style="background: oklch(0.16 0.012 45)"></i><span>Base</span><code>oklch(0.16 0.012 45)</code></li><li><i style="background: oklch(0.55 0.19 35)"></i><span>Support</span><code>oklch(0.55 0.19 35)</code></li><li><i style="background: oklch(0.95 0.06 95)"></i><span>Accent</span><code>oklch(0.95 0.06 95)</code></li></ul></section><section class="sec"><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Gloock</strong></dd><dt>body</dt><dd><strong>Newsreader</strong></dd></dl></section><section class="sec"><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>full-bleed pinned canvas, one scene at a time</dd><dt>Type voice</dt><dd>high-contrast editorial serif</dd><dt>Color anchor</dt><dd>kiln glow: the background is the color of the kiln at that hour</dd><dt>Move type</dt><dd>scroll-narrative</dd><dt>Density</dt><dd>sparse</dd><dt>Motion</dt><dd>M3</dd></dl></section><section class="sec"><h3 class="lbl">What is new</h3><p class="body">The page color is the kiln&#39;s own glow at each temperature, so the reader sees the heat rise and fall without a single picture.</p></section><section class="sec"><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">No adopted references (see REFERENCES.md). From the brief: a firing is a long night with a known order, so the page tells it in that order.</p></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>The visitor feels the twenty hours and sees each message at the hour it would arrive.</dd><dt>Gives up</dt><dd>The waitlist form comes at the end of the firing, seven screens down, with only a text link in the header before it.</dd></dl></section><section class="sec"><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><span class="none">None</span></dd></dl></section><section class="sec"><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
+<article class="concept" aria-label="a: Chart recorder"><header class="c-head"><span class="c-id">a</span><h2 class="c-name">Chart recorder</h2><button class="pick" type="button" data-id="a">Pick <span class="id">a</span> ↗</button></header><div class="preview"><iframe srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;base href=&quot;about:srcdoc&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Conelark: chart recorder&lt;/title&gt;
+&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;
+&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&amp;amp;display=swap&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@75..100,100..700&amp;amp;display=swap&quot;&gt;
+&lt;style&gt;
+  :root {
+    --paper: oklch(0.975 0.004 240);
+    --sheet: oklch(0.993 0.002 240);
+    --ink: oklch(0.29 0.012 250);
+    --ink-2: oklch(0.46 0.012 250);
+    --rule: oklch(0.87 0.006 240);
+    --grid: oklch(0.935 0.006 240);
+    --grid-major: oklch(0.885 0.008 240);
+    --signal: oklch(0.6 0.2 33);
+    --signal-ink: oklch(0.5 0.17 33);
+    --mono: &quot;Martian Mono&quot;, ui-monospace, &quot;SF Mono&quot;, Menlo, monospace;
+    --sans: &quot;IBM Plex Sans&quot;, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.55 var(--sans); }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+  .top { display: flex; align-items: center; gap: 28px; max-width: 1440px; margin: 0 auto; padding: 16px 40px; }
+  .mark { display: inline-flex; align-items: center; gap: 9px; font: 600 17px/1 var(--mono); letter-spacing: -0.02em; text-decoration: none; }
+  .mark svg { width: 15px; height: 20px; }
+  .top nav { display: flex; gap: 24px; font-size: 15px; }
+  .top nav a { color: var(--ink-2); text-decoration: none; }
+  .top nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  .price { margin: 0 0 0 auto; font: 500 13px/1.2 var(--mono); color: var(--ink-2); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: 4px; background: var(--ink); color: var(--sheet); font: 600 15px/1 var(--sans); text-decoration: none; cursor: pointer; transition: background-color 150ms ease-out; }
+  .btn:hover { background: oklch(0.2 0.012 250); }
+  .rule { height: 1px; background: var(--rule); }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; max-width: 1440px; margin: 0 auto; padding: 56px 40px 64px; align-items: start; min-height: calc(100vh - 77px); }
+  h1, h2 { text-wrap: balance; }
+  h1 { margin: 4px 0 24px; font: 500 clamp(38px, 4.4vw, 64px)/1.02 var(--mono); font-stretch: 87.5%; letter-spacing: -0.04em; }
+  .lede { margin: 0; max-width: 33em; font-size: 18px; color: var(--ink-2); }
+  .lede strong { color: var(--ink); font-weight: 600; }
+
+  .join { margin-top: 36px; max-width: 30em; }
+  .join label { display: block; margin-bottom: 8px; font: 500 13px/1.3 var(--mono); }
+  .join .row { display: flex; gap: 8px; }
+  .join input { flex: 1; min-width: 0; min-height: 44px; padding: 0 14px; border: 1px solid oklch(0.72 0.008 250); border-radius: 4px; background: var(--sheet); color: var(--ink); font: 16px var(--sans); }
+  .join input[aria-invalid=&quot;true&quot;] { border-color: var(--signal-ink); }
+  .join .hint { margin: 10px 0 0; font-size: 14px; color: var(--ink-2); }
+  .join .hint.error { color: var(--signal-ink); }
+  .join .done { margin: 0; padding: 14px 16px; border: 1px solid var(--rule); border-left: 3px solid var(--ink); border-radius: 4px; background: var(--sheet); }
+
+  .facts { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 8px 36px; margin: 40px 0 0; padding: 20px 0 0; border-top: 1px solid var(--rule); }
+  .facts dt { font: 500 22px/1.1 var(--mono); letter-spacing: -0.03em; }
+  .facts dd { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); }
+
+  .panel { border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); box-shadow: 0 24px 48px -32px oklch(0.29 0.012 250 / 0.45); }
+  .panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 18px; border-bottom: 1px solid var(--rule); }
+  .kiln { margin: 0; font: 600 15px/1.3 var(--sans); }
+  .program { margin: 2px 0 0; font: 400 13px/1.3 var(--mono); color: var(--ink-2); }
+  .states { display: inline-flex; border: 1px solid var(--rule); border-radius: 4px; padding: 2px; gap: 2px; }
+  .states button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 3px; background: transparent; color: var(--ink-2); font: 500 13px/1 var(--mono); cursor: pointer; transition: background-color 150ms ease-out, color 150ms ease-out; }
+  .states button:hover { color: var(--ink); }
+  .states button[aria-checked=&quot;true&quot;] { background: var(--ink); color: var(--sheet); }
+
+  .readout { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 12px 32px; padding: 18px 18px 6px; }
+  .temp { margin: 0; font: 500 56px/0.95 var(--mono); font-stretch: 87.5%; letter-spacing: -0.05em; white-space: nowrap; }
+  .temp .unit { margin-left: 6px; font-size: 22px; letter-spacing: 0; color: var(--ink-2); }
+  .readout dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 4px 28px; margin: 0; }
+  .readout dt { font: 400 12px/1.3 var(--mono); color: var(--ink-2); }
+  .readout dd { margin: 2px 0 0; font: 600 15px/1.3 var(--sans); }
+  .status { display: inline-flex; align-items: center; gap: 7px; }
+  .status::before { content: &quot;&quot;; width: 8px; height: 8px; border-radius: 50%; background: var(--signal); }
+  .panel[data-state=&quot;cooled&quot;] .status::before { background: var(--ink); }
+
+  .chart { position: relative; height: 290px; margin: 6px 10px 0; cursor: crosshair; touch-action: pan-y; }
+  .chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .chart .tick { font: 400 11px var(--mono); fill: var(--ink-2); }
+  .tip { position: absolute; top: 6px; padding: 6px 9px; border: 1px solid var(--rule); border-radius: 4px; background: var(--sheet); font: 400 12px/1.4 var(--mono); white-space: nowrap; pointer-events: none; transform: translateX(-50%); }
+  .tip b { font-weight: 600; }
+
+  .lower { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0; border-top: 1px solid var(--rule); margin-top: 8px; }
+  .events { margin: 0; padding: 14px 18px; list-style: none; font: 400 12.5px/1.5 var(--mono); }
+  .events li { display: grid; grid-template-columns: 3.6em 1fr; gap: 10px; color: var(--ink-2); }
+  .events li:last-child { color: var(--ink); font-weight: 600; }
+  .message { margin: 12px; padding: 12px 14px; border-radius: 10px; background: oklch(0.29 0.012 250); color: var(--sheet); }
+  .message .from { display: flex; justify-content: space-between; margin: 0 0 4px; font: 500 12px/1.3 var(--mono); color: oklch(0.82 0.01 250); }
+  .message p { margin: 0; font-size: 14.5px; line-height: 1.45; }
+
+  .how { max-width: 1440px; margin: 0 auto; padding: 72px 40px 96px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; }
+  .how h2 { margin: 0; font: 500 32px/1.1 var(--mono); font-stretch: 87.5%; letter-spacing: -0.035em; }
+  .how &gt; div &gt; p { margin: 16px 0 0; max-width: 30em; color: var(--ink-2); }
+  .how table { width: 100%; border-collapse: collapse; }
+  .how th, .how td { padding: 16px 0; border-top: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  .how tr:last-child th, .how tr:last-child td { border-bottom: 1px solid var(--rule); }
+  .how th { width: 9em; padding-right: 16px; font: 600 15px/1.4 var(--sans); }
+  .how td.num { width: 11em; padding-left: 16px; font: 400 13px/1.6 var(--mono); color: var(--ink-2); text-align: right; white-space: nowrap; }
+  .specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 20px 32px; margin: 40px 0 0; }
+  .specs dt { font: 500 12px/1.3 var(--mono); color: var(--ink-2); }
+  .specs dd { margin: 4px 0 0; font-size: 15px; }
+
+  @media (max-width: 1080px) {
+    .hero, .how { grid-template-columns: 1fr; gap: 36px; }
+    .hero { min-height: 0; }
+    .top nav { display: none; }
+    .copy { display: contents; }
+    h1 { order: 1; margin: 0; }
+    .panel { order: 2; }
+    .lede { order: 3; }
+    .join { order: 4; margin-top: 0; }
+    .facts { order: 5; margin-top: 0; }
+  }
+  @media (max-width: 640px) {
+    .top { gap: 12px; padding: 12px 18px; }
+    .price { display: none; }
+    .mark { margin-right: auto; }
+    .hero { padding: 28px 18px 48px; gap: 28px; }
+    .lede { font-size: 17px; }
+    .facts { grid-template-columns: 1fr 1fr; }
+    .readout { grid-template-columns: 1fr; padding: 14px 14px 4px; }
+    .temp { font-size: 44px; }
+    .readout dl { gap: 4px 18px; }
+    .chart { height: 210px; margin: 4px 4px 0; }
+    .lower { grid-template-columns: 1fr; }
+    .events { padding: 12px 14px 0; }
+    .panel-head { padding: 12px 14px; }
+    .how { padding: 48px 18px 72px; }
+    .how th { width: auto; display: block; padding-bottom: 4px; border-top: 1px solid var(--rule); }
+    .how td { display: block; border-top: 0; padding-top: 0; }
+    .how td.num { width: auto; padding: 4px 0 16px; text-align: left; }
+    .how tr:last-child th { border-bottom: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header class=&quot;top&quot;&gt;
+  &lt;a class=&quot;mark&quot; href=&quot;#top&quot; aria-label=&quot;Conelark, home&quot;&gt;
+    &lt;svg viewBox=&quot;0 0 15 20&quot; aria-hidden=&quot;true&quot;&gt;&lt;path d=&quot;M2 19 L7.5 1.5 L13 19 Z&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;path d=&quot;M0 19.1 H15&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.8&quot;/&gt;&lt;/svg&gt;
+    conelark
+  &lt;/a&gt;
+  &lt;nav aria-label=&quot;Main&quot;&gt;
+    &lt;a href=&quot;#how&quot;&gt;What it tells you&lt;/a&gt;
+    &lt;a href=&quot;#specs&quot;&gt;Specs&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;p class=&quot;price&quot;&gt;US$149 · ships Feb 2027&lt;/p&gt;
+  &lt;a class=&quot;btn&quot; href=&quot;#email&quot;&gt;Join the waitlist&lt;/a&gt;
+&lt;/header&gt;
+&lt;div class=&quot;rule&quot;&gt;&lt;/div&gt;
+
+&lt;main id=&quot;top&quot;&gt;
+  &lt;section class=&quot;hero&quot;&gt;
+    &lt;div class=&quot;copy&quot;&gt;
+      &lt;h1&gt;Read the kiln from&amp;nbsp;bed.&lt;/h1&gt;
+      &lt;p class=&quot;lede&quot;&gt;Conelark clips over the peephole, takes a reading every ten seconds and checks it against your firing schedule. &lt;strong&gt;When the kiln peaks, stalls or is cool enough to open, your phone knows first.&lt;/strong&gt;&lt;/p&gt;
+      &lt;form class=&quot;join&quot; id=&quot;join&quot; novalidate&gt;
+        &lt;label for=&quot;email&quot;&gt;Join the waitlist&lt;/label&gt;
+        &lt;div class=&quot;row&quot;&gt;
+          &lt;input id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; placeholder=&quot;name@example.com&quot; aria-describedby=&quot;join-hint&quot;&gt;
+          &lt;button class=&quot;btn&quot; type=&quot;submit&quot;&gt;Join&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;p class=&quot;hint&quot; id=&quot;join-hint&quot;&gt;US$149 with probe and clip. One email when it ships in February 2027.&lt;/p&gt;
+      &lt;/form&gt;
+      &lt;dl class=&quot;facts&quot;&gt;
+        &lt;div&gt;&lt;dt&gt;10 s&lt;/dt&gt;&lt;dd&gt;between readings&lt;/dd&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;dt&gt;1,370 °C&lt;/dt&gt;&lt;dd&gt;top of its range&lt;/dd&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;dt&gt;14 days&lt;/dt&gt;&lt;dd&gt;kept when Wi-Fi drops&lt;/dd&gt;&lt;/div&gt;
+      &lt;/dl&gt;
+    &lt;/div&gt;
+
+    &lt;section class=&quot;panel&quot; id=&quot;panel&quot; data-state=&quot;peak&quot; aria-label=&quot;The Conelark app with a sample cone 6 firing&quot;&gt;
+      &lt;div class=&quot;panel-head&quot;&gt;
+        &lt;div&gt;
+          &lt;p class=&quot;kiln&quot;&gt;Studio kiln 2&lt;/p&gt;
+          &lt;p class=&quot;program&quot;&gt;Glaze fire · cone 6 · started 18:10&lt;/p&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;states&quot; role=&quot;radiogroup&quot; aria-label=&quot;Show the firing at&quot;&gt;
+          &lt;button type=&quot;button&quot; role=&quot;radio&quot; aria-checked=&quot;true&quot; data-state=&quot;peak&quot;&gt;Peak&lt;/button&gt;
+          &lt;button type=&quot;button&quot; role=&quot;radio&quot; aria-checked=&quot;false&quot; data-state=&quot;stall&quot;&gt;Stall&lt;/button&gt;
+          &lt;button type=&quot;button&quot; role=&quot;radio&quot; aria-checked=&quot;false&quot; data-state=&quot;cooled&quot;&gt;Cooled&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;readout&quot;&gt;
+        &lt;p class=&quot;temp&quot;&gt;&lt;span id=&quot;temp&quot;&gt;1,222&lt;/span&gt;&lt;span class=&quot;unit&quot;&gt;°C&lt;/span&gt;&lt;/p&gt;
+        &lt;dl&gt;
+          &lt;div&gt;&lt;dt&gt;Status&lt;/dt&gt;&lt;dd class=&quot;status&quot; id=&quot;status&quot;&gt;Peak, holding 15 min&lt;/dd&gt;&lt;/div&gt;
+          &lt;div&gt;&lt;dt&gt;Rate&lt;/dt&gt;&lt;dd id=&quot;rate&quot;&gt;0 °C/h&lt;/dd&gt;&lt;/div&gt;
+          &lt;div&gt;&lt;dt&gt;Elapsed&lt;/dt&gt;&lt;dd id=&quot;elapsed&quot;&gt;9 h 42 min&lt;/dd&gt;&lt;/div&gt;
+        &lt;/dl&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;chart&quot; id=&quot;chart&quot; tabindex=&quot;0&quot; role=&quot;slider&quot; aria-label=&quot;Time in the firing. Use the arrow keys to read the curve.&quot; aria-valuemin=&quot;0&quot; aria-valuemax=&quot;0&quot; aria-valuenow=&quot;0&quot;&gt;
+        &lt;svg id=&quot;plot&quot; aria-hidden=&quot;true&quot;&gt;&lt;/svg&gt;
+        &lt;div class=&quot;tip&quot; id=&quot;tip&quot;&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;lower&quot;&gt;
+        &lt;ol class=&quot;events&quot; id=&quot;events&quot; aria-label=&quot;Firing log&quot;&gt;&lt;/ol&gt;
+        &lt;div class=&quot;message&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;
+          &lt;p class=&quot;from&quot;&gt;&lt;span&gt;Conelark&lt;/span&gt;&lt;span id=&quot;msg-time&quot;&gt;03:52&lt;/span&gt;&lt;/p&gt;
+          &lt;p id=&quot;msg&quot;&gt;&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/section&gt;
+
+  &lt;div class=&quot;rule&quot;&gt;&lt;/div&gt;
+  &lt;section class=&quot;how&quot; id=&quot;how&quot; aria-labelledby=&quot;how-title&quot;&gt;
+    &lt;div&gt;
+      &lt;h2 id=&quot;how-title&quot;&gt;Three messages, and nothing else.&lt;/h2&gt;
+      &lt;p&gt;Conelark stays quiet while the firing follows its schedule. It writes when something needs you, and says what to do next.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div&gt;
+      &lt;table&gt;
+        &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;Peak&lt;/th&gt;&lt;td&gt;The firing reached its top temperature. Conelark names the cone it matches and counts down the hold.&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;1,222 °C · 03:52&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;Stall&lt;/th&gt;&lt;td&gt;The kiln has risen less than 25 °C an hour for 20 minutes, usually a worn element or a relay. Check the kiln: it is still on.&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;+9 °C/h · 02:46&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;th scope=&quot;row&quot;&gt;Safe to open&lt;/th&gt;&lt;td&gt;The kiln is below 60 °C, or below the number you set for your glazes.&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;54 °C · 14:15&lt;/td&gt;&lt;/tr&gt;
+      &lt;/table&gt;
+      &lt;dl class=&quot;specs&quot; id=&quot;specs&quot;&gt;
+        &lt;div&gt;&lt;dt&gt;Range&lt;/dt&gt;&lt;dd&gt;0–1,370 °C, 32–2,500 °F&lt;/dd&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;dt&gt;Probe&lt;/dt&gt;&lt;dd&gt;Its own type K thermocouple, through the peephole&lt;/dd&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;dt&gt;Control&lt;/dt&gt;&lt;dd&gt;None. It never switches the kiln on or off.&lt;/dd&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;dt&gt;Network&lt;/dt&gt;&lt;dd&gt;Wi-Fi, 14 days of firings kept on the device&lt;/dd&gt;&lt;/div&gt;
+      &lt;/dl&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/main&gt;
+
+&lt;script&gt;
+  // Sample firing: hours since 18:10 -&gt; °C. Same numbers as BRIEF.md.
+  const START_MIN = 18 * 60 + 10;
+  const PROGRAM = [[0, 21], [0.62, 95], [2.1, 95], [8.0, 1120], [9.7, 1222], [9.95, 1222], [10.9, 1000], [13.9, 760]];
+  const END = 20.08;
+  const STALL_AT = 7.9;
+  const NOW = { peak: 9.7, stall: 8.6, cooled: END };
+
+  const lerp = (pts, t) =&gt; {
+    if (t &lt;= pts[0][0]) return pts[0][1];
+    for (let i = 1; i &lt; pts.length; i++) {
+      const [t1, v1] = pts[i];
+      const [t0, v0] = pts[i - 1];
+      if (t &lt;= t1) return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0);
+    }
+    return pts[pts.length - 1][1];
+  };
+  const programAt = (t) =&gt; (t &lt;= 13.9 ? lerp(PROGRAM, t) : null);
+  // Free cooling after the programmed slow cool: 760 °C falling towards the room.
+  const freeCool = (t) =&gt; 21 + 739 * Math.exp(-0.503 * (t - 13.9));
+  function actualAt(t, state) {
+    if (state === &#39;stall&#39; &amp;&amp; t &gt; STALL_AT) return actualAt(STALL_AT, &#39;peak&#39;) + (t - STALL_AT) * 9;
+    let v = t &lt;= 13.9 ? lerp(PROGRAM, t) : freeCool(t);
+    if (t &gt; 2.1 &amp;&amp; t &lt; 9.7) v -= (4 + 3 * Math.sin(t * 2.3)) * Math.min(1, (9.7 - t) / 0.6); // the kiln trails the program on the climb
+    if (Math.abs(t - 9.7) &gt; 0.15 &amp;&amp; Math.abs(t - END) &gt; 0.15) v += Math.sin(t * 17) * 0.8;
+    return v;
+  }
+
+  const fmt = (n) =&gt; Math.round(n).toLocaleString(&#39;en-US&#39;);
+  const deg = (n) =&gt; fmt(n) + &#39;\xa0°C&#39;; // a no-break space keeps the unit with its number
+  const clock = (t) =&gt; {
+    const m = Math.round(START_MIN + t * 60) % 1440;
+    return String(Math.floor(m / 60)).padStart(2, &#39;0&#39;) + &#39;:&#39; + String(m % 60).padStart(2, &#39;0&#39;);
+  };
+  const span = (t) =&gt; {
+    const m = Math.round(t * 60);
+    return Math.floor(m / 60) + &#39; h &#39; + String(m % 60).padStart(2, &#39;0&#39;) + &#39; min&#39;;
+  };
+
+  const MESSAGES = {
+    peak: () =&gt; &#39;Studio kiln 2 reached cone 6, &#39; + deg(actualAt(9.7)) + &#39;. Holding for 15 minutes, then the slow cool starts.&#39;,
+    stall: () =&gt; {
+      const now = NOW.stall;
+      return &#39;Studio kiln 2 has climbed &#39; + deg(actualAt(now, &#39;stall&#39;) - actualAt(now - 1 / 3, &#39;stall&#39;)) + &#39; in 20 minutes, at &#39; + deg(actualAt(now, &#39;stall&#39;)) + &#39;. The schedule wanted &#39; + deg(programAt(now)) + &#39;. An element may have failed. The kiln is still on.&#39;;
+    },
+    cooled: () =&gt; &#39;Studio kiln 2 is at &#39; + deg(actualAt(END)) + &#39;. Safe to open. The whole firing took &#39; + span(END) + &#39;.&#39;,
+  };
+  const STATUS = { peak: &#39;Peak, holding 15 min&#39;, stall: () =&gt; &#39;Stalled, &#39; + deg(programAt(NOW.stall) - actualAt(NOW.stall, &#39;stall&#39;)) + &#39; behind&#39;, cooled: &#39;Safe to open&#39; };
+  const EVENTS = {
+    peak: [[0, &#39;Started at 21 °C&#39;], [2.1, &#39;Candling done, 95 °C&#39;], [8.0, &#39;Last ramp, 60 °C an hour&#39;], [9.7, &#39;Peak, cone 6. Message sent&#39;]],
+    stall: [[0, &#39;Started at 21 °C&#39;], [2.1, &#39;Candling done, 95 °C&#39;], [STALL_AT, &#39;Rise slowing at &#39; + deg(actualAt(STALL_AT))], [8.6, &#39;Stall. Message sent&#39;]],
+    cooled: [[9.7, &#39;Peak, cone 6&#39;], [9.95, &#39;Hold done&#39;], [13.9, &#39;Slow cool done, 760 °C&#39;], [END, &#39;Safe to open. Message sent&#39;]],
+  };
+
+  const panel = document.getElementById(&#39;panel&#39;);
+  const chart = document.getElementById(&#39;chart&#39;);
+  const plot = document.getElementById(&#39;plot&#39;);
+  const tip = document.getElementById(&#39;tip&#39;);
+  let state = &#39;peak&#39;;
+  let cursor = NOW.peak;
+  let box = null;
+
+  const NS = &#39;http://www.w3.org/2000/svg&#39;;
+  const el = (name, attrs, text) =&gt; {
+    const n = document.createElementNS(NS, name);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
+
+  function draw() {
+    const w = chart.clientWidth;
+    const h = chart.clientHeight;
+    const m = { l: 46, r: 12, t: 46, b: 24 };
+    const x = (t) =&gt; m.l + (t / 21) * (w - m.l - m.r);
+    const y = (v) =&gt; h - m.b - (v / 1300) * (h - m.t - m.b);
+    box = { x, y, m, w, h };
+    plot.setAttribute(&#39;viewBox&#39;, &#39;0 0 &#39; + w + &#39; &#39; + h);
+    plot.replaceChildren();
+    for (let t = 0; t &lt;= 21; t += 1) plot.append(el(&#39;line&#39;, { x1: x(t), x2: x(t), y1: y(0), y2: y(1300), stroke: t % 3 === 0 ? &#39;var(--grid-major)&#39; : &#39;var(--grid)&#39;, &#39;stroke-width&#39;: 1 }));
+    for (let v = 0; v &lt;= 1300; v += 100) plot.append(el(&#39;line&#39;, { x1: x(0), x2: x(21), y1: y(v), y2: y(v), stroke: v % 400 === 0 ? &#39;var(--grid-major)&#39; : &#39;var(--grid)&#39;, &#39;stroke-width&#39;: 1 }));
+    for (let v = 0; v &lt;= 1200; v += 400) plot.append(el(&#39;text&#39;, { x: m.l - 8, y: y(v) + 4, &#39;text-anchor&#39;: &#39;end&#39;, class: &#39;tick&#39; }, fmt(v)));
+    const every = w &lt; 520 ? 6 : 3;
+    for (let t = 0; t &lt; 21; t += every) plot.append(el(&#39;text&#39;, { x: x(t), y: h - 6, &#39;text-anchor&#39;: t === 0 ? &#39;start&#39; : &#39;middle&#39;, class: &#39;tick&#39; }, clock(t)));
+    let d = &#39;&#39;;
+    for (let i = 0; i &lt;= 278; i++) {
+      const t = Math.min(13.9, i * 0.05);
+      d += (d ? &#39;L&#39; : &#39;M&#39;) + x(t).toFixed(1) + &#39; &#39; + y(programAt(t)).toFixed(1);
+    }
+    plot.append(el(&#39;path&#39;, { d, fill: &#39;none&#39;, stroke: &#39;var(--ink-2)&#39;, &#39;stroke-width&#39;: 1.25, &#39;stroke-dasharray&#39;: &#39;4 4&#39; }));
+    const now = NOW[state];
+    let a = &#39;&#39;;
+    for (let t = 0; t &lt; now; t += 0.04) a += (a ? &#39;L&#39; : &#39;M&#39;) + x(t).toFixed(1) + &#39; &#39; + y(actualAt(t, state)).toFixed(1);
+    a += &#39;L&#39; + x(now).toFixed(1) + &#39; &#39; + y(actualAt(now, state)).toFixed(1);
+    plot.append(el(&#39;path&#39;, { d: a, fill: &#39;none&#39;, stroke: &#39;var(--signal)&#39;, &#39;stroke-width&#39;: 2.25, &#39;stroke-linejoin&#39;: &#39;round&#39; }));
+    plot.append(el(&#39;circle&#39;, { cx: x(now), cy: y(actualAt(now, state)), r: 4.5, fill: &#39;var(--signal)&#39; }));
+    const cross = el(&#39;g&#39;, { id: &#39;cross&#39; });
+    cross.append(el(&#39;line&#39;, { id: &#39;cross-line&#39;, y1: y(1300), y2: y(0), stroke: &#39;var(--ink)&#39;, &#39;stroke-width&#39;: 1 }));
+    cross.append(el(&#39;circle&#39;, { id: &#39;cross-dot&#39;, r: 4, fill: &#39;var(--sheet)&#39;, stroke: &#39;var(--ink)&#39;, &#39;stroke-width&#39;: 1.5 }));
+    plot.append(cross);
+    placeCursor(cursor);
+  }
+
+  function placeCursor(t) {
+    const now = NOW[state];
+    cursor = Math.max(0, Math.min(now, t));
+    const { x, y, w } = box;
+    const v = actualAt(cursor, state);
+    const p = programAt(cursor);
+    plot.querySelector(&#39;#cross-line&#39;).setAttribute(&#39;x1&#39;, x(cursor));
+    plot.querySelector(&#39;#cross-line&#39;).setAttribute(&#39;x2&#39;, x(cursor));
+    plot.querySelector(&#39;#cross-dot&#39;).setAttribute(&#39;cx&#39;, x(cursor));
+    plot.querySelector(&#39;#cross-dot&#39;).setAttribute(&#39;cy&#39;, y(v));
+    const diff = p === null ? null : Math.round(p - v);
+    const vs = diff === null ? &#39;free cooling&#39; : Math.abs(diff) &lt;= 3 ? &#39;on schedule&#39; : diff &gt; 0 ? diff + &#39; °C behind&#39; : -diff + &#39; °C ahead&#39;;
+    tip.innerHTML = &#39;&lt;b&gt;&#39; + clock(cursor) + &#39;&lt;/b&gt; · &#39; + fmt(v) + &#39; °C · &#39; + vs;
+    const half = tip.offsetWidth / 2;
+    tip.style.left = Math.max(half, Math.min(w - half, x(cursor))) + &#39;px&#39;;
+    chart.setAttribute(&#39;aria-valuemax&#39;, String(Math.round(now * 60)));
+    chart.setAttribute(&#39;aria-valuenow&#39;, String(Math.round(cursor * 60)));
+    chart.setAttribute(&#39;aria-valuetext&#39;, clock(cursor) + &#39;, &#39; + fmt(v) + &#39; degrees, &#39; + vs);
+  }
+
+  function setState(next) {
+    state = next;
+    panel.dataset.state = next;
+    for (const b of panel.querySelectorAll(&#39;[role=&quot;radio&quot;]&#39;)) b.setAttribute(&#39;aria-checked&#39;, String(b.dataset.state === next));
+    const now = NOW[next];
+    const v = actualAt(now, next);
+    // The slope the kiln is on at this moment, so a kiln holding at its peak reads 0.
+    const rate = (actualAt(now + 1 / 60, next) - v) * 60;
+    const sign = Math.round(rate) &gt; 0 ? &#39;+&#39; : Math.round(rate) &lt; 0 ? &#39;−&#39; : &#39;&#39;;
+    document.getElementById(&#39;temp&#39;).textContent = fmt(v);
+    document.getElementById(&#39;status&#39;).textContent = typeof STATUS[next] === &#39;function&#39; ? STATUS[next]() : STATUS[next];
+    document.getElementById(&#39;rate&#39;).textContent = sign + fmt(Math.abs(rate)) + &#39; °C/h&#39;;
+    document.getElementById(&#39;elapsed&#39;).textContent = span(now);
+    document.getElementById(&#39;msg-time&#39;).textContent = clock(now);
+    document.getElementById(&#39;msg&#39;).textContent = MESSAGES[next]();
+    document.getElementById(&#39;events&#39;).replaceChildren(...EVENTS[next].map(([t, text]) =&gt; {
+      const li = document.createElement(&#39;li&#39;);
+      li.innerHTML = &#39;&lt;span&gt;&#39; + clock(t) + &#39;&lt;/span&gt;&lt;span&gt;&#39; + text + &#39;&lt;/span&gt;&#39;;
+      return li;
+    }));
+    cursor = next === &#39;cooled&#39; ? 4.2 : next === &#39;stall&#39; ? NOW.stall : 6.4;
+    draw();
+  }
+
+  panel.querySelector(&#39;.states&#39;).addEventListener(&#39;click&#39;, (e) =&gt; {
+    const b = e.target.closest(&#39;[data-state]&#39;);
+    if (b) setState(b.dataset.state);
+  });
+  panel.querySelector(&#39;.states&#39;).addEventListener(&#39;keydown&#39;, (e) =&gt; {
+    const order = [&#39;peak&#39;, &#39;stall&#39;, &#39;cooled&#39;];
+    const step = e.key === &#39;ArrowRight&#39; ? 1 : e.key === &#39;ArrowLeft&#39; ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = order[(order.indexOf(state) + step + order.length) % order.length];
+    setState(next);
+    panel.querySelector(&#39;[data-state=&quot;&#39; + next + &#39;&quot;]&#39;).focus();
+  });
+  const fromPointer = (e) =&gt; {
+    const r = chart.getBoundingClientRect();
+    const { m, w } = box;
+    placeCursor(((e.clientX - r.left - m.l) / (w - m.l - m.r)) * 21);
+  };
+  chart.addEventListener(&#39;pointermove&#39;, fromPointer);
+  chart.addEventListener(&#39;pointerdown&#39;, fromPointer);
+  chart.addEventListener(&#39;keydown&#39;, (e) =&gt; {
+    const step = { ArrowRight: 1 / 6, ArrowLeft: -1 / 6, ArrowUp: 1, ArrowDown: -1 }[e.key];
+    if (step === undefined) return;
+    e.preventDefault();
+    placeCursor(cursor + step);
+  });
+  addEventListener(&#39;resize&#39;, draw);
+
+  const form = document.getElementById(&#39;join&#39;);
+  form.addEventListener(&#39;submit&#39;, (e) =&gt; {
+    e.preventDefault();
+    const input = form.querySelector(&#39;input&#39;);
+    const hint = form.querySelector(&#39;.hint&#39;);
+    const value = input.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) {
+      input.setAttribute(&#39;aria-invalid&#39;, &#39;true&#39;);
+      hint.classList.add(&#39;error&#39;);
+      hint.textContent = value === &#39;&#39; ? &#39;Type the address we should write to once it ships.&#39; : &#39;That address looks incomplete. Check the part after the @.&#39;;
+      input.focus();
+      return;
+    }
+    const done = document.createElement(&#39;p&#39;);
+    done.className = &#39;done&#39;;
+    done.setAttribute(&#39;role&#39;, &#39;status&#39;);
+    done.textContent = &#39;You are on the list as &#39; + value + &#39;. One email in February 2027, when Conelark ships.&#39;;
+    form.replaceChildren(done);
+  });
+
+  document.fonts.ready.then(() =&gt; setState(&#39;peak&#39;));
+  setState(&#39;peak&#39;);
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+" sandbox="allow-scripts" title="a: Chart recorder" loading="lazy"></iframe><button class="expand" type="button" aria-label="Enlarge a: Chart recorder">Enlarge</button></div><section class="sec"><p class="one">The first view is the app: tonight&#39;s firing curve against its schedule, with the three messages one tap away.</p></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>A potter sees what the app will show them, and the waitlist form is in the first view.</dd><dt>Gives up</dt><dd>The first view reads as a plain app screen: its heading is the quietest of the three, and nothing in it would be remembered as a brand.</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">product-demo</span><span class="pill">M1 · state changes only</span></div><p class="body">Drag across the firing curve to read the time, the temperature and how far the kiln is behind its schedule at any minute. Switch between Peak, Stall and Cooled to see the curve, the log and the message Conelark sends in each case.</p></section><section class="sec" data-detail=""><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.975 0.004 240)"></span><span style="flex: 3; background: oklch(0.29 0.012 250)"></span><span style="flex: 1; background: oklch(0.6 0.2 33)"></span></div><ul class="swatches"><li><i style="background: oklch(0.975 0.004 240)"></i><span>Base</span><code>oklch(0.975 0.004 240)</code></li><li><i style="background: oklch(0.29 0.012 250)"></i><span>Support</span><code>oklch(0.29 0.012 250)</code></li><li><i style="background: oklch(0.6 0.2 33)"></i><span>Accent</span><code>oklch(0.6 0.2 33)</code></li></ul></section><section class="sec" data-detail=""><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Martian Mono, width 87.5%, weight 500</strong></dd><dt>body</dt><dd><strong>IBM Plex Sans</strong></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>split screen: headline left, working app panel right</dd><dt>Type voice</dt><dd>narrow technical mono over a plain sans</dd><dt>Color anchor</dt><dd>chart-paper grey, graphite ink, one signal vermilion</dd><dt>Move type</dt><dd>product-demo</dd><dt>Density</dt><dd>dense</dd><dt>Motion</dt><dd>M1</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">What is new</h3><p class="body">The schedule drawn as a dashed line under the live trace, so a stall shows as a gap opening between the two lines before any alert text appears.</p></section><section class="sec" data-detail=""><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">No adopted references (see REFERENCES.md). From the brief: potters already read firing curves on their kiln controllers, so the page speaks in that chart and those numbers.</p></section><section class="sec" data-detail=""><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><span class="none">None</span></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
+<article class="concept" aria-label="b: Cone pack"><header class="c-head"><span class="c-id">b</span><h2 class="c-name">Cone pack</h2><button class="pick" type="button" data-id="b">Pick <span class="id">b</span> ↗</button></header><div class="preview"><iframe srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;base href=&quot;about:srcdoc&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Conelark: cone pack&lt;/title&gt;
+&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;
+&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Anton&amp;amp;display=swap&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Work+Sans:wght@100..900&amp;amp;display=swap&quot;&gt;
+&lt;style&gt;
+  :root {
+    --cobalt: oklch(0.34 0.15 263);
+    --cobalt-deep: oklch(0.28 0.13 263);
+    --cobalt-line: oklch(0.5 0.13 263);
+    --bisque: oklch(0.94 0.018 85);
+    --bisque-2: oklch(0.83 0.045 262);
+    --glow: oklch(0.8 0.16 65);
+    --poster: &quot;Anton&quot;, &quot;Arial Narrow&quot;, Impact, sans-serif;
+    --sans: &quot;Work Sans&quot;, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--cobalt); color: var(--bisque); font: 400 17px/1.55 var(--sans); }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--glow); outline-offset: 3px; }
+
+  .bar { display: flex; align-items: center; gap: 24px; padding: 18px 40px; }
+  .word { font: 400 24px/1 var(--poster); letter-spacing: 0.03em; text-decoration: none; text-transform: uppercase; }
+  .bar p { margin: 0 auto 0 0; font-size: 14px; color: var(--bisque-2); }
+  .ghost { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--bisque); border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none; transition: background-color 150ms ease-out, color 150ms ease-out; }
+  .ghost:hover { background: var(--bisque); color: var(--cobalt); }
+
+  .intro { display: grid; grid-template-columns: auto minmax(0, 30em); justify-content: space-between; align-items: end; gap: 24px 48px; padding: 20px 40px 0; }
+  h1 { margin: 0; font: 400 clamp(44px, 6.4vw, 96px)/0.92 var(--poster); text-transform: uppercase; letter-spacing: 0.005em; }
+  .intro p { margin: 0 0 6px; color: var(--bisque-2); font-size: 18px; }
+  .intro p strong { color: var(--bisque); font-weight: 600; }
+
+  .pack { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 40px; margin-top: clamp(16px, 3vh, 36px); }
+  .cone { position: relative; height: calc(var(--fs) * 0.87); }
+  .pack { --fs: min(44vh, 29vw); }
+  /* line-height 0.848 puts Anton&#39;s baseline on the bottom of the box, so the numerals stand on the pat. */
+  /* A cone stands at a slight lean; as it softens its tip sinks and slides over, like a numeral slumping onto the pat. */
+  .num { position: absolute; left: 4%; bottom: 0; display: block; font: 400 var(--fs)/0.848 var(--poster); transform-origin: 0 100%; transform: skewX(calc(-8deg - var(--bend, 0) * 50deg)) scaleY(calc(1 - var(--bend, 0) * 0.58)); color: var(--bisque); transition: color 200ms ease-out; }
+  .cone.down.firing .num { color: var(--glow); }
+  .pat { height: 3px; margin: 0 40px; background: var(--bisque); border-radius: 2px; }
+  .labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 10px 40px 0; }
+  .labels p { margin: 0; padding-left: 2%; font-size: 14px; color: var(--bisque-2); }
+  .labels b { color: var(--bisque); font-weight: 600; }
+  .labels .state { display: none; color: var(--glow); font-weight: 600; }
+  .labels .is-down .state { display: inline; }
+
+  .controls { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 23em); align-items: center; gap: 20px 36px; padding: 26px 40px 40px; }
+  .reading { margin: 0; white-space: nowrap; }
+  .reading output { display: block; font: 400 52px/1 var(--poster); letter-spacing: 0.01em; }
+  .reading span { font-size: 13px; color: var(--bisque-2); }
+  .heat { position: relative; padding-bottom: 26px; }
+  .heat label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; }
+  input[type=&quot;range&quot;] { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: transparent; cursor: ew-resize; }
+  input[type=&quot;range&quot;]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--cobalt-line), var(--glow)); }
+  input[type=&quot;range&quot;]::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--cobalt-line), var(--glow)); }
+  input[type=&quot;range&quot;]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -12px; border: 3px solid var(--cobalt); border-radius: 50%; background: var(--bisque); box-shadow: 0 0 0 2px var(--bisque); }
+  input[type=&quot;range&quot;]::-moz-range-thumb { width: 26px; height: 26px; border: 3px solid var(--cobalt); border-radius: 50%; background: var(--bisque); }
+  .ticks { position: absolute; left: 15px; right: 15px; bottom: 0; height: 22px; margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--bisque-2); }
+  .ticks li { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .ticks li::before { content: &quot;&quot;; position: absolute; left: 50%; top: -10px; width: 1.5px; height: 7px; background: var(--bisque-2); }
+  .note { min-height: 104px; padding: 14px 16px; border-radius: 14px; background: var(--bisque); color: var(--cobalt-deep); }
+  .note .from { display: flex; justify-content: space-between; margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--cobalt); }
+  .note p { margin: 0; font-size: 15px; line-height: 1.45; }
+  .note.quiet { background: transparent; color: var(--bisque); border: 1.5px dashed var(--cobalt-line); }
+  .note.quiet .from { color: var(--bisque-2); }
+
+  .why { background: var(--bisque); color: var(--cobalt-deep); padding: 88px 40px 104px; }
+  .why-inner { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; max-width: 1360px; }
+  .why h2 { margin: 0 0 24px; font: 400 clamp(40px, 5vw, 72px)/0.95 var(--poster); text-transform: uppercase; color: var(--cobalt); }
+  .why p { margin: 0 0 16px; max-width: 34em; font-size: 18px; }
+  .figures { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 32px; margin: 0; align-content: start; }
+  .figures dt { font: 400 44px/1 var(--poster); color: var(--cobalt); }
+  .figures dd { margin: 6px 0 0; font-size: 15px; }
+  .join { margin-top: 36px; max-width: 32em; }
+  .join label { display: block; margin-bottom: 8px; font-weight: 600; }
+  .join .row { display: flex; gap: 8px; }
+  .join input { flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--cobalt); border-radius: 999px; background: oklch(0.98 0.008 85); color: var(--cobalt-deep); font: 16px var(--sans); }
+  .join input[aria-invalid=&quot;true&quot;] { border-color: oklch(0.5 0.19 30); }
+  .join button { min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--cobalt); color: var(--bisque); font: 600 16px var(--sans); cursor: pointer; transition: background-color 150ms ease-out; }
+  .join button:hover { background: var(--cobalt-deep); }
+  .join .hint { margin: 10px 0 0; font-size: 14.5px; }
+  .join .hint.error { color: oklch(0.48 0.19 30); font-weight: 600; }
+  .join .done { margin: 0; padding: 16px 18px; border-radius: 14px; background: var(--cobalt); color: var(--bisque); }
+
+  @media (max-width: 900px) {
+    .bar p { display: none; }
+    .word { margin-right: auto; }
+    .intro { grid-template-columns: 1fr; }
+    .controls { grid-template-columns: auto minmax(0, 1fr); }
+    .note { grid-column: 1 / -1; }
+    .why-inner { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .bar, .intro, .pack, .labels, .controls { padding-left: 18px; padding-right: 18px; }
+    .pat { margin: 0 18px; }
+    .bar { padding-top: 14px; padding-bottom: 6px; }
+    .ghost { min-height: 40px; padding: 0 14px; font-size: 14px; }
+    .intro p { font-size: 16px; }
+    .labels p { font-size: 12px; line-height: 1.35; }
+    .controls { grid-template-columns: 1fr; gap: 14px; padding-top: 20px; }
+    .reading output { font-size: 44px; }
+    .why { padding: 56px 18px 72px; }
+    .figures dt { font-size: 36px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .num { transition: none; }
+  }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header class=&quot;bar&quot;&gt;
+  &lt;a class=&quot;word&quot; href=&quot;#top&quot;&gt;Conelark&lt;/a&gt;
+  &lt;p&gt;A kiln sensor for potters · US$149 · ships February 2027&lt;/p&gt;
+  &lt;a class=&quot;ghost&quot; href=&quot;#email&quot;&gt;Join the waitlist&lt;/a&gt;
+&lt;/header&gt;
+
+&lt;main id=&quot;top&quot;&gt;
+  &lt;section aria-labelledby=&quot;title&quot;&gt;
+    &lt;div class=&quot;intro&quot;&gt;
+      &lt;h1 id=&quot;title&quot;&gt;Know when six is&amp;nbsp;down.&lt;/h1&gt;
+      &lt;p&gt;Potters judge a firing by the cones they can see through the peephole. &lt;strong&gt;Conelark reads the same heat every ten seconds and tells your phone the moment the firing cone goes down.&lt;/strong&gt;&lt;/p&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;pack&quot; aria-hidden=&quot;true&quot;&gt;
+      &lt;div class=&quot;cone&quot; data-cone=&quot;1186&quot;&gt;&lt;span class=&quot;num&quot;&gt;5&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;cone firing&quot; data-cone=&quot;1222&quot;&gt;&lt;span class=&quot;num&quot;&gt;6&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;cone&quot; data-cone=&quot;1240&quot;&gt;&lt;span class=&quot;num&quot;&gt;7&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;pat&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;labels&quot;&gt;
+      &lt;p data-label=&quot;1186&quot;&gt;&lt;b&gt;Cone 5&lt;/b&gt;&lt;span class=&quot;state&quot;&gt; is down&lt;/span&gt;&lt;br&gt;&lt;span class=&quot;role&quot;&gt;guide, bends at 1,186&amp;nbsp;°C&lt;/span&gt;&lt;/p&gt;
+      &lt;p data-label=&quot;1222&quot;&gt;&lt;b&gt;Cone 6&lt;/b&gt;&lt;span class=&quot;state&quot;&gt; is down&lt;/span&gt;&lt;br&gt;&lt;span class=&quot;role&quot;&gt;firing, bends at 1,222&amp;nbsp;°C&lt;/span&gt;&lt;/p&gt;
+      &lt;p data-label=&quot;1240&quot;&gt;&lt;b&gt;Cone 7&lt;/b&gt;&lt;span class=&quot;state&quot;&gt; is down&lt;/span&gt;&lt;br&gt;&lt;span class=&quot;role&quot;&gt;guard, bends at 1,240&amp;nbsp;°C&lt;/span&gt;&lt;/p&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;controls&quot;&gt;
+      &lt;p class=&quot;reading&quot;&gt;&lt;output id=&quot;reading&quot; for=&quot;heat&quot;&gt;1,150 °C&lt;/output&gt;&lt;span&gt;Studio kiln 2, glaze fire&lt;/span&gt;&lt;/p&gt;
+      &lt;div class=&quot;heat&quot;&gt;
+        &lt;label for=&quot;heat&quot;&gt;Drag the heat and watch the cones&lt;/label&gt;
+        &lt;input id=&quot;heat&quot; type=&quot;range&quot; min=&quot;1150&quot; max=&quot;1260&quot; step=&quot;1&quot; value=&quot;1150&quot; aria-valuetext=&quot;1,150 degrees&quot;&gt;
+        &lt;ol class=&quot;ticks&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;li style=&quot;left: 32.7%&quot;&gt;5&lt;/li&gt;
+          &lt;li style=&quot;left: 65.5%&quot;&gt;6&lt;/li&gt;
+          &lt;li style=&quot;left: 81.8%&quot;&gt;7&lt;/li&gt;
+        &lt;/ol&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;note quiet&quot; id=&quot;note&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;
+        &lt;p class=&quot;from&quot;&gt;&lt;span id=&quot;note-from&quot;&gt;On the shelf&lt;/span&gt;&lt;span id=&quot;note-time&quot;&gt;&lt;/span&gt;&lt;/p&gt;
+        &lt;p id=&quot;note-text&quot;&gt;&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;section class=&quot;why&quot; aria-labelledby=&quot;why-title&quot;&gt;
+    &lt;div class=&quot;why-inner&quot;&gt;
+      &lt;div&gt;
+        &lt;h2 id=&quot;why-title&quot;&gt;No more 3 a.m. peephole checks.&lt;/h2&gt;
+        &lt;p&gt;A cone pack tells you what happened once the kiln is open. Conelark tells you while it happens. Its own thermocouple sits in the peephole, every reading is checked against your schedule, and your phone hears about the peak, a stall, and the hour it is safe to open.&lt;/p&gt;
+        &lt;p&gt;It never switches the kiln on or off. It only watches, next to whatever controller you already have.&lt;/p&gt;
+        &lt;form class=&quot;join&quot; id=&quot;join&quot; novalidate&gt;
+          &lt;label for=&quot;email&quot;&gt;Join the waitlist&lt;/label&gt;
+          &lt;div class=&quot;row&quot;&gt;
+            &lt;input id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; placeholder=&quot;name@example.com&quot; aria-describedby=&quot;join-hint&quot;&gt;
+            &lt;button type=&quot;submit&quot;&gt;Join&lt;/button&gt;
+          &lt;/div&gt;
+          &lt;p class=&quot;hint&quot; id=&quot;join-hint&quot;&gt;US$149 with probe and clip. One email when it ships in February 2027.&lt;/p&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+      &lt;dl class=&quot;figures&quot;&gt;
+        &lt;div&gt;&lt;dt&gt;10 s&lt;/dt&gt;&lt;dd&gt;between readings&lt;/dd&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;dt&gt;1,370 °C&lt;/dt&gt;&lt;dd&gt;top of its type K range&lt;/dd&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;dt&gt;25 °C/h&lt;/dt&gt;&lt;dd&gt;slower than this for 20 minutes is a stall&lt;/dd&gt;&lt;/div&gt;
+        &lt;div&gt;&lt;dt&gt;14 days&lt;/dt&gt;&lt;dd&gt;of firings kept when Wi-Fi drops&lt;/dd&gt;&lt;/div&gt;
+      &lt;/dl&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+&lt;/main&gt;
+
+&lt;script&gt;
+  const heat = document.getElementById(&#39;heat&#39;);
+  const reading = document.getElementById(&#39;reading&#39;);
+  const cones = [...document.querySelectorAll(&#39;.cone&#39;)];
+  const labels = [...document.querySelectorAll(&#39;[data-label]&#39;)];
+  const note = document.getElementById(&#39;note&#39;);
+  const fmt = (n) =&gt; Math.round(n).toLocaleString(&#39;en-US&#39;);
+  let phase = &#39;&#39;;
+
+  // A cone softens over its last 40 degrees and is down at its rated temperature.
+  const bendOf = (t, at) =&gt; {
+    const p = Math.min(1, Math.max(0, (t - (at - 40)) / 40));
+    return p * p;
+  };
+
+  function say(next, t) {
+    if (next === phase) {
+      if (next === &#39;near&#39;) document.getElementById(&#39;note-text&#39;).textContent = &#39;Cone 5 is down. Six is &#39; + fmt(1222 - t) + &#39;\xa0°C away, and Conelark is counting.&#39;;
+      return;
+    }
+    phase = next;
+    const quiet = next === &#39;climb&#39; || next === &#39;near&#39;;
+    note.classList.toggle(&#39;quiet&#39;, quiet);
+    document.getElementById(&#39;note-from&#39;).textContent = quiet ? &#39;On the shelf&#39; : &#39;Conelark&#39;;
+    document.getElementById(&#39;note-time&#39;).textContent = quiet ? &#39;&#39; : &#39;03:52&#39;;
+    document.getElementById(&#39;note-text&#39;).textContent = {
+      climb: &#39;Heat work under way. The guide cone, 5, starts to bend near 1,186 °C.&#39;,
+      near: &#39;Cone 5 is down. Six is &#39; + fmt(1222 - t) + &#39;\xa0°C away, and Conelark is counting.&#39;,
+      down: &#39;Studio kiln 2 reached cone 6, 1,222 °C. Cone 7 is still standing. Holding for 15 minutes.&#39;,
+      over: &#39;Cone 7 went down too, so this firing went past six. Conelark would have written at 1,222 °C, 18 minutes earlier.&#39;,
+    }[next];
+    if (next === &#39;over&#39;) document.getElementById(&#39;note-time&#39;).textContent = &#39;04:10&#39;;
+  }
+
+  function render(t) {
+    reading.textContent = fmt(t) + &#39;\xa0°C&#39;;
+    heat.setAttribute(&#39;aria-valuetext&#39;, fmt(t) + &#39; degrees&#39;);
+    cones.forEach((c, i) =&gt; {
+      const at = Number(c.dataset.cone);
+      c.style.setProperty(&#39;--bend&#39;, bendOf(t, at).toFixed(3));
+      c.classList.toggle(&#39;down&#39;, t &gt;= at);
+      labels[i].classList.toggle(&#39;is-down&#39;, t &gt;= at);
+    });
+    say(t &gt;= 1240 ? &#39;over&#39; : t &gt;= 1222 ? &#39;down&#39; : t &gt;= 1186 ? &#39;near&#39; : &#39;climb&#39;, t);
+  }
+
+  let auto = 0;
+  const stopAuto = () =&gt; cancelAnimationFrame(auto);
+  heat.addEventListener(&#39;input&#39;, () =&gt; { stopAuto(); render(Number(heat.value)); });
+  heat.addEventListener(&#39;pointerdown&#39;, stopAuto);
+  heat.addEventListener(&#39;keydown&#39;, stopAuto);
+
+  // The one staged moment: on arrival the heat climbs once to cone 6, then the slider is yours.
+  function play() {
+    if (matchMedia(&#39;(prefers-reduced-motion: reduce)&#39;).matches) {
+      heat.value = 1222;
+      render(1222);
+      return;
+    }
+    const from = 1150, to = 1222, ms = 2400;
+    const start = performance.now();
+    const step = (now) =&gt; {
+      const p = Math.min(1, (now - start) / ms);
+      const e = p &lt; 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+      const t = Math.round(from + (to - from) * e);
+      heat.value = t;
+      render(t);
+      if (p &lt; 1) auto = requestAnimationFrame(step);
+    };
+    auto = requestAnimationFrame(step);
+  }
+  render(1150);
+  document.fonts.ready.then(() =&gt; setTimeout(play, 400));
+
+  const form = document.getElementById(&#39;join&#39;);
+  form.addEventListener(&#39;submit&#39;, (e) =&gt; {
+    e.preventDefault();
+    const input = form.querySelector(&#39;input&#39;);
+    const hint = form.querySelector(&#39;.hint&#39;);
+    const value = input.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) {
+      input.setAttribute(&#39;aria-invalid&#39;, &#39;true&#39;);
+      hint.classList.add(&#39;error&#39;);
+      hint.textContent = value === &#39;&#39; ? &#39;Type the address we should write to once it ships.&#39; : &#39;That address looks incomplete. Check the part after the @.&#39;;
+      input.focus();
+      return;
+    }
+    const done = document.createElement(&#39;p&#39;);
+    done.className = &#39;done&#39;;
+    done.setAttribute(&#39;role&#39;, &#39;status&#39;);
+    done.textContent = &#39;You are on the list as &#39; + value + &#39;. One email in February 2027, when Conelark ships.&#39;;
+    form.replaceChildren(done);
+  });
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+" sandbox="allow-scripts" title="b: Cone pack" loading="lazy"></iframe><button class="expand" type="button" aria-label="Enlarge b: Cone pack">Enlarge</button></div><section class="sec"><p class="one">Three poster-size numerals stand in for the cones in the peephole. Drag the heat and watch 5, then 6, slump onto the pat.</p></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>The page could only be Conelark&#39;s: the headline numerals bend with the heat, and the visitor does it by hand.</dd><dt>Gives up</dt><dd>The waitlist form is below the first view. Only an outlined button in the header leads to it.</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">type-led</span><span class="pill">M2 · one staged moment</span></div><p class="body">The numerals 5, 6 and 7 stand on a line like a cone pack. Dragging the temperature from 1,150 to 1,260 °C makes each numeral lean and slump as its cone would. When 6 is down the message Conelark sends appears, and if 7 goes down too the page says the firing went past six. On arrival the heat climbs once to cone 6 by itself.</p></section><section class="sec" data-detail=""><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.34 0.15 263)"></span><span style="flex: 3; background: oklch(0.94 0.018 85)"></span><span style="flex: 1; background: oklch(0.8 0.16 65)"></span></div><ul class="swatches"><li><i style="background: oklch(0.34 0.15 263)"></i><span>Base</span><code>oklch(0.34 0.15 263)</code></li><li><i style="background: oklch(0.94 0.018 85)"></i><span>Support</span><code>oklch(0.94 0.018 85)</code></li><li><i style="background: oklch(0.8 0.16 65)"></i><span>Accent</span><code>oklch(0.8 0.16 65)</code></li></ul></section><section class="sec" data-detail=""><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Anton</strong></dd><dt>body</dt><dd><strong>Work Sans</strong></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>type poster: one numeral band across the full width</dd><dt>Type voice</dt><dd>tall condensed poster capitals</dd><dt>Color anchor</dt><dd>one deep cobalt field with bisque type</dd><dt>Move type</dt><dd>type-led</dd><dt>Density</dt><dd>medium</dd><dt>Motion</dt><dd>M2</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">What is new</h3><p class="body">Numerals that soften and slump at the temperature of the cone they name, so the headline type itself is the heat gauge.</p></section><section class="sec" data-detail=""><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">No adopted references (see REFERENCES.md). From the brief: the cone pack is the check every potter already trusts, so the page shows the message arriving at the moment the firing cone bends.</p></section><section class="sec" data-detail=""><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><ul class="plain"><li>Each numeral slumps as one shape, skewed and flattened. A real cone bends from its tip, which takes drawn outlines or a variable font.</li></ul></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
+<article class="concept" aria-label="c: Long night"><header class="c-head"><span class="c-id">c</span><h2 class="c-name">Long night</h2><button class="pick" type="button" data-id="c">Pick <span class="id">c</span> ↗</button></header><div class="preview"><iframe srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;base href=&quot;about:srcdoc&quot;&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Conelark: long night&lt;/title&gt;
+&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;
+&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Gloock&amp;amp;display=swap&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,200..800&amp;amp;display=swap&quot;&gt;
+&lt;style&gt;
+  :root {
+    --soot: oklch(0.16 0.012 45);
+    --ember: oklch(0.55 0.19 35);
+    --white-heat: oklch(0.95 0.06 95);
+    --pale: oklch(0.93 0.02 80);
+    --display: &quot;Gloock&quot;, Georgia, serif;
+    --text: &quot;Newsreader&quot;, Georgia, serif;
+    --fg: var(--pale);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--soot); color: var(--pale); font: 400 19px/1.5 var(--text); font-variant-numeric: lining-nums; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--white-heat); outline-offset: 3px; }
+
+  .night { position: relative; height: 640vh; }
+  .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--soot); color: var(--fg); }
+  .bar { position: absolute; inset: 0 0 auto 0; display: flex; align-items: center; justify-content: space-between; padding: 22px 44px; z-index: 2; }
+  .word { font: 400 26px/1 var(--display); text-decoration: none; }
+  .bar a.join-link { font-size: 17px; font-weight: 500; text-underline-offset: 5px; text-decoration-thickness: 1px; }
+
+  h1 { position: absolute; left: 44px; top: 96px; max-width: 13.5em; margin: 0; font: 400 clamp(34px, 4.4vw, 66px)/1.02 var(--display); letter-spacing: -0.01em; }
+  .meta { position: absolute; left: 44px; bottom: calc(144px + clamp(96px, 19vw, 300px) * 0.9); margin: 0; font-size: 17px; font-feature-settings: &quot;tnum&quot;; opacity: 0.85; }
+  .meta b { font-weight: 600; }
+  .temp { position: absolute; left: 36px; bottom: 128px; margin: 0; font: 400 clamp(96px, 19vw, 300px)/0.9 var(--display); letter-spacing: -0.03em; font-feature-settings: &quot;tnum&quot;; white-space: nowrap; }
+  .caption { position: absolute; right: 44px; bottom: 164px; width: min(24em, 36vw); margin: 0; font-size: 22px; line-height: 1.4; }
+  .note { position: absolute; right: 44px; top: 92px; width: min(22em, 80vw); padding: 14px 16px; border: 1px solid oklch(0.93 0.02 80 / 0.18); border-radius: 16px; background: oklch(0.2 0.014 45); color: var(--pale); box-shadow: 0 20px 40px -20px oklch(0.1 0.01 45 / 0.6); opacity: 0; transform: translateY(-8px); transition: opacity 240ms ease-out, transform 240ms ease-out; }
+  .note.on { opacity: 1; transform: none; }
+  .note .from { display: flex; justify-content: space-between; margin: 0 0 2px; font-size: 14px; opacity: 0.75; }
+  .note p { margin: 0; font-size: 17px; line-height: 1.4; }
+  .cue { position: absolute; right: 44px; bottom: 124px; margin: 0; font-size: 16px; opacity: 0.8; }
+  .curve { position: absolute; left: 44px; right: 44px; bottom: 30px; height: 76px; }
+  .curve svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .curve .all { fill: none; stroke: currentColor; stroke-opacity: 0.25; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .curve .done { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .curve .dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: currentColor; }
+  .hours { position: absolute; left: 44px; right: 44px; bottom: 6px; height: 16px; font-size: 13px; opacity: 0.7; }
+  .hours span { position: absolute; transform: translateX(-50%); }
+
+  .still-head, .still { display: none; }
+  .still-head { padding: 22px 44px 48px; }
+  .still-head .word { display: inline-block; margin-bottom: 56px; }
+  .still-head h1 { position: static; max-width: 14em; }
+  .still { margin: 0; padding: 0; list-style: none; }
+  .still li { padding: 56px 44px; }
+  .still .t { margin: 0; font: 400 clamp(64px, 12vw, 160px)/0.95 var(--display); }
+  .still p { margin: 8px 0 0; max-width: 30em; }
+
+  .after { padding: 112px 44px 120px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; }
+  .after h2 { margin: 0 0 24px; font: 400 clamp(40px, 5vw, 76px)/1 var(--display); }
+  .after p { max-width: 32em; margin: 0 0 16px; }
+  .after dl { margin: 6px 0 0; display: grid; gap: 18px; }
+  .after dt { font: 400 26px/1.1 var(--display); }
+  .after dd { margin: 2px 0 0; font-size: 17px; opacity: 0.85; }
+  .join { margin-top: 32px; max-width: 30em; }
+  .join label { display: block; margin-bottom: 8px; font-weight: 600; }
+  .join .row { display: flex; gap: 10px; }
+  .join input { flex: 1; min-width: 0; min-height: 48px; padding: 0 2px; border: 0; border-bottom: 1.5px solid var(--pale); border-radius: 0; background: transparent; color: var(--pale); font: 19px var(--text); }
+  .join input::placeholder { color: oklch(0.7 0.02 70); }
+  .join input[aria-invalid=&quot;true&quot;] { border-bottom-color: var(--ember); }
+  .join button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 2px; background: var(--white-heat); color: var(--soot); font: 600 17px var(--text); cursor: pointer; transition: background-color 150ms ease-out; }
+  .join button:hover { background: var(--pale); }
+  .join .hint { margin: 10px 0 0; font-size: 16px; opacity: 0.85; }
+  .join .hint.error { color: oklch(0.75 0.15 40); opacity: 1; }
+  .join .done { margin: 0; padding: 16px 0; border-top: 1.5px solid var(--white-heat); }
+
+  @media (max-width: 760px) {
+    .night { height: 460vh; }
+    .bar { padding: 16px 20px; }
+    .word { font-size: 22px; }
+    .bar a.join-link { font-size: 15px; }
+    h1 { left: 20px; right: 20px; top: 64px; font-size: clamp(30px, 8.4vw, 44px); }
+    .temp { left: 14px; bottom: 214px; font-size: clamp(84px, 27vw, 150px); }
+    .meta { left: 20px; bottom: calc(222px + clamp(84px, 27vw, 150px) * 0.9); font-size: 15px; }
+    .caption { left: 20px; right: 20px; width: auto; bottom: 96px; font-size: 18px; }
+    .note { left: 20px; right: 20px; width: auto; top: 68px; }
+    .cue { display: none; }
+    .curve { left: 20px; right: 20px; bottom: 30px; height: 44px; }
+    .hours { left: 20px; right: 20px; font-size: 12px; }
+    .after { grid-template-columns: 1fr; padding: 72px 20px 88px; gap: 40px; }
+    .still li { padding: 40px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .night { display: none; }
+    .still-head, .still { display: block; }
+    .note { transition: none; }
+  }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+  &lt;section class=&quot;night&quot; id=&quot;night&quot; aria-label=&quot;One cone 6 firing, hour by hour&quot;&gt;
+    &lt;div class=&quot;stage&quot; id=&quot;stage&quot;&gt;
+      &lt;header class=&quot;bar&quot;&gt;
+        &lt;a class=&quot;word&quot; href=&quot;#night&quot;&gt;Conelark&lt;/a&gt;
+        &lt;a class=&quot;join-link&quot; href=&quot;#email&quot;&gt;Join the waitlist&lt;/a&gt;
+      &lt;/header&gt;
+      &lt;h1 id=&quot;title&quot;&gt;A glaze firing takes twenty hours. Conelark sits up with&amp;nbsp;it.&lt;/h1&gt;
+      &lt;div class=&quot;note&quot; id=&quot;note&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;
+        &lt;p class=&quot;from&quot;&gt;&lt;span&gt;Conelark&lt;/span&gt;&lt;span id=&quot;note-time&quot;&gt;&lt;/span&gt;&lt;/p&gt;
+        &lt;p id=&quot;note-text&quot;&gt;&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;p class=&quot;meta&quot;&gt;&lt;b id=&quot;clock&quot;&gt;18:10&lt;/b&gt; · Glaze fire, cone 6 · Studio kiln 2&lt;/p&gt;
+      &lt;p class=&quot;temp&quot; id=&quot;temp&quot; aria-hidden=&quot;true&quot;&gt;21°&lt;/p&gt;
+      &lt;p class=&quot;caption&quot; id=&quot;caption&quot;&gt;&lt;/p&gt;
+      &lt;p class=&quot;cue&quot; id=&quot;cue&quot;&gt;Scroll to fire the kiln&lt;/p&gt;
+      &lt;div class=&quot;curve&quot; aria-hidden=&quot;true&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 1000 100&quot; preserveAspectRatio=&quot;none&quot;&gt;&lt;path class=&quot;all&quot; id=&quot;all&quot;/&gt;&lt;path class=&quot;done&quot; id=&quot;done&quot;/&gt;&lt;/svg&gt;
+        &lt;span class=&quot;dot&quot; id=&quot;dot&quot;&gt;&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;hours&quot; id=&quot;hours&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;div class=&quot;still-head&quot;&gt;
+    &lt;a class=&quot;word&quot; href=&quot;#email&quot;&gt;Conelark&lt;/a&gt;
+    &lt;h1&gt;A glaze firing takes twenty hours. Conelark sits up with&amp;nbsp;it.&lt;/h1&gt;
+  &lt;/div&gt;
+  &lt;ol class=&quot;still&quot; id=&quot;still&quot; aria-label=&quot;One cone 6 firing, hour by hour&quot;&gt;&lt;/ol&gt;
+
+  &lt;section class=&quot;after&quot; aria-labelledby=&quot;after-title&quot;&gt;
+    &lt;div&gt;
+      &lt;h2 id=&quot;after-title&quot;&gt;Sleep through the next firing.&lt;/h2&gt;
+      &lt;p&gt;Conelark clips over the peephole and reads its own thermocouple every ten seconds. It stays quiet while the firing keeps to its schedule, and writes to your phone three times at most: at the peak, if the kiln stalls, and when it is safe to open.&lt;/p&gt;
+      &lt;p&gt;It never switches the kiln on or off. It only watches.&lt;/p&gt;
+      &lt;form class=&quot;join&quot; id=&quot;join&quot; novalidate&gt;
+        &lt;label for=&quot;email&quot;&gt;Join the waitlist&lt;/label&gt;
+        &lt;div class=&quot;row&quot;&gt;
+          &lt;input id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; placeholder=&quot;name@example.com&quot; aria-describedby=&quot;join-hint&quot;&gt;
+          &lt;button type=&quot;submit&quot;&gt;Join&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;p class=&quot;hint&quot; id=&quot;join-hint&quot;&gt;US$149 with probe and clip. One email when it ships in February 2027.&lt;/p&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;
+    &lt;dl&gt;
+      &lt;div&gt;&lt;dt&gt;Every 10 seconds&lt;/dt&gt;&lt;dd&gt;a reading, checked against your schedule&lt;/dd&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;dt&gt;0 to 1,370 °C&lt;/dt&gt;&lt;dd&gt;its own type K thermocouple, 32 to 2,500 °F&lt;/dd&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;dt&gt;Under 25 °C an hour&lt;/dt&gt;&lt;dd&gt;for 20 minutes counts as a stall&lt;/dd&gt;&lt;/div&gt;
+      &lt;div&gt;&lt;dt&gt;14 days&lt;/dt&gt;&lt;dd&gt;of firings kept on the device when Wi-Fi drops&lt;/dd&gt;&lt;/div&gt;
+    &lt;/dl&gt;
+  &lt;/section&gt;
+&lt;/main&gt;
+
+&lt;script&gt;
+  // Sample firing: hours since 18:10 -&gt; °C. Same numbers as BRIEF.md.
+  const START_MIN = 18 * 60 + 10;
+  const PROGRAM = [[0, 21], [0.62, 95], [2.1, 95], [8.0, 1120], [9.7, 1222], [9.95, 1222], [10.9, 1000], [13.9, 760]];
+  const END = 20.08;
+  const lerp = (pts, t) =&gt; {
+    if (t &lt;= pts[0][0]) return pts[0][1];
+    for (let i = 1; i &lt; pts.length; i++) {
+      const [t1, v1] = pts[i];
+      const [t0, v0] = pts[i - 1];
+      if (t &lt;= t1) return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0);
+    }
+    return pts[pts.length - 1][1];
+  };
+  const tempAt = (t) =&gt; (t &lt;= 13.9 ? lerp(PROGRAM, t) : 21 + 739 * Math.exp(-0.503 * (t - 13.9)));
+  const fmt = (n) =&gt; Math.round(n).toLocaleString(&#39;en-US&#39;);
+  const clock = (t) =&gt; {
+    const m = Math.round(START_MIN + t * 60) % 1440;
+    return String(Math.floor(m / 60)).padStart(2, &#39;0&#39;) + &#39;:&#39; + String(m % 60).padStart(2, &#39;0&#39;);
+  };
+
+  // Each scene gets the same share of the scroll, whatever its length in hours.
+  const SCENES = [
+    { from: 0, to: 0.62, still: 0, text: &#39;Shelves loaded, lid down. Conelark is clipped over the peephole and takes its first reading.&#39; },
+    { from: 0.62, to: 2.1, still: 1.2, text: &#39;Candling at 95 °C. The last water leaves the clay slowly, so nothing cracks. You go and eat.&#39; },
+    { from: 2.1, to: 5.0, still: 4.6, text: &#39;The long climb at 174 °C an hour. Every reading is checked against the schedule. Nothing to report, so nothing is sent.&#39; },
+    { from: 5.0, to: 8.0, still: 7.2, text: &#39;Past 600 °C the kiln starts to glow: dull red, then cherry, then orange.&#39; },
+    { from: 8.0, to: 9.7, still: 9.2, text: &#39;The last ramp slows to 60 °C an hour, so the glaze can smooth over.&#39; },
+    { from: 9.7, to: 9.95, still: 9.7, at: 9.7, text: &#39;Cone 6 is down. Your phone lights up once, and you go back to sleep.&#39;, note: &#39;Studio kiln 2 reached cone 6, 1,222 °C. Holding for 15 minutes.&#39; },
+    { from: 9.95, to: 13.9, still: 12, text: &#39;The kiln drops to 1,000 °C on its own, then cools slowly to 760 °C at 80 °C an hour, for the matte glazes.&#39; },
+    { from: 13.9, to: 19.95, still: 16.5, text: &#39;The kiln cools on its own. Conelark keeps reading, in case the morning gets busy.&#39; },
+    { from: 19.95, to: END, still: END, at: END, text: &#39;Below 60 °C. Safe to open.&#39;, note: &#39;Studio kiln 2 is at 54 °C. Safe to open. The whole firing took 20 h 05 min.&#39; },
+  ];
+
+  // The colour of the kiln at a temperature: soot, dull red, cherry, orange, near white.
+  const GLOW = [[20, 0.16, 0.012, 45], [450, 0.18, 0.03, 40], [600, 0.25, 0.09, 30], [800, 0.4, 0.16, 30], [950, 0.54, 0.19, 36], [1100, 0.7, 0.18, 55], [1222, 0.88, 0.11, 88]];
+  function glow(v) {
+    let i = 1;
+    while (i &lt; GLOW.length - 1 &amp;&amp; v &gt; GLOW[i][0]) i++;
+    const a = GLOW[i - 1], b = GLOW[i];
+    const k = Math.min(1, Math.max(0, (v - a[0]) / (b[0] - a[0])));
+    return [1, 2, 3].map((j) =&gt; a[j] + (b[j] - a[j]) * k);
+  }
+  const css = ([l, c, h]) =&gt; &#39;oklch(&#39; + l.toFixed(3) + &#39; &#39; + c.toFixed(3) + &#39; &#39; + h.toFixed(1) + &#39;)&#39;;
+
+  const $ = (id) =&gt; document.getElementById(id);
+  const night = $(&#39;night&#39;);
+  const stage = $(&#39;stage&#39;);
+
+  const X = (t) =&gt; (t / 21) * 1000;
+  const Y = (v) =&gt; 96 - (v / 1300) * 92;
+  const pathTo = (end) =&gt; {
+    let d = &#39;&#39;;
+    for (let t = 0; t &lt;= end + 1e-9; t += 0.05) d += (d ? &#39;L&#39; : &#39;M&#39;) + X(t).toFixed(1) + &#39; &#39; + Y(tempAt(t)).toFixed(1);
+    return d + &#39;L&#39; + X(end).toFixed(1) + &#39; &#39; + Y(tempAt(end)).toFixed(1);
+  };
+  $(&#39;all&#39;).setAttribute(&#39;d&#39;, pathTo(END));
+  $(&#39;hours&#39;).innerHTML = [20, 24, 28, 32, 36].map((h) =&gt; {
+    const t = h - 18 - 10 / 60;
+    return &#39;&lt;span style=&quot;left:&#39; + (X(t) / 10).toFixed(2) + &#39;%&quot;&gt;&#39; + String(h % 24).padStart(2, &#39;0&#39;) + &#39;:00&lt;/span&gt;&#39;;
+  }).join(&#39;&#39;);
+
+  let lastScene = -1;
+  function render() {
+    const r = night.getBoundingClientRect();
+    const total = night.offsetHeight - innerHeight;
+    const p = Math.min(1, Math.max(0, -r.top / total));
+    const s = Math.min(SCENES.length - 1, Math.floor(p * SCENES.length));
+    const within = p * SCENES.length - s;
+    const scene = SCENES[s];
+    const t = scene.from + (scene.to - scene.from) * Math.min(1, within * 1.15);
+    const v = tempAt(t);
+    const bg = glow(v);
+    stage.style.background = css(bg);
+    stage.style.setProperty(&#39;--fg&#39;, bg[0] &gt; 0.62 ? &#39;oklch(0.2 0.03 45)&#39; : &#39;oklch(0.93 0.02 80)&#39;);
+    $(&#39;temp&#39;).textContent = fmt(v) + &#39;°&#39;;
+    $(&#39;clock&#39;).textContent = clock(t);
+    $(&#39;title&#39;).style.opacity = String(Math.max(0, 1 - p * SCENES.length * 1.6));
+    $(&#39;cue&#39;).style.opacity = String(Math.max(0, 0.8 - p * 40));
+    $(&#39;done&#39;).setAttribute(&#39;d&#39;, pathTo(t));
+    const dot = $(&#39;dot&#39;);
+    dot.style.left = (X(t) / 10) + &#39;%&#39;;
+    dot.style.top = Y(v) + &#39;%&#39;;
+    if (s !== lastScene) {
+      lastScene = s;
+      $(&#39;caption&#39;).textContent = scene.text;
+      const note = $(&#39;note&#39;);
+      note.classList.toggle(&#39;on&#39;, Boolean(scene.note));
+      if (scene.note) {
+        $(&#39;note-text&#39;).textContent = scene.note;
+        $(&#39;note-time&#39;).textContent = clock(scene.at);
+      }
+    }
+  }
+
+  // Under reduced motion the night is a list of still scenes, each in the colour of its hour.
+  $(&#39;still&#39;).innerHTML = SCENES.map((sc) =&gt; {
+    const v = tempAt(sc.still);
+    const bg = glow(v);
+    const fg = bg[0] &gt; 0.62 ? &#39;oklch(0.2 0.03 45)&#39; : &#39;oklch(0.93 0.02 80)&#39;;
+    return &#39;&lt;li style=&quot;background:&#39; + css(bg) + &#39;;color:&#39; + fg + &#39;&quot;&gt;&lt;p&gt;&#39; + clock(sc.still) + &#39;&lt;/p&gt;&lt;p class=&quot;t&quot;&gt;&#39; + fmt(v) + &#39;°&lt;/p&gt;&lt;p&gt;&#39; + sc.text + (sc.note ? &#39; Message: &#39; + sc.note : &#39;&#39;) + &#39;&lt;/p&gt;&lt;/li&gt;&#39;;
+  }).join(&#39;&#39;);
+
+  let queued = false;
+  addEventListener(&#39;scroll&#39;, () =&gt; {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() =&gt; { queued = false; render(); });
+  }, { passive: true });
+  addEventListener(&#39;resize&#39;, render);
+  render();
+
+  const form = $(&#39;join&#39;);
+  form.addEventListener(&#39;submit&#39;, (e) =&gt; {
+    e.preventDefault();
+    const input = form.querySelector(&#39;input&#39;);
+    const hint = form.querySelector(&#39;.hint&#39;);
+    const value = input.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) {
+      input.setAttribute(&#39;aria-invalid&#39;, &#39;true&#39;);
+      hint.classList.add(&#39;error&#39;);
+      hint.textContent = value === &#39;&#39; ? &#39;Type the address we should write to once it ships.&#39; : &#39;That address looks incomplete. Check the part after the @.&#39;;
+      input.focus();
+      return;
+    }
+    const done = document.createElement(&#39;p&#39;);
+    done.className = &#39;done&#39;;
+    done.setAttribute(&#39;role&#39;, &#39;status&#39;);
+    done.textContent = &#39;You are on the list as &#39; + value + &#39;. One email in February 2027, when Conelark ships.&#39;;
+    form.replaceChildren(done);
+  });
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+" sandbox="allow-scripts" title="c: Long night" loading="lazy"></iframe><button class="expand" type="button" aria-label="Enlarge c: Long night">Enlarge</button></div><section class="sec"><p class="one">One cone 6 firing told in the order it happens: scroll through twenty hours while the page glows and cools with the kiln.</p></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>The visitor feels the twenty hours and sees each message at the hour it would arrive.</dd><dt>Gives up</dt><dd>The waitlist form comes at the end of the firing, seven screens down, with only a text link in the header before it.</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">scroll-narrative</span><span class="pill">M3 · scroll narrative</span></div><p class="body">A pinned section runs the firing from 18:10 to 14:15 as you scroll. The clock and the temperature count with the scroll, the canvas moves from soot black through cherry and orange to near white and back, and Conelark&#39;s messages appear at the hours they would arrive.</p></section><section class="sec" data-detail=""><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.16 0.012 45)"></span><span style="flex: 3; background: oklch(0.55 0.19 35)"></span><span style="flex: 1; background: oklch(0.95 0.06 95)"></span></div><ul class="swatches"><li><i style="background: oklch(0.16 0.012 45)"></i><span>Base</span><code>oklch(0.16 0.012 45)</code></li><li><i style="background: oklch(0.55 0.19 35)"></i><span>Support</span><code>oklch(0.55 0.19 35)</code></li><li><i style="background: oklch(0.95 0.06 95)"></i><span>Accent</span><code>oklch(0.95 0.06 95)</code></li></ul></section><section class="sec" data-detail=""><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Gloock</strong></dd><dt>body</dt><dd><strong>Newsreader</strong></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>full-bleed pinned canvas, one scene at a time</dd><dt>Type voice</dt><dd>high-contrast editorial serif</dd><dt>Color anchor</dt><dd>kiln glow: the background is the color of the kiln at that hour</dd><dt>Move type</dt><dd>scroll-narrative</dd><dt>Density</dt><dd>sparse</dd><dt>Motion</dt><dd>M3</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">What is new</h3><p class="body">The page color is the kiln&#39;s own glow at each temperature, so the reader sees the heat rise and fall without a single picture.</p></section><section class="sec" data-detail=""><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">No adopted references (see REFERENCES.md). From the brief: a firing is a long night with a known order, so the page tells it in that order.</p></section><section class="sec" data-detail=""><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><span class="none">None</span></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
 </section>
-<section class="compare" aria-label="Comparison" style="--n: 3"><h2 class="cmp-title">Comparison</h2><p class="lead">Which concept leads on each question, and why. The rows are not added up: the recommendation follows what the brief puts first.</p><table class="cmp"><thead><tr><th scope="col">Question</th><th scope="col">Leads</th><th scope="col">Why</th></tr></thead><tbody><tr><th scope="row">Serves the screen&#39;s purpose</th><td class="who"><span class="id">a</span></td><td>It is the only concept with the waitlist form in the first view, next to a working picture of what the app shows. In B and C the form is below it.</td></tr><tr><th scope="row">Clearest hierarchy</th><td class="who"><span class="tie">Equal</span><span class="id">a</span>, <span class="id">b</span></td><td>A sets heading, sentence and form in one column in reading order. B has one headline and one control. C splits its first view between a headline and a large temperature.</td></tr><tr><th scope="row">Most this brand</th><td class="who"><span class="id">b</span></td><td>Numerals that slump like cones belong to pottery. The chart in A could introduce any monitoring product.</td></tr><tr><th scope="row">Lowest build risk</th><td class="who"><span class="id">a</span></td><td>A chart, three states and a form, with nothing approximated. B approximates the slump, and C has a pinned scroll scene that needs tuning on phones.</td></tr></tbody></table><div class="rec"><h3 class="lbl">Recommendation</h3><p class="rec-pick"><span class="id">a</span> Chart recorder</p><p class="body">The brief wants a potter to understand Conelark within ten seconds and join the waitlist. A does both in the first view.</p><ul class="switch"><li>Pick <span class="id">b</span> instead when being remembered and passed around among potters matters more than sign-ups on the first visit</li><li>Pick <span class="id">c</span> instead when most visitors arrive from an article or a newsletter, ready to read, and the page can take its time</li></ul></div></section>
+<p class="meta">Axes that differ · <span class="id">a</span>–<span class="id">b</span> 6/6 · <span class="id">a</span>–<span class="id">c</span> 6/6 · <span class="id">b</span>–<span class="id">c</span> 6/6</p>
+<section class="compare" id="comparison" aria-label="Comparison" style="--n: 3"><div class="rec"><h2 class="lbl">Recommendation</h2><p class="rec-pick"><span class="id">a</span> Chart recorder</p><p class="body">The brief wants a potter to understand Conelark within ten seconds and join the waitlist. A does both in the first view.</p><ul class="switch"><li>Pick <span class="id">b</span> instead when being remembered and passed around among potters matters more than sign-ups on the first visit</li><li>Pick <span class="id">c</span> instead when most visitors arrive from an article or a newsletter, ready to read, and the page can take its time</li></ul></div><h2 class="cmp-title">Comparison</h2><p class="lead">The recommendation follows the priority in the brief. Each row answers a different question.</p><table class="cmp"><thead><tr><th scope="col">Question</th><th scope="col">Leads</th><th scope="col">Why</th></tr></thead><tbody><tr><th scope="row">Serves the screen&#39;s purpose</th><td class="who"><span class="id">a</span></td><td>It is the only concept with the waitlist form in the first view, next to a working picture of what the app shows. In B and C the form is below it.</td></tr><tr><th scope="row">Clearest hierarchy</th><td class="who"><span class="tie">Equal</span><span class="id">a</span>, <span class="id">b</span></td><td>A sets heading, sentence and form in one column in reading order. B has one headline and one control. C splits its first view between a headline and a large temperature.</td></tr><tr><th scope="row">Most this brand</th><td class="who"><span class="id">b</span></td><td>Numerals that slump like cones belong to pottery. The chart in A could introduce any monitoring product.</td></tr><tr><th scope="row">Lowest build risk</th><td class="who"><span class="id">a</span></td><td>A chart, three states and a form, with nothing approximated. B approximates the slump, and C has a pinned scroll scene that needs tuning on phones.</td></tr></tbody></table></section>
 </main>
+<dialog class="reply" aria-labelledby="reply-title">
+<h2 id="reply-title"></h2>
+<p class="cost"></p>
+<div class="mix">
+<label for="type">Typography from</label><select id="type" aria-describedby="type-note"></select>
+<p class="type-note" id="type-note"></p>
+<label for="palette">Colors from</label><select id="palette"></select>
+<div class="palette-note"></div>
+</div>
+<label for="notes">Changes or comments (optional)</label>
+<textarea id="notes" rows="2" placeholder="What would you keep or change?"></textarea>
+<label for="message">Your reply</label>
+<textarea id="message" rows="4" readonly></textarea>
+<p>Make it your own and paste it into your chat. Nothing is sent or built here.</p>
+<p class="status" role="status"></p>
+<div class="tools"><button class="cancel" type="button">Close</button><button class="copy" type="button">Copy reply</button></div>
+</dialog>
 <dialog class="zoom" aria-labelledby="zoom-title">
 <div class="zbar"><span class="ztitle" id="zoom-title"></span><a class="zopen" target="_blank" rel="noopener">Open full size ↗</a><button type="button" class="zclose">Close</button></div>
 <div class="preview"></div>
@@ -160,7 +1217,13 @@
 <script>
 (() => {
   const root = document.documentElement;
-  root.classList.add('js');
+  root.classList.add('js', 'compact');
+  const details = document.querySelector('.details');
+  details.addEventListener('click', () => {
+    const compact = root.classList.toggle('compact');
+    details.setAttribute('aria-pressed', String(!compact));
+    details.textContent = compact ? 'Show details' : 'Hide details';
+  });
   // Each concept is drawn at a real window size, then scaled to fit its box: [width, height, top margin].
   const sizes = { desktop: [1440, 900, 0], mobile: [390, 844, 14] };
   const fit = (box) => {
@@ -188,17 +1251,78 @@
   document.addEventListener('click', (event) => {
     const button = event.target.closest('.expand');
     if (!button) return;
-    zoom.querySelector('.ztitle').textContent = button.dataset.title;
-    zoom.querySelector('.zopen').href = button.dataset.src;
-    const frame = document.createElement('iframe');
-    frame.title = button.dataset.title;
-    frame.src = button.dataset.src;
+    const frame = button.parentElement.querySelector('iframe').cloneNode(false);
+    frame.loading = 'eager';
+    zoom.querySelector('.ztitle').textContent = frame.title;
+    const link = zoom.querySelector('.zopen');
+    link.hidden = frame.hasAttribute('srcdoc');
+    if (!link.hidden) link.href = frame.src;
     zoomBox.replaceChildren(frame);
     zoom.showModal();
     fit(zoomBox);
   });
   zoom.querySelector('.zclose').addEventListener('click', () => zoom.close());
   zoom.addEventListener('close', () => zoomBox.replaceChildren());
+
+  // A pick drafts a message locally. The agent learns the decision only from the user's chat.
+  const reply = document.querySelector('.reply');
+  const type = reply.querySelector('#type');
+  const palette = reply.querySelector('#palette');
+  const notes = reply.querySelector('#notes');
+  const message = reply.querySelector('#message');
+  const status = reply.querySelector('.status');
+  const picks = [...document.querySelectorAll('.pick')];
+  const cards = picks.map((button) => button.closest('article'));
+  const labels = picks.map((button, i) => {
+    const id = button.dataset.id;
+    return (/^[a-z]$/.test(id) ? id.toUpperCase() : id) + ' (' + cards[i].querySelector('h2').textContent + ')';
+  });
+  reply.querySelector('.mix').hidden = picks.length < 2;
+  for (const field of [type, palette]) {
+    labels.forEach((label, i) => field.add(new Option(label, i)));
+    field.addEventListener('change', draft);
+  }
+  let base;
+  const drafts = new Map();
+  function draft() {
+    const fonts = [...cards[type.selectedIndex].querySelectorAll('dd strong')];
+    reply.querySelector('.type-note').textContent = fonts.map((el) => el.textContent).join(' / ');
+    reply.querySelector('.palette-note').replaceChildren(cards[palette.selectedIndex].querySelector('.strip').cloneNode(true));
+    const changes = [];
+    if (type.selectedIndex !== base) changes.push('typography from ' + labels[type.selectedIndex]);
+    if (palette.selectedIndex !== base) changes.push('colors from ' + labels[palette.selectedIndex]);
+    const choice = changes.length
+      ? 'Start with ' + labels[base] + ' and use ' + changes.join(' and ') + '. Show me the mix for confirmation before building.'
+      : 'I pick ' + labels[base] + '.';
+    message.value = choice + (notes.value.trim() ? '\n' + notes.value.trim() : '');
+    drafts.set(base, { type: type.selectedIndex, palette: palette.selectedIndex, notes: notes.value });
+    status.textContent = '';
+  }
+  notes.addEventListener('input', draft);
+  picks.forEach((button, i) => button.addEventListener('click', () => {
+    base = i;
+    const saved = drafts.get(i);
+    type.selectedIndex = saved?.type ?? i;
+    palette.selectedIndex = saved?.palette ?? i;
+    notes.value = saved?.notes ?? '';
+    reply.querySelector('h2').textContent = labels[i];
+    const cost = cards[i].querySelector('.sec:not([data-detail]) dd:last-child');
+    reply.querySelector('.cost').textContent = cost && !cost.querySelector('.empty') ? 'Base design trade-off · ' + cost.textContent : '';
+    draft();
+    reply.showModal();
+  }));
+  reply.querySelector('.cancel').addEventListener('click', () => reply.close());
+  reply.querySelector('.copy').addEventListener('click', async () => {
+    const text = message.value;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (text === message.value) status.textContent = 'Copied. Paste this reply into your chat.';
+    } catch {
+      message.focus();
+      message.select();
+      status.textContent = 'Copy the selected reply with your keyboard or device menu.';
+    }
+  });
 })();
 </script>
 </body>

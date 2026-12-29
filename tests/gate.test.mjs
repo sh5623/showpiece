@@ -106,9 +106,12 @@ test('build gate passes for a complete job', () => {
   assert.equal(checkGate('review', makeJob(fullJob())).ok, true);
 });
 test('build gate fails without a quoted user choice', () => {
-  const r = checkGate('build', makeJob(fullJob({ direction: { "User's choice": 'They liked B.' } })));
-  assert.ok(r.missing.includes("DIRECTION.md#User's choice"));
-  assert.equal(r.goBackTo, 'concepts');
+  for (const choice of ['They liked B.', '>   ', '> <!-- empty -->\nAgent recommends B.', '> >']) {
+    const r = checkGate('build', makeJob(fullJob({ direction: { "User's choice": choice } })));
+    assert.ok(r.missing.includes("DIRECTION.md#User's choice"), choice);
+    assert.equal(r.goBackTo, 'concepts');
+  }
+  assert.ok(checkGate('build', makeJob(fullJob({ direction: { "User's choice": '> 시안 B로 가자' } }))).ok);
 });
 test('build gate fails when chosen/index.html or direction.json is missing or unreadable', () => {
   assert.ok(checkGate('build', makeJob(fullJob({ omit: ['chosen/index.html'] }))).missing.includes('chosen/index.html'));

@@ -59,7 +59,7 @@ function checkReferences(jobDir) {
 
 function checkDirection(jobDir) {
   const out = checkHeadings(jobDir, 'DIRECTION.md', DIRECTION_HEADINGS, 'concepts', {
-    "User's choice": (body) => /^> /m.test(body),
+    "User's choice": (body) => /^> [^\S\r\n]*[^\s>]/m.test(body),
   });
   const json = readText(jobDir, 'direction.json');
   let ok = false;

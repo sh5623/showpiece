@@ -12,7 +12,7 @@ const CATALOG = fileURLToPath(new URL('../library/slop-catalog.json', import.met
 const EXTENSIONS = new Set(['.html', '.css', '.scss', '.js', '.jsx', '.ts', '.tsx', '.vue', '.svelte', '.astro']);
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', '.next']);
 const JOB_SKIP = new Set(['refs', 'captures']);
-const MAX_BYTES = 512 * 1024;
+export const MAX_BYTES = 512 * 1024;
 const EXCERPT_MAX = 159;
 
 // Catalog rule fields: id, generation, title, why, pattern (regular expression), fileTypes, and optionally flags,

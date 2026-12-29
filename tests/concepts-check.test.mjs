@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkConcepts, buildBoard } from '../skills/showpiece/scripts/concepts-check.mjs';
+import { BRIEF_HEADINGS } from '../skills/showpiece/scripts/gate.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'skills', 'showpiece');
 const CLI = path.join(SKILL, 'scripts', 'concepts-check.mjs');
@@ -286,6 +287,68 @@ const comparison = (over = {}) => ({
 });
 const withComparison = (value, concepts = [conceptA(), conceptB(), conceptC()]) =>
   makeConceptJob(concepts, { files: { 'concepts/comparison.json': typeof value === 'string' ? value : JSON.stringify(value, null, 2) } });
+
+const brief = BRIEF_HEADINGS.map((h) => `## ${h}\nA book club.\n`).join('');
+function readyJob({ a = {}, compare = true, references, files = {} } = {}) {
+  const concepts = [conceptA(), conceptB(), conceptC()].map((c) => ({ ...c, commonPatterns: [] }));
+  Object.assign(concepts[0], a);
+  return makeConceptJob(concepts, {
+    references: references ?? '## Adopted\n' + concepts.flatMap((c) => c.references).map((id) => `### ${id}\nOur idea.\n`).join(''),
+    files: { 'BRIEF.md': brief, ...(compare ? { 'concepts/comparison.json': JSON.stringify(comparison()) } : {}), ...files },
+  });
+}
+
+test('--ready needs the brief, comparison and decision evidence, leaving drafts intact on failure', () => {
+  const job = readyJob({ compare: false, a: { tradeoff: { cost: '   ' }, implementationRisk: { assets: [''] } } });
+  const draft = run(job);
+  assert.equal(draft.status, 0);
+  const before = readFileSync(draft.stdout.trim(), 'utf8');
+  const result = run(job, '--ready');
+  assert.equal(result.status, 1);
+  for (const field of ['comparison.json', 'tradeoff.gain', 'tradeoff.cost', 'implementationRisk.assets', 'implementationRisk.approximations']) {
+    assert.ok(result.stdout.includes(field), field);
+  }
+  assert.equal(readFileSync(draft.stdout.trim(), 'utf8'), before);
+  assert.match(problemsOf(readyJob({ files: { 'BRIEF.md': '' } }), { ready: true }), /BRIEF.md#Product verb/);
+});
+
+test('--ready matches references to adopted cards and keeps the offline path honest', () => {
+  const bad = readyJob({ references: '## Adopted\n### R1\nA real card.\n<!-- ### r2 -->\n' });
+  const problems = problemsOf(bad, { ready: true });
+  assert.doesNotMatch(problems, /"r1"/);
+  assert.match(problems, /"r2" has no card/);
+  assert.match(problemsOf(readyJob({ references: CARDS.replace('_TODO_', 'None.') }), { ready: true }), /not both/);
+});
+
+test('--ready checks the actual scan against the record and rejects an empty preview', () => {
+  const job = readyJob({ files: {
+    'concepts/a/index.html': readFileSync(path.join(SKILL, '../../tests/fixtures/slop/gradient-text.hit.html'), 'utf8'),
+    'concepts/b/index.html': '  ',
+  } });
+  const result = run(job, '--ready');
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /a: set commonPatterns.*gradient-text/);
+  assert.match(result.stdout, /b: index.html/);
+  assert.ok(!existsSync(path.join(job, 'concepts', 'index.html')));
+});
+
+test('--ready checks ids, embeds each document safely and supports one concept on Extend', () => {
+  const job = readyJob({ files: { 'concepts/a/index.html': '<p>"</iframe><script>window.x=1</script>{{title}}</p>' } });
+  const result = run('--ready', job);
+  assert.equal(result.status, 0, result.stdout);
+  const html = readFileSync(result.stdout.trim(), 'utf8');
+  assert.equal(html.split('<iframe srcdoc=').length - 1, 3);
+  assert.ok(html.includes('&lt;/iframe&gt;&lt;script&gt;window.x=1&lt;/script&gt;{{title}}'));
+  assert.ok(!html.includes('<script>window.x=1'));
+  writeFileSync(path.join(job, 'concepts/a/concept.json'), JSON.stringify({ ...conceptA(), id: 'b', commonPatterns: [] }));
+  assert.match(problemsOf(job, { ready: true }), /duplicate concept id/);
+  const single = makeConceptJob([{ ...conceptA(), references: [], tradeoff: undefined }], { references: NO_REFS, files: { 'BRIEF.md': brief } });
+  const extend = run(single, '--extend', '--ready');
+  assert.equal(extend.status, 0, extend.stdout);
+  const page = readFileSync(extend.stdout.trim(), 'utf8');
+  assert.ok(page.includes('<iframe srcdoc='));
+  assert.ok(!page.includes('href="#comparison"'));
+});
 
 test('trade-off and build risk tell a missing key from an empty list, each part on its own', () => {
   const dir = makeConceptJob([

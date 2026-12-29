@@ -1,7 +1,7 @@
 {
   "name": "showpiece",
   "version": "0.1.4",
-  "description": "Guides an agent through five stages of UI/UX design for web screens (brief, scout, concepts, build, review) with gate scripts and templates. The user picks one of two or three drawn concepts before anything is built, and the review measures the rendered page in a real browser; a review without a browser is reported as not done, never as a pass. Use when designing or reviewing a web interface, landing page or visual direction, or when a design needs to look intentional rather than generic.",
+  "description": "Design or review web interfaces, landing pages and dashboards. Compare interactive HTML concepts side by side, explain the trade-offs, and wait for the user to pick or mix designs before implementation. Follow brief, scout, concepts, build and browser review. Use for visual design decisions and UI critiques. Skip routine bug fixes without a design request.",
   "author": {
     "name": "sh5623"
   },

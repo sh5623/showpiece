@@ -1,13 +1,13 @@
 ---
 name: showpiece
-description: Guides an agent through five stages of UI/UX design for web screens (brief, scout, concepts, build, review) with gate scripts and templates. The user picks one of two or three drawn concepts before anything is built, and the review measures the rendered page in a real browser; a review without a browser is reported as not done, never as a pass. Use when designing or reviewing a web interface, landing page or visual direction, or when a design needs to look intentional rather than generic.
+description: Design or review web interfaces, landing pages and dashboards. Compare interactive HTML concepts side by side, explain the trade-offs, and wait for the user to pick or mix designs before implementation. Follow brief, scout, concepts, build and browser review. Use for visual design decisions and UI critiques. Skip routine bug fixes without a design request.
 ---
 
 # showpiece
 
-showpiece takes a web screen from request to reviewed code in five stages: brief, scout, concepts, build and review. Each stage leaves a file in a job folder, and the next stage starts only after a script confirms that file is filled in. The aim is a screen that looks chosen for this product, not a safe default.
+Start from what the user wants visitors to do. Make the design decision tangible with working HTML previews, then build the chosen direction in the project's front end. Use sample data where needed. Servers, databases and sign-in are out of scope.
 
-Use it when the user asks you to design, redesign or review a web page, a landing page, an app screen or a visual direction. It covers the screens and their front-end behaviour: the functions the user asked for must really work on screen, with sample data where no real data exists. Servers, databases and sign-in are out of scope.
+**If the user asks for concepts only**, deliver the checked comparison board and stop there. A later choice can refine that board. Start implementation only when the user requests it.
 
 ## Pick a path
 
@@ -29,7 +29,7 @@ Take the first rule that matches:
 4. The user tells you to skip the questions → **Fast**.
 5. Anything else → **New screen**.
 
-Tell the user in one line which path you took and why. Fast changes only how the brief is filled. On every path the user still picks the concept.
+Tell the user in one line which path you took and why. Fast changes only how the brief is filled. Every path that builds requires a pick. Review only never asks for one.
 
 ## The job folder
 
@@ -40,7 +40,7 @@ A job is a set of screens whose direction is decided together: one landing page,
   BRIEF.md         brief     what to build, for whom, under which constraints
   REFERENCES.md    scout     adopted references, or why there are none
   refs/            scout     captures of reference sites (never commit)
-  concepts/        concepts  two or three concepts, their comparison and the board
+  concepts/        concepts  previews, comparison and a portable index.html after --ready
   DIRECTION.md     concepts  the chosen direction, with the user's own words
   direction.json   concepts  the numbers the review measures against
   chosen/          concepts  a copy of the chosen concept
@@ -80,7 +80,7 @@ The gate only works if you run it. Skipping it is the failure this skill exists 
 
 ## Non-negotiables
 
-1. **Never build before the user has picked a concept.** Show the concepts with your comparison and your recommendation, and wait until the user chooses in their own words. This holds on every path, Fast included.
+1. **Never build before the user has picked a concept.** Show the concepts with your comparison and your recommendation, and wait until the user chooses in their own words. Fast still requires a pick. The board can draft a reply, but only a choice the user sends counts.
 2. **One signature move per screen.** A screen gets at most one memorable move, and only the primary screen needs one. Everything around it stays quiet.
 3. **Never copy a reference whole.** Take one specific idea from each reference and say where it came from. Use other people's code, fonts and images only through their own install method and license.
 4. **Never report a check as passed when it did not run.** If a browser, Playwright or a script was missing, name the checks you could not run.
