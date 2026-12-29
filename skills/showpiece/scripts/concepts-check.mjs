@@ -1,12 +1,14 @@
 // Concepts check: are the concepts far enough apart, is the comparison (concepts/comparison.json, optional) well formed,
 // and the board that shows the concepts with the comparison under them.
-// Usage: node concepts-check.mjs <jobDir> [--fixed typeVoice,colorAnchor] [--extend]
+// Usage: node concepts-check.mjs <jobDir> [--fixed typeVoice,colorAnchor] [--extend] [--ready]
 //   exit 0 pass (prints the board path), 1 problems (prints them, writes no board), 2 usage or no job folder
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './lib/is-main.mjs';
-import { parseSections, isFilled } from './lib/md.mjs';
+import { parseSections, isFilled, stripComments } from './lib/md.mjs';
+import { checkGate } from './gate.mjs';
+import { MAX_BYTES, scan } from './slop-scan.mjs';
 
 export const AXES = ['layout', 'typeVoice', 'colorAnchor', 'wowType', 'density', 'motionLevel'];
 export const WOW_TYPES = ['product-demo', 'scroll-narrative', 'object-3d', 'type-led', 'material', 'frame-break'];
@@ -136,6 +138,54 @@ function conceptProblems(jobDir, c, checkReferences) {
   return out;
 }
 
+// Drafts can be incomplete. Before a board leaves the job folder, check the evidence behind its labels.
+function readyProblems(jobDir, concepts, extend) {
+  const out = checkGate('concepts', jobDir).missing.map((item) => 'MISSING ' + item);
+  if (!extend && !existsSync(path.join(jobDir, 'concepts', 'comparison.json'))) out.push('concepts/comparison.json is missing');
+  const file = path.join(jobDir, 'REFERENCES.md');
+  const sections = parseSections(existsSync(file) ? readFileSync(file, 'utf8') : '');
+  const adopted = stripComments(sections.get('Adopted') ?? '');
+  const cards = new Set([...adopted.matchAll(/^### +(.+)$/gm)].map((m) => norm(m[1])).filter(Boolean));
+  const noRefs = isFilled(sections.get('No references'));
+  if (cards.size && noRefs) out.push('REFERENCES.md: use Adopted or No references, not both');
+
+  const seen = new Set();
+  for (const { label, dir, data } of concepts) {
+    if (data.id !== dir) out.push(`${dir}: id must match the folder name`);
+    if (seen.has(norm(label))) out.push(`${label}: duplicate concept id`);
+    seen.add(norm(label));
+    const folder = path.join(jobDir, 'concepts', dir);
+    const file = path.join(folder, 'index.html');
+    const html = lstatSync(file, { throwIfNoEntry: false });
+    if (!html?.isFile() || !html.size) {
+      out.push(`${label}: index.html must be a non-empty regular file`);
+      continue;
+    }
+    if (!extend && html.size > MAX_BYTES) {
+      out.push(`${label}: index.html exceeds the pattern scan limit of ${MAX_BYTES} bytes`);
+      continue;
+    }
+    if (!readFileSync(file, 'utf8').trim()) out.push(`${label}: index.html must be a non-empty regular file`);
+    if (extend) continue;
+    for (const key of ['tradeoff.gain', 'tradeoff.cost', 'invented', 'borrowed']) {
+      if (!isText(get(data, key))) out.push(`${label}: ${key} is missing`);
+    }
+    for (const key of ['implementationRisk.assets', 'implementationRisk.approximations', 'references']) {
+      const list = get(data, key);
+      if (!Array.isArray(list) || !list.every(isText)) out.push(`${label}: ${key} needs a list of names or []`);
+    }
+    for (const ref of referencesOf(data)) {
+      if (!cards.has(norm(ref))) out.push(`${label}: "${ref}" has no card in REFERENCES.md`);
+    }
+    const found = new Set(scan([folder]).map((f) => f.id));
+    const recorded = data.commonPatterns;
+    if (!Array.isArray(recorded) || recorded.length !== found.size || ![...found].every((id) => recorded.includes(id))) {
+      out.push(`${label}: set commonPatterns to the current scan result ${JSON.stringify([...found])}`);
+    }
+  }
+  return out;
+}
+
 export function checkConcepts(jobDir, opts = {}) {
   const extend = opts.extend === true;
   const fixed = Array.isArray(opts.fixedAxes) ? opts.fixedAxes : [];
@@ -184,6 +234,7 @@ export function checkConcepts(jobDir, opts = {}) {
     // A single concept on the extend path has nothing to be compared with.
     problems.push(...comparisonProblems(jobDir, loaded.map((c) => c.label)));
   }
+  if (opts.ready) problems.push(...readyProblems(jobDir, loaded, extend));
   return { ok: problems.length === 0, problems, pairs };
 }
 
@@ -215,7 +266,7 @@ function el(tag, attrs, ...inner) {
 const para = (cls, v) => el('p', { class: cls }, escapeHtml(v));
 const missing = (words) => el('p', { class: 'body empty' }, words);
 const ids = (labels) => labels.map((l) => el('span', { class: 'id' }, escapeHtml(l))).join(', ');
-const section = (label, ...body) => el('section', { class: 'sec' }, label ? el('h3', { class: 'lbl' }, label) : '', ...body);
+const section = (label, ...body) => el('section', { class: 'sec', 'data-detail': label && label !== 'Trade-off' ? '' : null }, label ? el('h3', { class: 'lbl' }, label) : '', ...body);
 
 // "Archivo 300 — names and headings" gives the font and a note on its use; text without the dash stays whole.
 function nameAndNote(v) {
@@ -261,7 +312,7 @@ function listOrNone(v) {
 const pairs = (...rows) => el('dl', { class: 'kv' }, ...rows.map(([k, v]) => el('dt', {}, k) + el('dd', {}, v)));
 
 // One concept as a column: head, preview, then ten sections in the order the template's grid rows expect.
-function column(c, all) {
+function column(c, all, embedded) {
   const d = c.data;
   const src = encodeURIComponent(c.dir) + '/index.html';
   const title = c.label + ': ' + (d.name ?? '');
@@ -271,13 +322,14 @@ function column(c, all) {
     { class: 'c-head' },
     el('span', { class: [...c.label].length > 2 ? 'c-id long' : 'c-id' }, escapeHtml(c.label)),
     el('h2', { class: 'c-name' }, escapeHtml(d.name)),
-    el('a', { class: 'open', href: src, target: '_blank', rel: 'noopener' }, 'Open full size ↗'),
+    embedded ? el('button', { class: 'pick', type: 'button', 'data-id': c.label, 'data-move': d.axes.wowType, 'aria-haspopup': 'dialog' }, 'Pick ', ids([c.label]))
+      : el('a', { class: 'open', href: src, target: '_blank', rel: 'noopener' }, 'Open full size ↗'),
   );
   const preview = el(
     'div',
     { class: 'preview' },
-    el('iframe', { src, title, loading: 'lazy' }),
-    el('button', { class: 'expand', type: 'button', 'data-src': src, 'data-title': title, 'aria-label': 'Enlarge ' + title }, 'Enlarge'),
+    el('iframe', { ...(embedded ? { srcdoc: embedded, sandbox: 'allow-scripts allow-forms' } : { src }), title, loading: 'lazy' }),
+    el('button', { class: 'expand', type: 'button', 'aria-label': 'Enlarge ' + title }, 'Enlarge'),
   );
 
   const motion = get(d, 'axes.motionLevel');
@@ -339,13 +391,13 @@ function column(c, all) {
     head,
     preview,
     section('', para('one', d.oneLiner)),
+    section('Trade-off', pairs(['Gains', textOrNotFilled(get(d, 'tradeoff.gain'))], ['Gives up', textOrNotFilled(get(d, 'tradeoff.cost'))])),
     section('Signature move', ...wow),
     section('Color', strip, swatches),
     section('Type', el('dl', { class: 'kv' }, ...fonts)),
     section('Six axes', el('dl', { class: 'kv' }, ...axes)),
     section('What is new', isText(d.invented) ? para('body', d.invented) : missing('Not filled')),
     section('Borrowed from', ...borrowed),
-    section('Trade-off', pairs(['Gains', textOrNotFilled(get(d, 'tradeoff.gain'))], ['Gives up', textOrNotFilled(get(d, 'tradeoff.cost'))])),
     section(
       'Build risk',
       pairs(['Assets needed', listOrNone(get(d, 'implementationRisk.assets'))], ['Approximated', listOrNone(get(d, 'implementationRisk.approximations'))]),
@@ -377,7 +429,7 @@ function leadCell(lead) {
 // Leads are shown as written and never counted. Nothing for a single concept, which has nothing to be compared with.
 function comparisonBlock(jobDir, concepts) {
   if (concepts.length < 2) return '';
-  const attrs = { class: 'compare', 'aria-label': 'Comparison', style: '--n: ' + concepts.length };
+  const attrs = { class: 'compare', id: 'comparison', 'aria-label': 'Comparison', style: '--n: ' + concepts.length };
   const title = el('h2', { class: 'cmp-title' }, 'Comparison');
   const c = loadComparison(jobDir);
   if (c === null || c.error) return el('section', attrs, title, missing('Not compared'));
@@ -393,36 +445,50 @@ function comparisonBlock(jobDir, concepts) {
   return el(
     'section',
     attrs,
+    el(
+      'div',
+      { class: 'rec' },
+      el('h2', { class: 'lbl' }, 'Recommendation'),
+      el('p', { class: 'rec-pick' }, isText(rec.concept) ? ids([rec.concept.trim()]) + (picked ? ' ' + escapeHtml(picked.data.name) : '') : notFilled()),
+      isText(rec.because) ? para('body', rec.because) : missing('Not filled'),
+      switches.length > 0 ? el('ul', { class: 'switch' }, ...switches) : '',
+    ),
     title,
-    el('p', { class: 'lead' }, 'Which concept leads on each question, and why. The rows are not added up: the recommendation follows what the brief puts first.'),
+    el('p', { class: 'lead' }, 'The recommendation follows the priority in the brief. Each row answers a different question.'),
     el(
       'table',
       { class: 'cmp' },
       el('thead', {}, el('tr', {}, ...['Question', 'Leads', 'Why'].map((h) => el('th', { scope: 'col' }, h)))),
       el('tbody', {}, ...rows),
     ),
-    el(
-      'div',
-      { class: 'rec' },
-      el('h3', { class: 'lbl' }, 'Recommendation'),
-      el('p', { class: 'rec-pick' }, isText(rec.concept) ? ids([rec.concept.trim()]) + (picked ? ' ' + escapeHtml(picked.data.name) : '') : notFilled()),
-      isText(rec.because) ? para('body', rec.because) : missing('Not filled'),
-      switches.length > 0 ? el('ul', { class: 'switch' }, ...switches) : '',
-    ),
   );
 }
 
-export function buildBoard(jobDir) {
+// A srcdoc frame inherits the board URL. Keep #fragment links inside the concept instead.
+function embedConcept(jobDir, dir) {
+  const html = readFileSync(path.join(jobDir, 'concepts', dir, 'index.html'), 'utf8');
+  // Let local submit handlers run while preventing native form posts outside the preview.
+  const base = `<base href="about:srcdoc"><meta http-equiv="Content-Security-Policy" content="form-action 'none'">`;
+  const head = /<head(?:\s[^>]*)?>/i;
+  if (head.test(html)) return html.replace(head, (tag) => tag + base);
+  return html.replace(/^(?:\s*<!doctype[^>]*>)?(?:\s*<html(?:\s[^>]*)?>)?/i, (start) => start + base);
+}
+
+export function buildBoard(jobDir, { ready = false } = {}) {
   const concepts = loadConcepts(jobDir).filter((c) => !c.error);
+  const brief = path.join(jobDir, 'BRIEF.md');
+  const heading = existsSync(brief) && readFileSync(brief, 'utf8').match(/^# +(.+)$/m)?.[1].trim();
   const slots = {
-    title: escapeHtml(path.basename(path.resolve(jobDir))),
+    title: escapeHtml(heading && heading !== 'Brief' ? heading : path.basename(path.resolve(jobDir))),
     count: String(Math.max(1, concepts.length)),
+    mode: ready ? 'ready' : 'draft',
+    jump: concepts.length > 1 ? el('a', { href: '#comparison', class: 'jump' }, 'Comparison ↓') : '',
     meta: distances(concepts),
-    concepts: concepts.map((c) => column(c, concepts)).join('\n'),
+    concepts: concepts.map((c) => column(c, concepts, ready && embedConcept(jobDir, c.dir))).join('\n'),
     comparison: comparisonBlock(jobDir, concepts),
   };
   // One pass over the template only, so a slot marker inside a concept's own text is never filled.
-  const html = readFileSync(BOARD_TEMPLATE, 'utf8').replace(/\{\{(title|count|meta|concepts|comparison)\}\}/g, (_, key) => slots[key]);
+  const html = readFileSync(BOARD_TEMPLATE, 'utf8').replace(/\{\{(title|count|mode|jump|meta|concepts|comparison)\}\}/g, (_, key) => slots[key]);
   const out = path.join(jobDir, 'concepts', 'index.html');
   writeFileSync(out, html);
   return out;
@@ -430,7 +496,7 @@ export function buildBoard(jobDir) {
 
 // ---- CLI ----
 
-const USAGE = 'usage: node concepts-check.mjs <jobDir> [--fixed typeVoice,colorAnchor] [--extend]\n';
+const USAGE = 'usage: node concepts-check.mjs <jobDir> [--fixed typeVoice,colorAnchor] [--extend] [--ready]\n';
 
 // fixedAxes from <jobDir>/direction.json; [] when the file does not exist.
 function fixedAxesFromDirection(jobDir) {
@@ -447,10 +513,11 @@ function fixedAxesFromDirection(jobDir) {
 }
 
 function parseArgs(argv) {
-  const args = { extend: false, fixed: null, positional: [] };
+  const args = { extend: false, ready: false, fixed: null, positional: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--extend') args.extend = true;
+    else if (a === '--ready') args.ready = true;
     else if (a === '--fixed') {
       if (i + 1 >= argv.length) return null;
       args.fixed = argv[++i].split(',').map((s) => s.trim()).filter(Boolean);
@@ -480,12 +547,12 @@ function main(argv) {
     }
     fixedAxes = r.fixedAxes;
   }
-  const r = checkConcepts(jobDir, { fixedAxes, extend: args.extend });
+  const r = checkConcepts(jobDir, { fixedAxes, extend: args.extend, ready: args.ready });
   if (!r.ok) {
     process.stdout.write(r.problems.map((p) => `${p}\n`).join(''));
     return 1;
   }
-  process.stdout.write(`${buildBoard(jobDir)}\n`);
+  process.stdout.write(`${buildBoard(jobDir, { ready: args.ready })}\n`);
   return 0;
 }
 

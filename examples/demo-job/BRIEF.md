@@ -1,4 +1,4 @@
-# Brief
+# Conelark
 
 ## Product verb
 Watch. Conelark watches a kiln firing and tells the potter when it reaches its cone, when it stalls and when it is cool enough to open.

@@ -70,7 +70,7 @@ Use this when the project already has a direction in `.showpiece/<earlier job>/D
 - Create a new job folder for the new screens. When you arrive here from Existing design, stay in the current job folder instead: its `DIRECTION.md` is the direction.
 - Read the earlier `DIRECTION.md`, `direction.json` and `BRIEF.md`. Never ask again what they already decide.
 - Keep the brief short. Fill what is new: Screen purpose, Functions and content, Screens, Required states and Failure conditions. For a section the earlier job already answers, write "Unchanged, see `.showpiece/<earlier job>/BRIEF.md`".
-- Extend skips scout. Copy the [REFERENCES template](../templates/REFERENCES.md) into the job folder and fill its `No references` section with the reason, for example "Extend path: the direction comes from `.showpiece/<earlier job>/DIRECTION.md`." The concepts gate needs this file.
+- Extend skips scout. Copy the [REFERENCES template](../templates/REFERENCES.md) into the job folder. Under `Looking for`, name the new screen's design problem and the existing decision that solves it. Under `No references`, explain where the direction comes from, for example "Extend uses `.showpiece/<earlier job>/DIRECTION.md`." The concepts gate checks both sections.
 
 ## Existing design
 

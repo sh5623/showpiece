@@ -2,22 +2,47 @@
 
 [한국어](README.ko.md)
 
-**A design skill for AI coding agents.** It asks, studies real sites, draws two or three concepts, builds only the one you pick, and checks it in a browser.
+**Pick a design before your agent builds it.** Claude Code or Codex turns one brief into two or three working web designs. Try them side by side, compare the trade-offs, then say “B with A’s typography.”
 
-[![The showpiece landing page: the headline "Pick before it's built." next to a live concept and a note from each stage](docs/images/landing.png)](https://seungho-apps.vercel.app/showpiece)
+[**Try the demo**](#try-the-demo) · [Install](#install) · [Project site](https://seungho-apps.vercel.app/showpiece) · [Evals](evals/)
 
-**[See the landing page →](https://seungho-apps.vercel.app/showpiece)**, made with showpiece · [Install](#install) · [Demo job](examples/demo-job/) · [Evals](evals/)
+[![Three designs for Conelark show the same kiln firing as a live chart, bending numbers and a scroll story. Each shows what you gain and give up.](docs/images/concept-board.png)](examples/demo-job/concepts/index.html)
 
-https://github.com/user-attachments/assets/a058844e-c6bf-4b27-b0ed-7654d4028c04
+## Try the demo
 
-## Why
+Open the [board file](examples/demo-job/concepts/index.html) on GitHub, click **Download raw file**, then open the saved HTML in a browser. You only need that one file. The demo works without an agent or a server. Web fonts need a connection.
 
-Screens an AI agent makes tend to fit any product, and banning the usual defaults only moves the model to the next common choice. showpiece changes the order of the work instead.
+1. In **A**, click **Stall** to see the kiln fall behind schedule.
+2. Enlarge **B** and drag the heat slider. Scroll inside **C** to follow the same firing overnight.
+3. Choose **Pick B**, set **Typography from** to **A**, then **Copy reply**. The draft asks for A’s heading and body fonts while keeping B’s bending numerals. Paste it into your chat to request the mix. Your agent shows it for confirmation before building.
 
-- **Real references first.** Live sites the agent opened and measured, not a bundled style catalogue.
-- **You pick before anything is built.** Two or three working HTML concepts with your real content. Each says what it gives up, and the board says which one leads on which question and when to pick another.
-- **One signature move that comes from the product,** not decoration that fits anything.
-- **Checked in a real browser** at 1440, 768 and 390 px, and judged by a reviewer who did not build it.
+Conelark is a fictional product. Its [brief](examples/demo-job/BRIEF.md) is the only source in this example. For your own project, showpiece looks for real references and records what it borrows.
+
+## Install
+
+Choose one route. In a Claude Code session, install the plugin with these commands.
+
+```text
+/plugin marketplace add sh5623/showpiece
+/plugin install showpiece@showpiece
+```
+
+Or run the line for your agent in your project folder. Add `-g` to install for all projects.
+
+```bash
+npx skills add sh5623/showpiece -a claude-code
+npx skills add sh5623/showpiece -a codex
+```
+
+Try this in a new project. You can also invoke `$showpiece` in Codex.
+
+```text
+Use showpiece to design a booking page for a community pottery studio.
+Show two working concepts with sample classes, open seats and a waitlist.
+Give me the comparison board only. Stop before implementation.
+```
+
+[Claude Code setup](skills/showpiece/references/agents/claude-code.md) · [Codex setup](skills/showpiece/references/agents/codex.md)
 
 ## How it works
 
@@ -32,31 +57,17 @@ Screens an AI agent makes tend to fit any product, and banning the usual default
 | 5. `build` | Builds it in your stack, signature move first, every state with sample data | your code |
 | 6. `review` | Captures, measures and scans it, and a fresh reviewer judges it. A reason written after the build does not excuse a finding. Up to 3 rounds of fixes | `REVIEW.md` |
 
-A gate script opens each stage and stops while a required section is still empty.
-
-![The landing page at phone width, one frame per step: Ask, Scout, Draw three, You pick, Build and Check](docs/images/landing-story.png)
-
-![The comparison board of the demo job: three concepts for a fictional kiln sensor side by side, each with its trade-off and build risk, and under them which concept leads on each question, the recommendation and when to pick another](docs/images/concept-board.png)
-
-![Concept A of the demo job captured at 1440, 768 and 390 px wide and set side by side](docs/images/review-captures.png)
-
-From the top: the six steps as the landing page plays them on a phone, the comparison board from [examples/demo-job](examples/demo-job/), and review's captures at three widths.
-
-## Install
-
-```text
-# Claude Code, inside a session
-/plugin marketplace add sh5623/showpiece
-/plugin install showpiece@showpiece
-```
+The agent checks each stage before moving on. The final concepts check verifies the comparison, reference names, trade-offs, risks and pattern scan, then embeds the previews in `concepts/index.html`. To rebuild the sample from a clone, run the following command with Node 20 or later.
 
 ```bash
-# Claude Code or Codex, from your project folder (add -g for every project)
-npx skills add sh5623/showpiece -a claude-code
-npx skills add sh5623/showpiece -a codex
+node skills/showpiece/scripts/concepts-check.mjs examples/demo-job --ready
 ```
 
-Then ask for a screen as you normally would, for example "design a landing page for our kiln sensor". In Codex you can also type `$showpiece`. Details: [claude-code.md](skills/showpiece/references/agents/claude-code.md) · [codex.md](skills/showpiece/references/agents/codex.md).
+![Concept A captured at 1440, 768 and 390 px wide](docs/images/review-captures.png)
+
+[The project site](https://seungho-apps.vercel.app/showpiece) was made with showpiece. Watch the walkthrough or [see the six steps at phone width](docs/images/landing-story.png).
+
+https://github.com/user-attachments/assets/a058844e-c6bf-4b27-b0ed-7654d4028c04
 
 ## Requirements
 
@@ -66,7 +77,7 @@ Then ask for a screen as you normally would, for example "design a landing page 
 
 ## What it leaves in your project
 
-A job folder, `.showpiece/<job>/`, with `BRIEF.md`, `REFERENCES.md`, `concepts/`, `DIRECTION.md`, `direction.json`, `chosen/` and `REVIEW.md`. The screenshot folders `refs/` and `captures/` are added to `.gitignore`. Keep `DIRECTION.md` and `direction.json` if later screens should follow the same direction.
+A job folder, `.showpiece/<job>/`, with `BRIEF.md`, `REFERENCES.md`, `concepts/`, `DIRECTION.md`, `direction.json`, `chosen/` and `REVIEW.md`. A board contains the full concept HTML and the notes you see on it. Review it for private content before sharing. The screenshot folders `refs/` and `captures/` are added to `.gitignore`. Keep `DIRECTION.md` and `direction.json` if later screens should follow the same direction.
 
 ## What it does not do
 

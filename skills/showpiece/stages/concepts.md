@@ -101,7 +101,7 @@ The [type atlas](../library/type-atlas.json) lists free fonts by mood. Each entr
    node <skill dir>/scripts/concepts-check.mjs <job dir>
    ```
 
-   - **Exit 0** prints the path of the comparison board, `concepts/index.html`.
+   - **Exit 0** prints the path of the draft board, `concepts/index.html`. Keep this draft private until the final check below.
    - **Exit 1** prints one line per problem, for example `a and b differ on 3 of 6 axes, need 4 (same: typeVoice, colorAnchor, motionLevel)`, and writes no board. Redraw the concepts, then run the check again.
    - **Exit 2** means the command was wrong.
 
@@ -119,7 +119,7 @@ node <skill dir>/scripts/slop-scan.mjs "<job dir>/concepts/<id>/" --json
 - **Exit 1** prints the findings as a JSON list, one entry per pattern with its `id`, `file` and `line`. This is the scan's result, not a failed run.
 - **Exit 2** means the command was wrong or the folder does not exist.
 
-Write the pattern ids the scan found in each concept into its `commonPatterns`, or `[]` when it found none. Do not fix them: the user chooses knowing which common patterns each concept contains. Then run the concepts check again so the board shows them. If the scan cannot run, leave `commonPatterns` out, so the board says "Not scanned", and tell the user the scan did not run.
+Write the distinct ids into each `commonPatterns`, or `[]` when the scan found none. Keep the patterns visible so the user can decide. If the scan cannot run, omit `commonPatterns`, disclose the missing check and show only a clearly labeled draft. Never substitute `[]` for a missing scan.
 
 ## Compare the concepts
 
@@ -144,19 +144,26 @@ Do this after the scan and before the user sees anything. The distance rule made
    - Never count the leads. The recommendation follows what the brief puts first, not the number of questions a concept leads.
    - Always say what would change the recommendation.
    - Build risk alone never rules a concept out. Name the risk and let the user weigh it.
-4. Run the concepts check again. A `comparison.json` that is there is checked strictly: invalid JSON, a question without `lead` or `why`, a concept that does not exist, and a recommendation with no `switchTo` each fail the check. Without the file the check still passes and the board says "Not compared", so the check will not remind you. The comparison is part of this stage: the board is not ready to show without it.
+4. Finish with the following command. It requires the comparison and verifies the trade-offs, risk lists, reference names and current scan results. The board is not ready to show without it.
+
+   ```
+   node "<skill dir>/scripts/concepts-check.mjs" "<job dir>" --ready
+   ```
+
+   On exit 1 fix the reported gaps and rerun. A previous board on disk may be stale. Exit 0 writes one portable `concepts/index.html` with the concept HTML embedded. Keep assets inline and each page within the 512 KiB pattern scan limit. Linked fonts and CDN libraries still need network access. Each preview runs in a sandboxed frame with scripts enabled, so test the key interaction inside the board. Do not rely on storage, external forms or access to the parent page.
 
 ## Show the board
 
-- If you can open a local page in a browser, open `concepts/index.html` for the user. Otherwise give them its path.
-- The board gives each concept a column: a preview drawn at 1440 px, then its idea, signature move, colors, type, six axes, what is new, what it borrows, its trade-off, its build risk and its common patterns, each section level across the columns. An axis value another concept shares is marked. The switch at the top redraws every preview at 390 px, and Enlarge opens one large enough to try its signature move. Under the columns, the comparison shows which concept leads each question, then the recommendation and what would change it.
-- Introduce each concept in two or three lines: its idea, its signature move and how to try it, what it gives up, and the common patterns the scan found in it.
-- Give your recommendation as the comparison has it: the concept, the reason, and when you would pick another instead. Recommend, but do not choose. Wait for the user.
+- Open the generated file for the user if possible, or link the file directly. It includes the job title, visible notes, reference names and the contents of each concept page. Check for sensitive content before sharing. Keep it local unless the user requests distribution.
+- Explain how to try each concept, what it gives up and any common patterns. The board starts with the trade-offs. **Show details** reveals the signature moves, colors, type, six axes, references, risks and scan findings. **Mobile** switches all previews to 390 px. **Enlarge** opens a larger instance.
+- Recommend one concept and say when you would change your mind. Wait for the user's own reply. They can type it directly or use **Pick** to draft a message, optionally mixing another concept's typography or colors, then paste it into chat. A click or a copied draft alone never counts as a decision.
+- If the user asked only for a board, stop here. A request to revise or mix concepts stays in this stage until the user confirms and asks to build.
 
 ## The user picks
 
 - The user picks in their own words. Keep their exact words: they go into `DIRECTION.md`.
-- A mix is fine, such as "B with A's type". Redraw the mix once, straight into `chosen/` as `chosen/index.html` with a `chosen/concept.json` that describes the mix, with a `tradeoff` and an `implementationRisk` of its own. A mix can carry common patterns that neither concept's scan showed, so scan it the same way:
+- For a mix such as "B with A's type", keep B's layout and signature move. By default, take A's display and body fonts for headings and body text. If B's signature uses lettering as the picture, keep its original typeface there. Follow the user's explicit changes over these defaults.
+- Redraw the mix once, straight into `chosen/` as `chosen/index.html` with a `chosen/concept.json` that describes the mix, with a `tradeoff` and an `implementationRisk` of its own. A mix can carry common patterns that neither concept's scan showed, so scan it the same way:
 
   ```
   node <skill dir>/scripts/slop-scan.mjs "<job dir>/chosen/" --json
@@ -174,10 +181,10 @@ Use this when the job follows a direction that already exists: the Extend path, 
 2. Check it:
 
    ```
-   node <skill dir>/scripts/concepts-check.mjs <job dir> --extend
+   node "<skill dir>/scripts/concepts-check.mjs" "<job dir>" --extend --ready
    ```
 
-   With `--extend` the check expects exactly one concept and skips the distance and reference rules. `wow` and `index.html` are still required.
+   With `--extend` the check expects exactly one concept. It skips the distance, comparison, scan record and reference counts. The brief and reference gate still runs. `wow` and `index.html` are required.
 3. Show it and ask the user to confirm it in their own words, or to say what to change.
 4. Lock the direction as below, but keep the existing direction instead of starting from the templates. When this job folder has no `DIRECTION.md` yet, copy the earlier job's `DIRECTION.md` and `direction.json` into it. Do not fill their sections again: add the user's words about the new concept to `User's choice`, and the path of the new copy, `chosen/index.html`, to `Chosen concept`.
 

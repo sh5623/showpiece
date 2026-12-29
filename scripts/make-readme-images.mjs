@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Makes the README pictures from the demo job in examples/demo-job:
-//   docs/images/concept-board.png    the whole comparison board at 1440 px, down to the comparison under the columns
+//   docs/images/concept-board.png    the three live columns with their trade-offs
 //   docs/images/review-captures.png  one concept captured at 1440, 768 and 390 px, side by side
 // Usage: node scripts/make-readme-images.mjs   (from any folder; overwrites both files)
 //   exit 0 done, 1 the demo job fails the concepts check, 3 Playwright or Chromium is missing
@@ -67,8 +67,9 @@ async function boardImage(browser, boardFile) {
       await page.waitForTimeout(SETTLE_MS);
       await fontsReady(page);
       stopOnFailed(failed);
-      // The full page: the trade-offs, the build risk and the comparison sit below the first view.
-      await page.screenshot({ path: BOARD_PNG, fullPage: true });
+      // Keep the README preview focused on the three choices.
+      const columns = await page.locator('.cols').boundingBox();
+      await page.screenshot({ path: BOARD_PNG, clip: { x: 0, y: 0, width, height: Math.ceil(columns.y + columns.height) + 12 } });
     } finally {
       await page.close();
     }
@@ -123,12 +124,12 @@ async function capturesImage(browser, tmp) {
 }
 
 async function main() {
-  const check = checkConcepts(JOB);
+  const check = checkConcepts(JOB, { ready: true });
   if (!check.ok) {
     process.stdout.write(check.problems.map((p) => `${p}\n`).join(''));
     return 1;
   }
-  const boardFile = buildBoard(JOB);
+  const boardFile = buildBoard(JOB, { ready: true });
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'showpiece-readme-'));
   let browser;
   try {
