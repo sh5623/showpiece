@@ -4,13 +4,13 @@
 
 **Pick a design before your agent builds it.** Claude Code or Codex turns one brief into two or three working web designs. Try them side by side, compare the trade-offs, then say “B with A’s typography.”
 
-[**Try the demo**](#try-the-demo) · [Install](#install) · [Project site](https://seungho-apps.vercel.app/showpiece) · [Evals](evals/)
+[**Open the live board**](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html) · [Install](#install) · [Project site](https://seungho-apps.vercel.app/showpiece) · [Evals](evals/)
 
-[![Three designs for Conelark show the same kiln firing as a live chart, bending numbers and a scroll story. Each shows what you gain and give up.](docs/images/concept-board.png)](examples/demo-job/concepts/index.html)
+[![Three designs for Conelark show the same kiln firing as a live chart, bending numbers and a scroll story. Each shows what you gain and give up.](docs/images/concept-board.png)](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html)
 
 ## Try the demo
 
-Open the [board file](examples/demo-job/concepts/index.html) on GitHub, click **Download raw file**, then open the saved HTML in a browser. You only need that one file. The demo works without an agent or a server. Web fonts need a connection.
+[Try it in your browser](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html) or [download the single HTML file](https://github.com/sh5623/showpiece/releases/latest/download/showpiece.html) and open it locally. No agent or server required. Web fonts need a connection. [View the demo source](examples/demo-job/concepts/index.html).
 
 1. In **A**, click **Stall** to see the kiln fall behind schedule.
 2. Enlarge **B** and drag the heat slider. Scroll inside **C** to follow the same firing overnight.
@@ -25,6 +25,13 @@ Choose one route. In a Claude Code session, install the plugin with these comman
 ```text
 /plugin marketplace add sh5623/showpiece
 /plugin install showpiece@showpiece
+```
+
+Already using the plugin from this marketplace? Update it from your terminal and restart Claude Code.
+
+```bash
+claude plugin marketplace update showpiece
+claude plugin update showpiece@showpiece
 ```
 
 Or run the line for your agent in your project folder. Add `-g` to install for all projects.

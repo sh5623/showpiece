@@ -4,13 +4,13 @@
 
 **구현하기 전에 디자인부터 고르세요.** Claude Code나 Codex가 같은 요구사항으로 작동하는 웹 시안 두세 개를 만듭니다. 나란히 써 보고 장단점을 비교한 뒤 “B안에 A안 글꼴을 써 줘”처럼 조합할 수 있습니다.
 
-[**데모 체험**](#데모-체험) · [설치](#설치) · [프로젝트 사이트](https://seungho-apps.vercel.app/showpiece) · [평가 과제](evals/)
+[**비교 보드 바로 열기**](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html) · [설치](#설치) · [프로젝트 사이트](https://seungho-apps.vercel.app/showpiece) · [평가 과제](evals/)
 
-[![같은 가마의 온도 변화를 실시간 차트, 기울어지는 숫자, 스크롤에 따라 바뀌는 화면으로 표현한 Conelark 시안 세 개와 각각의 장단점](docs/images/concept-board.png)](examples/demo-job/concepts/index.html)
+[![같은 가마의 온도 변화를 실시간 차트, 기울어지는 숫자, 스크롤에 따라 바뀌는 화면으로 표현한 Conelark 시안 세 개와 각각의 장단점](docs/images/concept-board.png)](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html)
 
 ## 데모 체험
 
-GitHub에서 [비교 보드 파일](examples/demo-job/concepts/index.html)을 열고 **Download raw file**을 누르세요. 저장한 HTML 파일 하나만 브라우저에서 열면 됩니다. 에이전트나 서버 없이도 작동합니다. 웹 폰트를 불러올 때는 인터넷 연결이 필요합니다.
+[브라우저에서 바로 체험](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html)하거나 [HTML 파일 하나를 내려받아](https://github.com/sh5623/showpiece/releases/latest/download/showpiece.html) 열어 보세요. 에이전트나 서버가 없어도 됩니다. 웹 폰트를 불러올 때는 인터넷 연결이 필요합니다. [데모 소스 보기](examples/demo-job/concepts/index.html)
 
 1. **A**에서 **Stall**을 누르면 가마 온도가 예정보다 느리게 오르는 모습이 보입니다.
 2. **B**를 확대해 온도 슬라이더를 움직여 보세요. **C**에서는 화면 안을 스크롤하면 밤새 가마의 온도가 어떻게 변했는지 볼 수 있습니다.
@@ -25,6 +25,13 @@ Conelark는 가상의 제품입니다. 이 예제는 [기획서](examples/demo-j
 ```text
 /plugin marketplace add sh5623/showpiece
 /plugin install showpiece@showpiece
+```
+
+이 마켓플레이스에서 이미 설치했다면 터미널에서 아래 명령을 실행하고 Claude Code를 다시 시작하세요.
+
+```bash
+claude plugin marketplace update showpiece
+claude plugin update showpiece@showpiece
 ```
 
 또는 프로젝트 폴더에서 사용하는 에이전트에 맞는 줄만 실행하세요. 모든 프로젝트에서 쓰려면 `-g`를 추가합니다.
