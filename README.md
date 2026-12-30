@@ -1,151 +1,134 @@
 # showpiece
 
-[한국어](README.ko.md)
+**Pick before it’s built.** Give Claude Code or Codex one brief. Try two or three working designs, borrow the type or colors you like, and decide what your agent builds.
 
-**Pick a design. Mix it live. Check what still works after the build.** Claude Code or Codex turns one brief into two or three working web designs. Try the same task in each, choose a direction and verify the interactions you approved.
-
-[**Open the live mix**](https://seungho-apps.vercel.app/showpiece-assets/boards/shop.html) · [Download the HTML](https://github.com/sh5623/showpiece/releases/download/v0.2.0/shop.html) · [Install](#install) · [Project site](https://seungho-apps.vercel.app/showpiece) · [Evals](evals/)
-
-[![The open pocket on design B with A’s type and colors. The 5 L Lake still costs $86 and stays sold out.](docs/images/live-mix.png)](https://seungho-apps.vercel.app/showpiece-assets/boards/shop.html)
-
-## Live mix and behavior replay
-
-[**New in v0.2.0**](https://github.com/sh5623/showpiece/releases/tag/v0.2.0) · Try the [Switch sling board](https://seungho-apps.vercel.app/showpiece-assets/boards/shop.html) in your browser or save it for offline use. The board needs no server or agent. [View the source](examples/sling/concepts/index.html).
-
-1. In **B**, open the zipper with a click, Enter or Space. Try **5 L** to pack a camera. Choose **Lake** and look for **$86**, **Sold out** and an available alternative.
-2. Click **Pick B**. Choose **A** for type and colors. Switch between **Original** and the mix, then try **Mobile**. The bag selection stays put.
-3. **Save HTML** exports the design at its starting state. **Copy reply** includes the choices your agent can reproduce exactly. Confirm the result before implementation.
-
-[Compare the working and broken builds](https://seungho-apps.vercel.app/showpiece#replay). Both say “Sold out.” Only one disables the button. To reproduce the comparison, run the following from a clone with Playwright and Chromium installed. It records the sample selection, checks a separate implementation and repeats the check on a deliberately broken copy. Open the printed reports to see which step changed. The example runs in a temporary directory.
+[**Try the live demo →**](https://seungho-apps.vercel.app/showpiece) · [Five briefs, ten designs](#five-briefs-ten-designs) · [Install](#install) · [한국어](README.ko.md)
 
 ```bash
-node scripts/demo-replay.mjs
+npx skills add sh5623/showpiece
 ```
 
-[Author a mixable concept](skills/showpiece/references/live-mix.md) · [Choose interactions to replay](skills/showpiece/references/behavior.md) · [Example plan](examples/sling/behavior.json)
+[![Two working layouts for the Switch sling, shown side by side on the live demo.](docs/images/try-showpiece.png)](https://seungho-apps.vercel.app/showpiece)
 
-Open **Compare states** from the command output. Switch to **390 px** and choose **Step 5**. Which design makes the sold-out choice and the way back obvious? Try **Step 13** to check the receipt and Undo. You can put a local reference image beside both designs. It stays in that tab.
+## Try it without installing
 
-For your own job, run [the private comparison](skills/showpiece/references/compare-states.md) on trusted, self-contained concepts with sample data. Captures stay separate from the shareable board.
+[Open the comparison](https://seungho-apps.vercel.app/showpiece). No sign-in or software setup required.
 
-Only declared typography and color roles travel between designs. Older boards can still draft requests. Replay covers the written scenarios on trusted local fixtures at two widths. Missing evidence leaves a check unverified.
-
-### What should someone remember?
-
-In the [Korean film festival study](https://seungho-apps.vercel.app/showpiece-assets/demo/intermission.html), add **구름 우편국** and **스텝**. The poster changes to show the five minutes between them. Try **강이 잠든 뒤** to see where the timings conflict. Both this study and the sling use the product itself to shape the interaction. See [how to critique a direction](skills/showpiece/references/art-direction.md).
-
-## Try the Conelark demo
-
-[![Three designs for the same kiln firing.](docs/images/concept-board.png)](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html)
-
-[Try it in your browser](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html) or [download the single HTML file](https://github.com/sh5623/showpiece/releases/latest/download/showpiece.html) and open it locally. No agent or server required. Web fonts need a connection. [View the current source](examples/demo-job/concepts/index.html).
-
-1. In **A**, click **Stall** to see the kiln fall behind schedule.
-2. Enlarge **B** and drag the heat slider. Scroll inside **C** to follow the same firing overnight.
-3. Choose **Pick B**, set **Typography from** to **A** and compare with **Original**. The heading and body change while the bending numerals keep their signature lettering. Use **Copy reply** to send the choice to your agent.
-
-Conelark is a fictional product. Its [brief](examples/demo-job/BRIEF.md) is the only source in this example. For your own project, showpiece records the references it could inspect and what it borrowed from each.
-
-## Offline examples
-
-[Download the offline ZIP](https://github.com/sh5623/showpiece/releases/download/v0.2.0/showpiece-offline-boards.zip) with five boards and the standalone festival poster, or open a board below. The shopping board supports live mixing. The other four boards draft text requests. Each board contains two working concepts in a single HTML file. They use system fonts and run offline after download. All actions use sample data.
-
-| Board | Try this | Brief |
-|---|---|---|
-| [Dispatch · 한국어](https://seungho-apps.vercel.app/showpiece-assets/boards/dispatch.html) | Filter to late deliveries, reassign M-44 and undo it while filtered. | [Dispatch](evals/blind/dispatch.txt) |
-| [Shopping](https://seungho-apps.vercel.app/showpiece-assets/boards/shop.html) | Compare the two prices. Try 5 L in Lake, then switch to Clay. | [Shopping](evals/blind/shop.txt) |
-| [Film festival · 한국어](https://seungho-apps.vercel.app/showpiece-assets/boards/festival.html) | Save the first film, then try adding the overlapping screening. | [Film festival](evals/blind/festival.txt) |
-| [Ferry routes](https://seungho-apps.vercel.app/showpiece-assets/boards/transit.html) | Turn on Bikes only and follow the new route. | [Ferry routes](evals/blind/transit.txt) |
-| [Visual learning](https://seungho-apps.vercel.app/showpiece-assets/boards/learn.html) | Add two sixths to the starting fraction and check the result. | [Visual learning](evals/blind/learn.txt) |
+1. Click **Try the demo**. The same 5 L bag sells out in both designs. Switch to Clay in one and watch the other follow.
+2. **Pick B** and take A’s typography and colors. The bag stays selected while the design changes.
+3. Click **Use this pick**. Copy a starter prompt for **My project** or **Demo shop**. Your choice shapes the prompt. Nothing is sent automatically.
 
 ## Install
 
-Choose one route. In a Claude Code session, install the plugin with these commands.
-
-```text
-/plugin marketplace add sh5623/showpiece
-/plugin install showpiece@showpiece
-```
-
-Already using the plugin from this marketplace? Update it from your terminal and restart Claude Code.
-
-```bash
-claude plugin marketplace update showpiece
-claude plugin update showpiece@showpiece
-```
-
-Or run the line for your agent in your project folder. Add `-g` to install for all projects.
+Run the command at the top in your project folder and select your agent. To target one directly, choose one line.
 
 ```bash
 npx skills add sh5623/showpiece -a claude-code
 npx skills add sh5623/showpiece -a codex
 ```
 
-Try this in a new project. You can also invoke `$showpiece` in Codex.
+### Your first prompt
+
+Paste this in a fresh chat. In Codex you can also invoke `$showpiece`.
 
 ```text
-Use showpiece to design a booking page for a community pottery studio.
-Show two working concepts with sample classes, open seats and a waitlist.
-Give me the comparison board only. Stop before implementation.
+Use showpiece on the main screen of this project.
+Show me two working designs that preserve the most important task.
+Let me try both and choose before you build.
 ```
 
-[Claude Code setup](skills/showpiece/references/agents/claude-code.md) · [Codex setup](skills/showpiece/references/agents/codex.md)
+Expect a comparison board in `.showpiece/<job>/concepts/index.html`. Open it, try the controls and tell your agent what to keep. A board click alone never authorizes a build.
 
-To compare outputs under the same brief, use the [blind evaluation protocol](evals/blind/README.md). The [offline product suite](evals/blind/README.md#offline-product-suite) covers dispatch, shopping, film schedules, transit and visual learning. It separates first impressions from interaction checks and keeps the answer key out of the review folder.
+[Claude Code setup](skills/showpiece/references/agents/claude-code.md) · [Codex setup](skills/showpiece/references/agents/codex.md) · [Personalize the prompt](https://seungho-apps.vercel.app/showpiece#install)
 
-## How it works
+<details>
+<summary>Claude Code plugin installation and updates</summary>
 
-![The showpiece flow: Brief, Scout, Concepts, Build and Review in order, a gate before each stage, the point where you pick one concept, and a loop from Review back to Build for fixes](docs/images/flow.svg)
+In Claude Code, run these commands in order.
 
-| Step | What happens | Leaves |
+```text
+/plugin marketplace add sh5623/showpiece
+/plugin install showpiece@showpiece
+```
+
+Already installed from this marketplace? Update in your terminal and restart Claude Code.
+
+```bash
+claude plugin marketplace update showpiece
+claude plugin update showpiece@showpiece
+```
+
+</details>
+
+## Five briefs, ten designs
+
+<p>
+<a href="https://seungho-apps.vercel.app/showpiece-assets/showcase/stay.html"><img src="docs/images/showcase-stay.png" width="49%" alt="A two-night stay at Nagi on a mountain lake"></a>
+<a href="https://seungho-apps.vercel.app/showpiece-assets/showcase/chair.html"><img src="docs/images/showcase-chair.png" width="49%" alt="A close view of a tangerine lounge chair"></a>
+<br>
+<a href="https://seungho-apps.vercel.app/showpiece-assets/showcase/run.html"><img src="docs/images/showcase-run.png" width="32%" alt="An athlete racing across the Nightshift course selector"></a>
+<a href="https://seungho-apps.vercel.app/showpiece-assets/showcase/pulse.html"><img src="docs/images/showcase-pulse.png" width="32%" alt="API traffic on a rotating globe"></a>
+<a href="https://seungho-apps.vercel.app/showpiece-assets/showcase/press.html"><img src="docs/images/showcase-press.png" width="32%" alt="A print made with generative lines"></a>
+</p>
+
+[Browse desktop and phone views](https://seungho-apps.vercel.app/showpiece#offline) · [Download all five boards and briefs](https://raw.githubusercontent.com/sh5623/Vibe_app/main/public/showpiece-assets/showcase/showpiece-gallery.zip)
+
+Each preview above opens two interactive directions for one fictional product. Each board is one self-contained HTML file with live mixing. The hotel, furniture and race briefs used AI-generated photographs supplied separately. All interactions use sample data.
+
+| Open a board | What to try | Brief |
 |---|---|---|
-| 1. `brief` | Reads your project, then asks at most 5 questions a round, each with a recommended answer | `BRIEF.md` |
-| 2. `scout` | Studies 6 to 8 real sites when access permits. With limited access, records what was actually available and why | `REFERENCES.md` |
-| 3. `concepts` | Draws 2 or 3 HTML concepts that differ on at least 4 of 6 axes, then compares them: what each gives up, which leads on which question, and when to pick another | `concepts/` |
-| 4. Pick | Confirm a design or a mix. For interactive jobs, record the chosen behavior | `DIRECTION.md`, `chosen/`, `behavior.lock.json` when recorded |
-| 5. `build` | Builds it in your stack, signature move first, every state with sample data | your code |
-| 6. `review` | Starts with an unscored design critique. Replays the approved scenarios and checks the rendered screens. Up to 3 rounds of fixes | `REVIEW.md` |
+| [Nagi · Hotel](https://seungho-apps.vercel.app/showpiece-assets/showcase/stay.html) | Compare a lake view with a booking ledger. Try the fully booked weekend and save another. | [Stay](https://github.com/sh5623/Vibe_app/blob/main/public/showpiece-assets/showcase/stay.txt) |
+| [Foldform Chord · Furniture](https://seungho-apps.vercel.app/showpiece-assets/showcase/chair.html) | Zoom into the velvet or read a side elevation. Add two chairs with a single delivery fee. | [Shop](https://github.com/sh5623/Vibe_app/blob/main/public/showpiece-assets/showcase/chair.txt) |
+| [Nightshift · Race](https://seungho-apps.vercel.app/showpiece-assets/showcase/run.html) | Pick a Seoul course, find the full 10K and make a sample 21K bib. In Korean. | [Race](https://github.com/sh5623/Vibe_app/blob/main/public/showpiece-assets/showcase/run.txt) |
+| [Pulse · API monitoring](https://seungho-apps.vercel.app/showpiece-assets/showcase/pulse.html) | Follow a slow route on the globe or in a latency table. Inspect the incident and return. | [Monitor](https://github.com/sh5623/Vibe_app/blob/main/public/showpiece-assets/showcase/pulse.txt) |
+| [Overtone Studio · Print studio](https://seungho-apps.vercel.app/showpiece-assets/showcase/press.html) | Change ink and line density, pin a print, then bring it back. | [Create](https://github.com/sh5623/Vibe_app/blob/main/public/showpiece-assets/showcase/press.txt) |
 
-The agent checks each stage before moving on. The final concepts check verifies the comparison, reference names, trade-offs, risks and pattern scan, then embeds the previews in `concepts/index.html`. To rebuild the sample from a clone, run the following command with Node 20 or later.
+## Both say “Sold out.” Only one blocks the purchase.
 
-```bash
-node skills/showpiece/scripts/concepts-check.mjs examples/demo-job --ready
-```
+A rebuild can leave the buy button enabled for an unavailable size. [See the two reports](https://seungho-apps.vercel.app/showpiece#replay). Step 7 catches the difference on desktop and phone.
 
-![Concept A captured at 1440, 768 and 390 px wide](docs/images/review-captures.png)
+1. **Brief and scout.** Identify the task, constraints and references. When access is limited, record what was actually available.
+2. **Concepts.** Compare designs at the same moment, get a first impression before the checklist, then approve a direction. On supported boards, **Save HTML** exports the design in its initial state. **Copy reply** includes the mix your agent can reproduce.
+3. **Build and review.** Record the confirmed page against the written scenarios, implement it in your stack and replay the same steps. Missing evidence stays unverified. Review typography, layout and uncovered behavior separately.
 
-[The project site](https://seungho-apps.vercel.app/showpiece) was made with showpiece. Watch the walkthrough or [see the six steps at phone width](docs/images/landing-story.png).
+[Mixing](skills/showpiece/references/live-mix.md) · [Private comparisons](skills/showpiece/references/compare-states.md) · [Art direction](skills/showpiece/references/art-direction.md) · [Replay](skills/showpiece/references/behavior.md)
 
-https://github.com/user-attachments/assets/a058844e-c6bf-4b27-b0ed-7654d4028c04
+<details>
+<summary>Reproduce the comparison from a clone</summary>
 
-## Requirements
-
-- **Node 20 or later.** The non-browser scripts use the standard library.
-- **Playwright with Chromium** for the browser checks: `npm i -D playwright && npx playwright install chromium`. A project with `@playwright/test` already has Playwright. The agent asks before installing it. Without it the review is reduced. A planned replay needs Chromium to record an approved baseline before implementation.
-- **Web access** helps scout. Offline, showpiece can use local examples or screenshots. With none, it derives the alternatives from the brief and records the gap.
-
-For offline work, specify “Use system fonts, keep everything local and show me the concepts only.” If Chromium is available, the agent can capture both first views without loading external resources. To check an existing job yourself, replace the example folder and text below. Repeat `--expect` for each short phrase that should be visible before a decision.
+With Node 20+, Playwright and Chromium installed, run this from the repository root.
 
 ```bash
-node skills/showpiece/scripts/preview.mjs ".showpiece/my-job" --offline --expect "May"
+node scripts/demo-replay.mjs
 ```
 
-Use `--expect-id join` to check the form itself when a header link has the same wording. The report flags attempted web requests and text it could not locate in the first viewport. Check the screenshots too. Text broken across elements may be missed, and a matching string can still be covered or hard to read.
+The command uses a temporary folder. Open **Compare states**, choose **390 px** and try **Step 5** for the sold-out choice or **Step 13** for the receipt. The working and deliberately broken builds use separate local reports.
 
-## What it leaves in your project
+[Example plan](examples/sling/behavior.json) · [Three Conelark designs](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html) · [Blind evaluation protocol](evals/blind/README.md) · [Earlier offline exercises](https://github.com/sh5623/showpiece/releases/download/v0.2.0/showpiece-offline-boards.zip)
 
-A job folder, `.showpiece/<job>/`, with `BRIEF.md`, `REFERENCES.md`, `concepts/`, `DIRECTION.md`, `direction.json`, `chosen/` and `REVIEW.md`. Interactive jobs keep `behavior.json` and the approved `behavior.lock.json` together. A board contains the full concept HTML and the notes you see on it. Review it for private content before sharing. The screenshot folders `refs/` and `captures/` are added to `.gitignore`. Keep `DIRECTION.md` and `direction.json` if later screens should follow the same direction.
+</details>
 
-## What it does not do
+<details>
+<summary>See the workflow, comparison board and device captures</summary>
 
-- showpiece does not generate images, video or 3D models. A missing asset goes into `ASSET-ORDER.md` and the build uses a labeled placeholder.
-- No Figma, no native mobile apps and no back end (servers, databases, sign-in).
-- It installs nothing without asking first.
+![From brief and scout to the human decision, build and review](docs/images/flow.svg)
 
-## Agent support
+[![Compare three ways to display the same kiln firing in Conelark](docs/images/concept-board.png)](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html)
 
-Claude Code and Codex are the main targets. Cursor and Gemini CLI are listed by the installer (`-a cursor`, `-a gemini-cli`) but not verified end to end. Other agents that read `SKILL.md` folders can copy `skills/showpiece/`.
+![The first Conelark concept captured at 1440, 768 and 390 pixels](docs/images/review-captures.png)
+
+</details>
+
+## Requirements and scope
+
+- **Node 20+** for the scripts. A downloaded showcase board needs only a browser.
+- **Playwright and Chromium** for browser checks and a planned replay. Run `npm i -D playwright && npx playwright install chromium` in a project that needs them. The agent asks before installing anything.
+- **Web access** helps find references. Supplied screenshots, local examples or the brief can guide offline work. Linked fonts in the Conelark demo need a connection.
+- showpiece does not generate images, video or 3D models. It uses materials you supply and identifies missing assets. It targets web interfaces. Native apps, back ends, sign-in and payments are outside the skill.
+- **Claude Code and Codex** are the primary targets. Other agents that support `SKILL.md` can copy [the skill directory](skills/showpiece/). Cursor and Gemini CLI have not been verified end to end.
+
+Jobs live under `.showpiece/<job>/`. Review the embedded HTML and notes for sensitive content before sharing a board. Keep reference captures and private comparison reports local. Only use trusted sample data for replay.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The repository ships no fonts, no third-party code and no captures of other people's sites. Check the current license of anything the [library](skills/showpiece/library/) names before you use it; `REVIEW.md` records what each build brings in.
+[MIT](LICENSE). Check the license of any assets and fonts you add. [Skill instructions](skills/showpiece/SKILL.md) · [Releases](https://github.com/sh5623/showpiece/releases) · [Project site](https://seungho-apps.vercel.app/showpiece)
