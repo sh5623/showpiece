@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>막간 — 서울 독립 단편영화제</title>
+<style>
+:root { --paper:#f6f1e2; --ink:#1b1c1b; --blue:#163cbd; --fire:#fb582e; --thin:#c5c1b5 }
+* { box-sizing:border-box }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.35 system-ui,sans-serif; letter-spacing:-.035em; word-break:keep-all }
+button { cursor:pointer; font:inherit; letter-spacing:inherit; color:inherit; background:none; border:none; min-height:44px; min-width:44px; padding:0; touch-action:manipulation }
+button:focus-visible { outline:3px solid #0684ab; outline-offset:4px }
+[hidden] { display:none!important }
+h1,h2,p { margin:0 }
+main { display:grid; grid-template-columns:44% minmax(0,1fr); max-width:1880px; margin:auto; min-height:100svh }
+.cover { position:relative; display:flex; flex-direction:column; background:var(--blue); color:var(--paper); padding:clamp(30px,3.1vw,64px); overflow:hidden; isolation:isolate }
+.cover::after { content:""; inset:0; pointer-events:none; position:absolute; background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)' opacity='.25'/%3E%3C/svg%3E"); mix-blend-mode:soft-light }
+.topline,.date,header,.details,.filter,.slot,.details small,.when,.gap { display:flex; align-items:center }
+.topline,.date,header,.filter,.slot,.details,.gap { justify-content:space-between }
+.topline { font-weight:750; font-size:clamp(17px,1.5vw,26px) }
+.date { font:bold clamp(18px,1.7vw,34px) Arial; font-variant-numeric:tabular-nums; border-top:2px solid; padding-top:16px; margin-top:24px }
+.brand { display:flex; flex-direction:column; justify-content:center; flex:1; position:relative; margin:32px 0 }
+.brand svg { display:block; width:100%; height:auto; overflow:visible }
+.interval { margin-top:26px }
+.interval strong { display:block; font-size:clamp(14px,1.4vw,19px); margin-bottom:6px }
+.overlap { height:9px; position:relative; margin-top:8px; background:#cbc5b9; border-radius:1px }
+.overlap i { position:absolute; top:0; height:100%; background:#bf4426; border-radius:0; padding:0 }
+.overlap i::after { display:none }
+.interval b { font:900 clamp(84px,12vw,196px)/.92 Arial; letter-spacing:-.085em; display:inline-block }
+.interval em { font-size:.45em; letter-spacing:-.08em; font-family:system-ui; font-style:normal; padding-left:.13em }
+.interval p { font-weight:680; font-size:clamp(18px,1.55vw,28px); margin-top:16px }
+.sub { font-weight:700; line-height:1.5; font-size:clamp(16px,1.3vw,26px); max-width:29em }
+.showing .sub { display:none }
+.showing .brand svg { width:58% }
+.program { padding:clamp(30px,3.1vw,64px) clamp(30px,4vw,78px); display:flex; flex-direction:column }
+header { gap:18px; align-items:baseline }
+h1 { font-size:clamp(34px,3.9vw,72px); letter-spacing:-.08em; font-weight:900; line-height:1.15 }
+.count { font-weight:740; font-size:18px; white-space:nowrap }
+.count b { color:var(--blue); font-variant-numeric:tabular-nums; padding-left:5px }
+.filter { gap:12px; font-size:16px; font-weight:600; margin:26px 0 7px }
+.filter button { display:flex; align-items:center; gap:9px }
+.filter i { background:#76746d; border-radius:20px; width:40px; padding:3px }
+.filter i::after { content:""; display:block; width:17px; height:17px; background:white; border-radius:50% }
+.filter [aria-checked=true] i { background:var(--blue) }
+.filter [aria-checked=true] i::after { transform:translateX(17px) }
+.list { border-top:3px solid; flex:1; display:flex; flex-direction:column }
+article { border-bottom:1px solid var(--thin); display:flex; flex-direction:column; justify-content:center; flex:1; min-height:104px; max-height:165px; padding:15px 0 }
+.slot { display:grid; grid-template-columns:30% 1fr auto; gap:16px }
+.when { gap:4px; font:600 clamp(17px,1.5vw,27px) Arial; white-space:nowrap; letter-spacing:-.045em }
+.when span { font-weight:400 }
+.details { gap:10px; justify-content:start; margin-top:5px; color:#514f48; font-size:15px }
+.details small { font-size:inherit; gap:5px; font-weight:720; color:var(--ink) }
+.details small::before { content:""; width:14px; height:14px; border-radius:50%; background:var(--fire) }
+.moon .details small::before { box-shadow:inset 6px -3px 0 var(--blue); background:none }
+h2 { font-weight:800; font-size:clamp(22px,2vw,36px); letter-spacing:-.065em; line-height:1.22 }
+.slot button { min-width:94px; border-radius:100px; border:1.5px solid; font-weight:730; display:flex; align-items:center; justify-content:center; gap:6px }
+.slot button::before { content:"+"; font:23px/1 Arial }
+.picked h2 { color:var(--blue) }
+.picked button { background:var(--blue); color:var(--paper); border-color:var(--blue) }
+.picked button::before { content:"−" }
+.conflict button { color:#9d3219; border-style:dashed }
+.conflict button::before { content:none }
+.conflict button { padding:0 9px }
+#notice { color:#932c16; margin:9px 0 0; font-size:15px; font-weight:670 }
+#notice:empty { display:none }
+.gap { margin:-1px 0 0; color:var(--blue); background:var(--paper); position:relative; font-weight:750; padding:7px 0; gap:12px; font-size:15px; line-height:1.3 }
+.gap::before,.gap::after { content:""; flex:1; border-bottom:2px dashed }
+#empty { text-align:center; padding:70px 0; line-height:1.7 }
+#empty button { color:var(--blue); font-weight:bold; text-decoration:underline; text-underline-offset:4px }
+@media(hover:hover){.slot button:hover{box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--blue)}}
+@media(prefers-reduced-motion:no-preference){
+  .interval:not([hidden]), .gap:not([hidden]), #notice:not(:empty) { animation:arrive .22s ease-out }
+  @keyframes arrive { from {transform:translateY(7px);opacity:0} }
+}
+@media(max-width:1120px){
+  main{grid-template-columns:39% minmax(0,1fr)}
+  .slot{grid-template-columns:1fr auto;gap:3px 10px}
+  .slot button{grid-area:1/2/3}
+  .details{margin-top:3px}
+  .when{font-size:17px}
+  .slot h2{font-size:23px}
+}
+@media(max-width:760px){
+  main{display:block}
+  .cover {padding:17px 5% 14px; min-height:188px}
+  .topline{font-size:15px}
+  .brand{flex-direction:row;align-items:center;justify-content:space-between;margin:16px 0 12px;gap:14px}
+  .brand svg,.showing .brand svg{width:47%;max-width:215px;flex-shrink:0}
+  .sub{position:absolute;right:5%;top:45%;transform:translateY(-30%);width:39%;font-size:14px;line-height:1.38}
+  .date{font-size:16px;margin-top:0;padding-top:8px;border-width:1px}
+  .interval{margin:0;text-align:right}
+  .interval b{font-size:clamp(48px,12vw,70px)}
+  .interval p{font-size:14px;margin-top:5px}
+  .program{padding:22px 5% 38px}
+  h1{font-size:32px}
+  .count{font-size:16px}
+  .filter{margin:7px 0 2px;font-size:15px}
+  article{padding:12px 0;min-height:106px;max-height:none}
+  .slot h2{font-size:21px}
+  .details{font-size:14px}
+  .slot button{min-width:78px;font-size:15px}
+}
+@media(max-width:359px){.sub{font-size:13px}h1{font-size:27px}.count{font-size:14px}.when{font-size:16px}.details{gap:6px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="cover">
+    <div class="topline">서울 독립 단편영화제 <span>토요일</span></div>
+    <div class="brand">
+      <svg role="img" aria-label="막간" viewBox="0 0 504 252" fill="currentColor">
+        <path fill-rule="evenodd" d="M0 4h129v140H0ZM39 41v66h51V41Z"/>
+        <path d="M147 0h42v53h32v38h-32v57h-42ZM6 163h183v89h-42v-51H6Z"/>
+        <path d="M264 4h126v140h-42V43h-84ZM403 0h42v53h33v38h-33v57h-42ZM268 162h42v51h139v39H268Z"/>
+        <path fill="#ff7847" d="M237 -8h12v84l-6 12-6-12ZM237 258h12v-81l-6-12-6 12Z"/>
+        <circle cx="243" cy="126" r="23" fill="#ff7847" />
+      </svg>
+      <div class="interval" hidden><strong id="label">나의 막간</strong><b><span id="minutes"></span><em>분</em></b><p id="between"></p></div>
+    </div>
+    <p class="sub">두 편을 담으면 영화와 영화 사이,<br> 나만의 막간이 생깁니다.</p>
+    <div class="date"><span>10월 9일</span><span>13:00 — 16:00</span></div>
+  </div>
+  <div class="program">
+    <header><h1>토요일 상영표</h1><span class="count">내 일정 <b data-count="saved">0</b>편</span></header>
+    <div class="filter"><span id="total">전체 5편</span><button type="button" data-action="mine" role="switch" aria-checked="false">내 일정만<i aria-hidden="true"></i></button></div>
+    <div class="list"></div>
+    <div id="empty" hidden>아직 담은 작품이 없어요.<br><button>전체 상영표 보기</button></div>
+    <div id="notice" role="status"></div>
+  </div>
+</main>
+<script>
+const films = [
+  ['A',0,35,'해관','구름 우편국','애니메이션'],
+  ['B',20,70,'달관','강이 잠든 뒤','다큐멘터리'],
+  ['C',40,65,'해관','스텝','실험'],
+  ['D',80,130,'달관','종이 달','드라마'],
+  ['E',140,180,'해관','전파상','코미디']
+];
+const saved = new Set();
+const $ = s => document.querySelector(s);
+const time = n => (13 + Math.floor(n/60)) + ':' + String(n%60).padStart(2,'0');
+const notice = $('#notice'), mine = $('[data-action=mine]');
+let filtered = false;
+const entries = films.map(([id,start,end,hall,title,genre])=>{
+  const gap=document.createElement('div'), row=document.createElement('article');
+  gap.className='gap';
+  gap.hidden=true;
+  row.className = hall === '달관' ? 'moon' : 'sun';
+  row.innerHTML='<div class="slot"><time class="when">'+time(start)+'<span>–</span>'+time(end)+'</time><div><h2>'+title+'</h2><div class="details"><small>'+hall+'</small>'+genre+'</div></div><button data-film="'+id+'"></button></div>';
+  $('.list').append(gap,row);
+  const btn=row.querySelector('button');
+  const conflicts=()=>films.filter(f=>saved.has(f[0])&&f[0]!==id&&f[1]<end&&f[2]>start);
+  btn.onclick=()=>{
+    if(conflicts().length){
+      row.append(notice);
+      notice.textContent=conflicts().map(f=>'〈'+f[4]+'〉 상영과 '+(Math.min(end,f[2])-Math.max(start,f[1]))+'분 겹쳐요.').join(' ');
+      const line=document.createElement('div');
+      line.className='overlap';
+      line.setAttribute('aria-hidden','true');
+      for(const f of conflicts()){
+        const segment=document.createElement('i');
+        segment.style.left=100*(Math.max(start,f[1])-start)/(end-start)+'%';
+        segment.style.width=100*(Math.min(end,f[2])-Math.max(start,f[1]))/(end-start)+'%';
+        line.append(segment);
+      }
+      notice.append(line);
+      notice.scrollIntoView({block:'nearest'});
+      return;
+    }
+    if(saved.has(id)){ saved.delete(id); if(filtered)mine.focus({preventScroll:true}); }
+    else saved.add(id);
+    update();
+  };
+  return {row,btn,gap,conflicts};
+});
+function update(){
+  notice.textContent='';
+  mine.setAttribute('aria-checked',String(filtered));
+  $('[data-count]').textContent=saved.size;
+  $('#total').textContent=filtered?'담은 작품 '+saved.size+'편':'전체 5편';
+  $('#empty').hidden=!(filtered&&!saved.size);
+  let last, shortest=Infinity, interval='';
+  entries.forEach(({row,btn,gap,conflicts},i)=>{
+    const [id,start,end,hall,title]=films[i];
+    const selected=saved.has(id), collision=conflicts(), conflict=collision.length>0;
+    const overlap=collision.reduce((sum,f)=>sum+Math.min(end,f[2])-Math.max(start,f[1]),0);
+    row.hidden=filtered&&!selected;
+    row.classList.toggle('picked',selected);
+    row.classList.toggle('conflict',conflict);
+    btn.textContent=selected?'빼기':conflict?overlap+'분 겹침':'담기';
+    btn.setAttribute('aria-label',title+' '+(conflict?overlap+'분 겹침, 겹치는 시간 보기':btn.textContent));
+    btn.setAttribute('aria-pressed',String(selected));
+    gap.hidden=true;
+    if(selected&&last!==undefined){
+      const duration=start-last;
+      gap.hidden=false;
+      gap.textContent=time(last)+' – '+time(start)+' · 막간 '+duration+'분';
+      if(duration<shortest){shortest=duration;interval=time(last)+' – '+time(start)}
+    }
+    if(selected)last=end;
+  });
+  const active=Number.isFinite(shortest);
+  $('.cover').classList.toggle('showing',active);
+  $('.interval').hidden=!active;
+  $('#minutes').textContent=active?shortest:'';
+  $('#label').textContent=saved.size>2?'가장 짧은 막간':'나의 막간';
+  $('#between').textContent=interval;
+}
+mine.onclick=()=>{filtered=!filtered;update()};
+$('#empty button').onclick=()=>{filtered=false;update();mine.focus()};
+update();
+</script>
+</body>
+</html>

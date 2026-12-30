@@ -1,36 +1,36 @@
 {
   "id": "b",
-  "name": "Packing list",
-  "oneLiner": "See what the extra three liters carry.",
+  "name": "Inside pocket",
+  "oneLiner": "Open the pocket and try packing a camera in the larger sling.",
   "axes": {
-    "layout": "poster over order strip",
+    "layout": "fabric close-up and packing demo over order strip",
     "typeVoice": "italic serif",
-    "colorAnchor": "mint and evergreen",
+    "colorAnchor": "canvas and graphite",
     "wowType": "product-demo",
     "density": "medium",
-    "motionLevel": "M0"
+    "motionLevel": "M1"
   },
-  "wow": "Selecting 5 L adds the compact camera beside the larger sling.",
+  "wow": "Open the diagonal zip to see what fits. Changing size reveals the larger load with the camera.",
   "references": [],
   "borrowed": "The camera is the difference between sizes in the brief.",
-  "invented": "Illustrate a changing packing list alongside the sling.",
+  "invented": "Turn the front pocket into a working close-up of the weave and zip.",
   "tradeoff": {
     "gain": "The camera appears beside the other items as capacity increases.",
-    "cost": "The hardware has no enlarged view."
+    "cost": "The overall silhouette is smaller, and the buckle has no close-up."
   },
   "fonts": {
     "display": "Georgia, serif",
     "body": "system-ui, sans-serif"
   },
   "colors": {
-    "base": "#deefe3",
-    "support": "#113e33",
-    "accent": "#ffdc61"
+    "base": "#eee6d5",
+    "support": "#25241f",
+    "accent": "#ffda86"
   },
   "implementationRisk": {
     "assets": [],
     "approximations": [
-      "Illustrative proportions and finishes"
+      "Illustrative proportions, fabric, pocket interior and finishes"
     ]
   },
   "commonPatterns": [

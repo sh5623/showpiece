@@ -2,35 +2,228 @@
 :root {
   --sp-heading: Georgia, serif;
   --sp-body: system-ui, sans-serif;
-  --sp-bg: #deefe3;
-  --sp-ink: #113e33;
+  --sp-bg: #eee6d5;
+  --sp-ink: #25241f;
   --sp-surface: #fff9e8;
-  --sp-accent: #ffdc61;
-  --sp-on-accent: #113e33;
+  --sp-accent: #ffda86;
+  --sp-on-accent: #25241f;
 }
 </style>
 <style>
-*{box-sizing:border-box}body{margin:0;font:16px var(--sp-body);--hi:#e3724f;--mid:#bc4727;--low:#99321c;--dark:#641d10;color:#1c1c19}body.lake{--hi:#4278ac;--mid:#1b4979;--low:#113361;--dark:#081d3f}h1,h2{margin:0}button{color:inherit;font:inherit;background:none;border:none;cursor:pointer;touch-action:manipulation;min-height:44px;display:flex;align-items:center;justify-content:center;gap:10px}button:disabled{cursor:default}button:focus-visible{outline:3px solid #009cf0;outline-offset:3px}button:not(:disabled):hover{filter:brightness(.93)}.logo{display:flex;align-items:center;font:bold italic 36px Arial;letter-spacing:-3px;gap:6px}.art{width:100%;height:100%;display:block}.object{transform:rotate(-9deg) scale(.91);transform-origin:450px 355px}.large .object{transform:rotate(-9deg) scale(1,1.04)}em{font-style:normal}.colors,.sizes{display:grid;gap:10px;grid-template-columns:1fr 1fr}h2{grid-column:1/-1;font-size:16px;letter-spacing:-.3px}i{display:block;width:25px;height:25px;border-radius:50%;background:#b84325}[data-color=lake] i{background:#174572}.summary,#receipt{display:flex;justify-content:space-between;align-items:center;font-size:15px;gap:8px}#stock:before{content:'';display:inline-block;width:8px;height:8px;background:#458252;border-radius:50%;margin-right:7px}.sold #stock:before{background:#cb5435}[data-action=add]{width:100%;height:62px;font-size:18px;font-weight:bold;margin-top:16px}[data-action=add]:disabled{opacity:.67}[data-action=undo]{text-decoration:underline;font-weight:bold}#receipt[hidden]{display:none}.sold [data-color=lake],.large [data-color=lake],.lake [data-size="5"] strong{text-decoration:line-through}.large [data-color=lake] i{background:linear-gradient(135deg,#174572 46%,white 46% 54%,#174572 54%)}
-body{background:#deefe3;color:#113e33}header{position:absolute;left:5%;top:4%;z-index:1}.logo{font: bold 38px Georgia;letter-spacing:-2px}.logo svg{display:none}
-main{min-height:100svh;display:flex;flex-direction:column}section{position:relative;display:flex;flex:1;min-height:560px;align-items:center;justify-content:space-between;padding:0 5%}h1{font:normal 10.5vw/.82 Georgia,serif;letter-spacing:-.08em;z-index:1}h1 em{font-style:italic;margin-left:5vw}.stage{position:absolute;left:26%;width:54%;height:96%}.object{transform:rotate(13deg) scale(.88);filter:drop-shadow(7px 10px 0 #103c33)}.large .object{transform:rotate(13deg) scale(.99,1.02)}.shadow,.art [filter]{display:none}.art #panel stop{stop-color:var(--mid)}.art #strap stop{stop-color:#183d33}.art #shade{opacity:0}.art use[href="#face"]{stroke:#12372b;stroke-width:5}.art use[fill="url(#shade)"]{display:none}aside{width:17%;text-align:center;transform:rotate(-4deg)}aside h2{font:italic 32px Georgia;letter-spacing:-1px}.items{display:block;width:88%;margin:18px auto 0}.camera{display:none}.large .camera{display:block}#fits{font:19px/1.25 Georgia;max-width:190px;margin:auto}
-article{background:#113e33;color:#fff9e8;display:grid;grid-template-columns:1.65fr 1fr 1fr;gap:4vw;padding:46px 5% 55px;align-items:end}article h2{text-transform:uppercase;letter-spacing:2px;font-size:13px;margin-bottom:8px}.sizes button,.colors button{border:1px solid #93aea2;border-radius:3px;height:100px}.sizes button{display:grid;grid-template-columns:1fr auto;padding:14px;gap:4px;text-align:left}.sizes strong{font:30px Georgia}.sizes span{grid-area:2/1/3/3;font-size:14px}.sizes em{grid-area:1/2}.colors button{flex-direction:column}i{width:32px;height:32px;box-shadow:0 0 0 1px #fff7}article [aria-pressed=true]{background:#fff9e8;color:#113e33}[data-action=add]{background:#ffdc61;color:#113e33;border-radius:40px;height:64px;margin-top:18px}[data-price]:before{content:'· ';margin-right:5px}#stock:before{background:#bcec96}#receipt{position:absolute}
-@media(max-width:1100px){article{gap:2vw;padding:36px 3% 50px;grid-template-columns:1.45fr 1fr 1fr}.sizes button{padding:9px}.summary{font-size:14px}section{min-height:450px}}
-@media(max-width:800px){header{left:auto;right:6%;top:20px}.logo{font-size:26px}section{display:block;padding:20px 5%;min-height:370px}h1{font-size:13vw;line-height:.95}h1 em{margin-left:2vw}br{display:none}.stage{left:-2%;width:76%;top:19%;height:78%}aside{position:absolute;width:25%;right:4%;top:30%}aside h2{font-size:20px}.items{margin:10px auto 0;width:94%}#fits{font-size:14px}article{display:block;padding:24px 5%}.sizes,.colors{gap:8px}article h2{margin:0;font-size:12px}.sizes button{height:95px;padding:10px}.sizes strong{font-size:25px}.colors,.buy{margin-top:20px}.colors button{height:52px;flex-direction:row}i{height:26px;width:26px}[data-action=add]{height:55px;margin-top:12px}#receipt{position:static}}
-.object,.large .object{rotate:-17deg;transform-origin:450px 355px}
-.object{transform:rotate(-4deg) scale(.88);rotate:none;filter:none}
-.large .object{transform:rotate(-4deg) scale(.98,1.04);rotate:none}
-.stage{left:28%}
-@media(max-width:800px){.stage{left:-4%;width:81%;top:20%}aside{top:32%}h1{font-size:15vw;letter-spacing:-.075em}.logo{font-size:23px}header{top:32px}}
+* { box-sizing:border-box }
+body {
+  margin:0; color:var(--sp-ink); background:var(--sp-bg); font:16px/1.32 var(--sp-body);
+  --line:color-mix(in oklab,currentColor 23%,transparent);
+  --hi:#f37b48; --mid:#c44823; --low:#a73515; --dark:#691906;
+}
+body.lake { --hi:#477db6; --mid:#1b4979; --low:#113361; --dark:#051c39 }
+h1,h2,p { margin:0 }
+h1,h2,.logo { font-family:var(--sp-heading) }
+button {
+  min-height:44px; min-width:44px; touch-action:manipulation;
+  border:0; background:none; font:inherit; color:inherit; cursor:pointer;
+  display:flex; justify-content:center; align-items:center; gap:10px;
+}
+button:disabled { cursor:default }
+button:focus-visible { outline:3px solid #1a8fe6; outline-offset:3px }
+[hidden] { display:none !important }
+.logo { display:flex; align-items:center; gap:7px; letter-spacing:-.065em }
+.art { width:100%; height:100%; display:block }
+.object { transform-origin:450px 355px }
+.sizes,.colors { display:grid; gap:9px; grid-template-columns:1fr 1fr }
+article h2 { grid-column:1/-1; font:600 15px/1.3 var(--sp-body) }
+.sizes button { display:grid; grid-template-columns:1fr auto; text-align:left }
+.sizes span { grid-column:1/-1; line-height:1.28 }
+.sizes em { grid-area:1/2; font-style:normal; font-variant-numeric:tabular-nums }
+.sizes strong { font-family:var(--sp-heading) }
+.colors i { flex:none; display:block; width:24px; height:24px; border-radius:50%; background:#bb4522; border:1px solid #0001 }
+[data-color=lake] i { background:#174572 }
+.large [data-color=lake] i { background:linear-gradient(135deg,#174572 46%,white 46% 54%,#174572 54%) }
+.colors button[aria-pressed=true]::after { content:''; width:12px; height:6px; border:solid; border-width:0 0 2px 2px; transform:translateY(-2px) rotate(-45deg) }
+.summary,#receipt { display:flex; justify-content:space-between; align-items:center; font-size:15px; gap:8px }
+#stock { display:flex; align-items:center; gap:7px }
+#stock::before { content:''; display:block; width:8px; height:8px; background:#42835a; border-radius:50% }
+.sold #stock::before { background:#ed6b31 }
+[data-action=add] { width:100%; min-height:58px; font-size:18px; font-weight:650; background:var(--sp-accent); color:var(--sp-on-accent); margin-top:12px }
+[data-action=add]:disabled { background:transparent; color:inherit; border:1px solid currentColor }
+#receipt { line-height:1.25; min-height:48px }
+[data-action=undo] { font-weight:650; text-decoration:underline; text-underline-offset:4px }
+#alternative { width:100%; padding:0; justify-content:start; gap:6px; font-size:15px; text-decoration:underline; text-underline-offset:4px }
+#alternative::after { content:'→' }
+@media(hover:hover) {
+  button:not(:disabled):hover { box-shadow:inset 0 0 0 2px currentColor }
+  [data-action=add]:not(:disabled):hover { filter:brightness(1.12) }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .object { transition:transform .26s cubic-bezier(.2,.8,.18,1) }
+  .large .camera { animation:unpack .32s ease-out }
+  @keyframes unpack { from { opacity:0; translate:-30px -10px } }
+}
+@media(max-width:375px) {
+  .sizes span,.summary,#receipt,#alternative { font-size:14px }
+  .colors button { gap:6px }
+}
 
+body { background:var(--sp-bg) }
+main { min-height:100svh; display:flex; flex-direction:column }
+section { flex:1; min-height:max(490px,38vw); display:grid; grid-template-columns:60% 40% }
+.stage { width:min(98%,550px); height:clamp(240px,24vw,380px); margin:0 auto; position:relative }
+.stage svg { position:absolute; inset:0 }
+.shadow { display:none }
+.object { transform:rotate(-7deg) scale(.88) }
+.large .object { transform:rotate(-7deg) scale(1,1.04) }
+aside { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px 12px 32px; text-align:center }
+h1 { font:normal clamp(46px,6vw,112px)/1.1 var(--sp-heading); letter-spacing:-.07em }
+h1 em { margin-left:.08em }
+aside h2 { font-weight:600; font-size:18px }
+#fits { font-size:17px; margin:4px 0 16px; text-wrap:balance }
+#pack { padding:7px 18px; border:1px solid; font-size:16px; font-weight:600; border-radius:30px }
+.pocket { --angle:-9deg; --half:23px; position:relative; overflow:hidden; isolation:isolate; color:#fff7db }
+.pocket,.flap { background:radial-gradient(ellipse at 65% 10%,var(--hi),transparent 75%),linear-gradient(125deg,var(--mid),var(--low) 42%,var(--mid) 73%,var(--dark)) }
+.pocket::before,.flap::before,.liner::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(28deg,#0002 0 1px,transparent 1px 3px,#fff2 3px 4px,transparent 4px 5px),
+    repeating-linear-gradient(117deg,#0001 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(0deg,#0001 0 1px,transparent 1px 16px),
+    repeating-linear-gradient(90deg,#0001 0 1px,transparent 1px 16px);
+}
+.logo { position:absolute; left:7%; top:9%; font-size:clamp(20px,2.65vw,56px);
+  padding:.24em .68em; background:#24231f; color:#fff5d6; font:bold italic clamp(22px,2.7vw,52px)/1.2 Arial,sans-serif;
+  letter-spacing:-.075em; border-radius:2px; box-shadow:0 3px 4px #0005; outline:1px dashed #bcb0a077; outline-offset:-5px; transform:rotate(-4deg) }
+.logo svg { width:1.1em; height:1.1em }
+.liner { position:absolute; inset:19% -8% 0; transform:rotate(var(--angle)); background:radial-gradient(ellipse,#e4c496,#a68054 57%,#453222 95%); box-shadow:inset 0 13px 29px #261a14aa; border-top:15px solid #1b1c19; opacity:0 }
+.liner::after { opacity:.32 }
+.items { color:#2d251b; width:74%; height:89%; position:absolute; left:13%; top:1%; transform:rotate(4deg); filter:drop-shadow(2px 8px 3px #482f1c72) }
+.camera { opacity:.28; stroke-dasharray:4 5; fill:none }
+.large .camera { opacity:1; stroke-dasharray:none; fill:#fff8dd }
+.flap { position:absolute; top:45%; height:110%; left:-16%; right:-16%; transform:rotate(var(--angle)); transform-origin:50% 0;
+  box-shadow:inset 0 25px 15px #25120166,0 -8px 20px #2b180e77 }
+.flap::after { content:""; position:absolute; inset:calc(var(--half) + 14px) 0 auto; height:7px; border-block:2px dashed #ffd69a82; filter:drop-shadow(0 2px #2e170e5c) }
+.track { position:absolute; left:0; right:0; top:calc(-1 * var(--half)); height:calc(2 * var(--half)); display:grid; align-items:center; background:repeating-linear-gradient(90deg,#262520 0 2px,#33322c 2px 4px); box-shadow:inset 0 2px 3px #0009,0 4px 4px #0005; border-block:3px solid #141411 }
+.track::before { content:""; height:42%; background:repeating-linear-gradient(90deg,#090a09 0 2px,#595a52 2px 5px,#363730 5px 8px,#1b1c18 8px 11px); border-block:2px solid #0e0d0c; box-shadow:0 4px 5px #0008,inset 0 2px #fff4 }
+.track::after { content:""; position:absolute; left:0; right:0; height:2px; background:#141510 }
+#zipper { position:absolute; z-index:1; top:50%; left:70%; transform:translate(-50%,-50%);
+  width:clamp(78px,8vw,155px); height:clamp(52px,5.4vw,99px); min-height:48px; border-radius:16% 24% 24% 16%;
+  background:linear-gradient(#373632,#aaa89e 10%,#e6e3d9 14%,#474743 24%,#33322f 63%,#94948b 88%,#2a2926); box-shadow:0 4px 5px #0009,inset 0 0 0 3px #282825; border:2px solid #101110 }
+#zipper::before { content:""; position:absolute; inset:32% 14% 22%; border-radius:9px; background:linear-gradient(#191918,#66665e 23%,#292a26 36%,#41423d 86%,#181917); box-shadow:0 4px 4px #000b }
+.cord { position:absolute; top:44%; left:18%; width:31%; height:clamp(74px,9vw,168px); border:clamp(6px,.6vw,12px) solid #1d1b17; border-radius:30px; transform-origin:top center; transform:rotate(28deg); box-shadow:inset 1px 1px #7775,3px 5px 5px #160d0a7d }
+.tag { position:absolute; top:81%; left:50%; transform:translateX(-50%) rotate(-8deg); background:#fff4ce; color:#211f19; padding:13px 20px; font:bold 18px/1.25 var(--sp-body); letter-spacing:-.03em; white-space:nowrap; box-shadow:2px 4px 7px #361d0f66; border-radius:2px }
+#zipper:focus-visible .tag { outline:4px solid white; outline-offset:5px }
+.open .liner { opacity:1 }
+.open .flap { top:83% }
+.open #zipper { left:28% }
+.open .cord { transform:rotate(-143deg) }
+.open .tag { transform:translateX(-50%) rotate(149deg) }
+.open .logo { opacity:0 }
+.open .items { top:0; height:76% }
+@media(prefers-reduced-motion:no-preference){
+  .flap { transition:top .32s ease }
+  #zipper { transition:left .37s ease }
+  .liner,.logo { transition:opacity .18s ease }
+  #zipper:hover .tag { text-decoration:underline }
+}
+@media(max-width:870px){
+  section { grid-template-columns:1fr; grid-template-rows:minmax(229px,1fr) auto; min-height:377px }
+  .pocket { --half:14px; --angle:-7deg }
+  .logo { left:5%; top:7%; font-size:20px }
+  .flap { top:42% }
+  .flap::after { height:3px; border-width:1px }
+  .tag { font-size:15px; padding:11px 13px }
+  #zipper { width:59px; height:44px; left:69% }
+  .cord { height:63px; border-width:5px }
+  .open .flap { top:85% }
+  .open .items { height:73%; top:-5% }
+  .open .cord { height:51px }
+  aside { text-align:left; display:grid; padding:14px 5%; gap:4px 12px; grid-template-columns:35% 1fr; align-content:center }
+  h1 { font-size:clamp(28px,7.7vw,45px) }
+  aside h2 { display:none }
+  .stage { width:100%; grid-row:1/4; height:115px }
+  #fits { font-size:14px; margin:0; line-height:1.23 }
+  #pack { font-size:14px; justify-self:start; border:0; border-radius:0; padding:0; text-decoration:underline; text-underline-offset:4px }
+}
+@media(min-width:560px) and (max-width:870px){
+  section { min-height:505px }
+  .stage { height:145px }
+}
+article {
+  background:var(--sp-ink); color:var(--sp-surface); display:grid; gap:3.5vw;
+  padding:38px 4% 2px; align-items:start; grid-template-columns:1.6fr 1fr 1.05fr;
+}
+article h2 { font-size:13px; text-transform:uppercase; letter-spacing:.065em; margin-bottom:3px }
+.sizes button,.colors button { min-height:100px; border:1px solid color-mix(in srgb,currentColor 45%,transparent); border-radius:5px }
+.sizes button { padding:14px; gap:3px 6px; align-content:space-between }
+.sizes strong { font-size:30px; font-weight:500; letter-spacing:-.045em }
+.sizes span { font-size:15px }
+.colors button { flex-direction:column; gap:7px; position:relative }
+.colors button::after { position:absolute; top:12px; right:11px }
+.colors i { width:32px; height:32px; box-shadow:0 0 0 1px #fff7 }
+article button[aria-pressed=true] { background:var(--sp-surface); color:var(--sp-ink) }
+.buy { padding-top:29px; min-height:183px }
+[data-action=add] { border-radius:40px; min-height:64px; margin-top:16px }
+[data-price]::before { content:'· '; margin-right:5px }
+#stock::before { background:#bcec96 }
+.sold #stock::before { background:#ff8e56 }
+@media(max-width:1140px) {
+  article { gap:2vw; padding:30px 3% 2px; grid-template-columns:1.42fr 1fr 1.05fr }
+  .sizes button { padding:9px }
+  .sizes span,.summary,#receipt,#alternative { font-size:14px }
+  .sizes button,.colors button { min-height:110px }
+  #pack { font-size:15px; padding-inline:10px }
+  .colors button::after { right:6px; top:8px }
+  #receipt { min-height:56px }
+}
+@media(max-width:870px) {
+  article { display:block; padding:22px 5% 0 }
+  .sizes,.colors { gap:8px }
+  article h2 { font-size:13px; margin:0 }
+  .sizes button { min-height:93px; padding:10px }
+  .sizes strong { font-size:25px }
+  .colors,.buy { margin-top:18px }
+  .colors button { min-height:51px; flex-direction:row }
+  .colors button::after { position:static }
+  .colors i { height:26px; width:26px }
+  .buy { padding:0; min-height:147px }
+  #alternative { font-size:16px }
+  [data-action=add] { min-height:55px; margin-top:12px }
+}
 
-body { background:var(--sp-bg); color:var(--sp-ink); }
-h1, aside h2, .logo, .sizes strong { font-family:var(--sp-heading); }
-#fits { font-family:var(--sp-body); }
-article { background: var(--sp-ink); color: var(--sp-surface); }
-article [aria-pressed=true] { background:var(--sp-surface); color:var(--sp-ink); }
-[data-action=add] { background:var(--sp-accent); color:var(--sp-on-accent); border:1px solid currentColor; }
-@media(max-width:800px){h1{font-size:12vw}}
-</style><body><header><div class="logo"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" stroke="currentColor" stroke-width="0" fill="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h6l-5 13H1Zm10 0h5l-4 10h9l-2 6H7Z"/></svg>Latch</div></header><main><section><h1>Switch<br><em>sling</em></h1><div class="stage"><svg class="art" viewBox="0 0 900 710" role="img" aria-label="Switch sling with wide adjustable strap, metal buckle and diagonal zipped pocket" xmlns="http://www.w3.org/2000/svg">
+@media(max-width:359px){ .sizes button { padding:7px } }
+.stock-tag {
+  display:none; position:absolute; z-index:2; right:5%; top:6%; padding:7px 12px;
+  background:#fff4ce; color:#291e16; box-shadow:1px 2px 6px #24160855;
+  font:bold clamp(13px,1.25vw,19px) var(--sp-body); transform:rotate(3deg)
+}
+.sold .stock-tag { display:block }
+.sold [data-action=add]:disabled { border:0; min-width:auto; min-height:28px; margin:6px 0; justify-content:start; padding:0; font-size:16px }
+.sold [data-action=add] svg { display:none }
+.sold #alternative { justify-content:center; font-weight:650; background:var(--sp-accent); color:var(--sp-on-accent); border-radius:5px; min-height:50px; font-size:17px; text-decoration:none }
+[data-action=add] { border-radius:5px }
+@media(max-width:870px){ .sold [data-action=add]:disabled{margin:3px 0} }
+</style>
+<body>
+<main>
+<section>
+  <div class="pocket">
+    <span class="stock-tag" aria-hidden="true">5 L Lake · Sold out</span>
+    <div class="logo"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" stroke="currentColor" stroke-width="0" fill="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h6l-5 13H1Zm10 0h5l-4 10h9l-2 6H7Z"/></svg>Latch</div>
+    <div id="inside" class="liner" aria-hidden="true">
+      <svg class="items" viewBox="0 0 485 180" fill="#fff8dd" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-label="Items that fit" role="img">
+<g transform="translate(28 24) rotate(8)"><rect width="66" height="116" rx="10" fill="currentColor"/><rect width="66" height="116" x="-4" y="-4" rx="10"/><path d="M18 5H40M18 102H40M9 54L35 28M19 58L31 46" fill="none"/></g>
+<g transform="translate(123 55) rotate(-9)"><rect width="103" height="71" rx="8" fill="currentColor"/><rect width="103" height="71" x="-3" y="-5" rx="8" fill="#f5cd62"/><path d="M8 7H91V55H8Z" fill="none" stroke-dasharray="4 6" stroke-width="2"/><rect x="69" y="18" width="34" height="24" rx="6"/><circle cx="80" cy="30" r="2"/></g>
+<g transform="translate(271 55)"><circle r="24" fill="none"/><g transform="translate(-14 21) rotate(20)"><path d="M-7 14a16 16 0 1 1 14 0V37L1 42L7 49V62H-7Z"/><circle cy="-5" r="4"/></g><g transform="translate(14 21) rotate(-21)"><path d="M-7 14a16 16 0 1 1 14 0V33L2 39L7 44V55H-7Z" fill="#f5cd62"/><circle cy="-5" r="4"/></g></g>
+<g class="camera" transform="translate(325 55) rotate(-7)"><rect width="120" height="81" rx="9"/><path d="M0 20H120V67H0Z" fill="#f5cd62"/><circle cx="66" cy="42" r="34"/><circle cx="66" cy="42" r="23" fill="currentColor"/><path d="M54 39Q56 31 64 30" stroke="white"/><path d="M10 0V-7H33V0M91 10H108"/></g></svg>
+    </div>
+    <div class="flap">
+      <div class="track">
+        <button type="button" id="zipper" aria-expanded="false" aria-controls="inside">
+          <span class="cord"><span class="tag">Open pocket</span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+  <aside>
+    <h1>Switch <em>sling</em></h1>
+    <div class="stage"><svg class="art" viewBox="0 0 900 710" role="img" aria-label="Switch sling with wide adjustable strap, metal buckle and diagonal zipped pocket" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <linearGradient id="strap" x2=".15" y2="1"><stop stop-color="#43423f"/><stop offset=".23" stop-color="#141413"/><stop offset=".56" stop-color="#393837"/><stop offset="1" stop-color="#111110"/></linearGradient>
 <linearGradient id="chrome" x2=".28" y2="1"><stop stop-color="#636260"/><stop offset=".14" stop-color="#fffefa"/><stop offset=".3" stop-color="#858682"/><stop offset=".59" stop-color="#e6e5df"/><stop offset=".7" stop-color="#a1a19d"/><stop offset="1" stop-color="#555554"/></linearGradient>
@@ -39,7 +232,7 @@ article [aria-pressed=true] { background:var(--sp-surface); color:var(--sp-ink);
 <pattern id="rib" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(29)"><path d="M1 0v4" stroke="white" opacity=".13"/><path d="M3 0v4" stroke="black" opacity=".45"/></pattern>
 <pattern id="cloth" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h4M1 0v4" stroke="black" opacity=".15"/><path d="M2 3h2" stroke="white" opacity=".2"/></pattern>
 <filter id="blur" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="17"/></filter>
-<filter id="grain"><feTurbulence baseFrequency=".56" numOctaves="3" stitchTiles="stitch"/></filter>
+<filter id="grain"><feTurbulence baseFrequency=".58" numOctaves="3" stitchTiles="stitch"/></filter>
 <path id="belt" d="M151 423C48 335 151 192 285 116S545 62 635 163S763 335 756 443"/>
 <path id="face" d="M171 379Q172 316 244 304Q473 271 677 302Q746 311 748 371L736 495Q727 579 650 593Q478 623 284 599Q203 591 190 531Z"/>
 <path id="zip" d="M192 503Q459 449 737 353"/>
@@ -69,44 +262,101 @@ article [aria-pressed=true] { background:var(--sp-surface); color:var(--sp-ink);
 <use href="#face" fill="url(#cloth)" opacity=".61"/>
 <use href="#face" filter="url(#grain)" opacity=".19" style="mix-blend-mode:soft-light"/>
 <use href="#face" fill="none" stroke="#ffd3af" stroke-width="19" stroke-dasharray="4 4" opacity=".38" style="stroke-width:2;transform:translate(12px,9px) scale(.974,.98);transform-origin:0 0"/>
+<path d="M190 474Q449 418 755 322" fill="none" stroke="#ffd6b9" opacity=".32" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M190 535Q471 474 755 379" fill="none" stroke="var(--dark)" opacity=".65" stroke-width="2" stroke-dasharray="6 4"/>
 <g fill="none"><use href="#zip" stroke="var(--dark)" stroke-width="40" opacity=".48"/><use href="#zip" stroke="#171514" stroke-width="29"/><use href="#zip" stroke="#353331" stroke-width="12"/><use href="#zip" stroke="#0b0a09" stroke-dasharray="2 2" stroke-width="12"/><use href="#zip" stroke="#ddd" opacity=".4" stroke-dasharray="2 2" stroke-width="2"/></g>
 </g>
 <g transform="translate(667 376) rotate(-19)"><rect width="39" height="26" y="-13" rx="7" fill="#111" stroke="#57534e" stroke-width="3"/><path d="M17 0L1 45H-13L10 0Z" fill="#302f2d" stroke="#111" stroke-width="4"/><path d="M-5 39Q-36 90 -21 113Q-10 117 -5 39" fill="none" stroke="#181715" stroke-width="9"/><rect x="-29" y="92" width="23" height="31" rx="5" fill="#242321"/></g>
 <g transform="translate(160 320) rotate(14)"><rect x="-10" y="-12" width="21" height="35" rx="5" fill="#111"/><path d="M0 0Q-18 108 0 109Q10 109 0 0" fill="none" stroke="#242321" stroke-width="8"/><rect x="-12" y="89" width="20" height="31" rx="4" fill="#171717"/></g>
-<g transform="translate(570 501) rotate(-5)"><rect width="110" height="48" rx="2" fill="#1a1917"/><rect x="4" y="4" width="102" height="40" fill="none" stroke="#595753" stroke-dasharray="3 2"/><text x="55" y="34" text-anchor="middle" font-family="Arial" font-size="29" font-weight="900" font-style="italic" letter-spacing="-2" fill="#fffbe9">Latch</text></g>
+<g transform="translate(570 501) rotate(-5)"><rect width="110" height="48" rx="2" fill="#1a1917"/><rect x="4" y="4" width="102" height="40" fill="none" stroke="#595753" stroke-dasharray="3 2"/><path transform="translate(29 3) scale(2.15 1.8)" fill="#fffbe9" d="M3 4h6l-5 13H1Zm10 0h5l-4 10h9l-2 6H7Z"/></g>
 </g></svg>
-</div><aside><h2>What fits</h2><svg class="items" viewBox="0 0 240 300" fill="#fff8dd" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" aria-label="Items that fit" role="img">
-<g transform="translate(32 15) rotate(12)"><rect width="66" height="116" rx="10" fill="currentColor"/><rect width="66" height="116" x="-4" y="-4" rx="10"/><path d="M18 5H40M18 102H40M9 54L35 28M19 58L31 46" fill="none"/></g>
-<g transform="translate(111 83) rotate(-12)"><rect width="103" height="71" rx="8" fill="currentColor"/><rect width="103" height="71" x="-3" y="-5" rx="8" fill="#f5cd62"/><path d="M8 7H91V55H8Z" fill="none" stroke-dasharray="4 6" stroke-width="2"/><rect x="69" y="18" width="34" height="24" rx="6"/><circle cx="80" cy="30" r="2"/></g>
-<g transform="translate(58 181)"><circle r="24" fill="none"/><g transform="translate(-14 21) rotate(20)"><path d="M-7 14a16 16 0 1 1 14 0V37L1 42L7 49V62H-7Z"/><circle cy="-5" r="4"/></g><g transform="translate(14 21) rotate(-21)"><path d="M-7 14a16 16 0 1 1 14 0V33L2 39L7 44V55H-7Z" fill="#f5cd62"/><circle cy="-5" r="4"/></g></g>
-<g class="camera" transform="translate(107 185) rotate(-7)"><rect width="120" height="81" rx="9"/><path d="M0 20H120V67H0Z" fill="#f5cd62"/><circle cx="66" cy="42" r="34"/><circle cx="66" cy="42" r="23" fill="currentColor"/><path d="M54 39Q56 31 64 30" stroke="white"/><path d="M10 0V-7H33V0M91 10H108"/></g></svg><div id="fits"></div></aside></section><article><div class="sizes" role="group" aria-label="Size"><h2>Size</h2><button data-size="2"><strong>2 L</strong><span>Phone, wallet &amp; keys</span><em>$64</em></button><button data-size="5"><strong>5 L</strong><span>Also fits a compact camera</span><em>$86</em></button></div><div class="colors" role="group" aria-label="Color"><h2>Color</h2><button data-color="clay"><i></i>Clay</button><button data-color="lake"><i></i>Lake</button></div><div class="buy" aria-live="polite"><div class="summary"><span id="choice"></span><span id="stock"></span></div><button data-action="add"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7H20L21 21H3ZM8 9V6a4 4 0 0 1 8 0V9"/></svg><b>Add to bag</b> <span data-price>$64</span></button><div id="receipt" hidden><span></span><button data-action="undo">Undo</button></div></div></article></main>
+</div>
+    <h2>What fits</h2>
+    <p id="fits" aria-live="polite"></p>
+    <button id="pack" type="button">Pack a camera</button>
+  </aside>
+</section>
+<article>
+<div class="sizes" role="group" aria-label="Size"><h2>Size</h2>
+<button data-size="2"><strong>2 L</strong><span>Phone, wallet &amp; keys</span><em>$64</em></button>
+<button data-size="5"><strong>5 L</strong><span>Also fits a compact camera</span><em>$86</em></button></div>
+<div class="colors" role="group" aria-label="Color"><h2>Color</h2>
+<button data-color="clay"><i></i>Clay</button>
+<button data-color="lake"><i></i>Lake</button></div>
+<div class="buy" aria-live="polite"><div class="summary"><span id="choice"></span><span id="stock"></span></div><button data-sp-primary data-action="add"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7H20L21 21H3ZM8 9V6a4 4 0 0 1 8 0V9"/></svg><b>Add to bag</b> <span data-price>$64</span></button><button id="alternative" data-sp-primary type="button" hidden>Switch to 5 L Clay</button><div id="receipt" hidden><span></span><button data-action="undo">Undo</button></div></div></article></main>
 <script>
-const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],add=$('[data-action=add]'),undo=$('[data-action=undo]'),receipt=$('#receipt')
-let size='2',color='clay',item='',view=0
-function draw(){
- const large=size==='5',lake=color==='lake',sold=large&&lake,label=size+' L · '+(lake?'Lake':'Clay'),price=large?'$86':'$64'
- document.body.className=[large?'large':'',lake?'lake':'',sold?'sold':''].join(' ')
- for(let b of all('[data-color],[data-size]')) b.setAttribute('aria-pressed',b.dataset.color===color||b.dataset.size===size)
- $('[data-color=lake]').ariaLabel=large?'Lake, sold out':'Lake'
- $('[data-size="5"]').ariaLabel='5 L, also fits a compact camera, $86'+(lake?', sold out':'')
- $('#choice').textContent=label
- $('#stock').textContent=sold?'Sold out':'In stock'
- $('[data-price]').textContent=price
- add.disabled=sold||!!item
- add.querySelector('b').textContent=sold?'Sold out':item?(item===label?'Added to bag':'Undo to change'):'Add to bag'
- receipt.hidden=!item
- receipt.firstElementChild.textContent=item+' added to bag'
- $('.stage svg').setAttribute('aria-label',label+' Switch sling, '+(['wide adjustable strap, metal buckle and diagonal zipped pocket','metal buckle','diagonal zipped pocket'][view]))
- if($('#fits'))$('#fits').textContent=large?'Phone, wallet, keys and a compact camera':'Phone, wallet and keys'
+const one = (s) => document.querySelector(s);
+const all = (s) => [...document.querySelectorAll(s)];
+const add = one('[data-action=add]');
+const undo = one('[data-action=undo]');
+const receipt = one('#receipt');
+const alternative = one('#alternative');
+let size = '2', color = 'clay', item = '';
+function draw() {
+  const large = size === '5', lake = color === 'lake', sold = large && lake;
+  const label = size + ' L · ' + (lake ? 'Lake' : 'Clay');
+  document.body.className = [large ? 'large' : '', lake ? 'lake' : '', sold ? 'sold' : ''].join(' ');
+  for (const button of all('[data-color],[data-size]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.color === color || button.dataset.size === size));
+  }
+  one('[data-color=lake]').setAttribute('aria-label', large ? 'Lake, sold out in 5 L' : 'Lake');
+  one('[data-size="5"]').setAttribute('aria-label', '5 L, also fits a compact camera, $86' + (lake ? ', sold out in Lake' : ''));
+  one('.sizes h2').textContent = lake && !large ? 'Size · Lake is sold out in 5 L' : 'Size';
+  one('.colors h2').textContent = large && !lake ? 'Color · Lake sold out' : 'Color';
+  one('#choice').textContent = label;
+  one('#stock').textContent = sold ? 'Sold out' : 'In stock';
+  one('[data-price]').textContent = large ? '$86' : '$64';
+  add.disabled = sold || !!item;
+  add.querySelector('b').textContent = sold ? 'Sold out' : item ? (item === label ? 'Added to bag' : 'Undo to change') : 'Add to bag';
+  alternative.hidden = !sold || !!item;
+  receipt.hidden = !item;
+  receipt.firstElementChild.textContent = item + ' added to bag';
+  one('.art').setAttribute('aria-label', label + ' Switch sling, ' + 'wide adjustable strap, metal buckle and diagonal zipped pocket');
+  if (one('#pack')) {
+    one('#pack').textContent = large ? 'Leave the camera' : 'Pack a camera';
+    one('#pack').setAttribute('aria-label', large ? 'Leave the camera and choose 2 L for $64' : 'Pack a camera and choose 5 L for $86');
+    one('.items').setAttribute('aria-label',large ? 'Phone, wallet, keys and compact camera' : 'Phone, wallet and keys. Camera needs 5 L.');
+    one('#fits').textContent = large ? 'Phone, wallet, keys and a compact camera' : 'Phone, wallet and keys';
+  }
 }
-for(let b of all('[data-color],[data-size]'))b.onclick=()=>{size=b.dataset.size||size;color=b.dataset.color||color;draw()}
-add.onclick=()=>{if(item||size==='5'&&color==='lake')return;item=$('#choice').textContent;draw();undo.focus()}
-undo.onclick=()=>{item='';draw();(add.disabled?$('[data-size="2"]'):add).focus()}
-if($('#thumbs')){
-const boxes=['0 0 900 710','36 78 290 290','528 231 300 300']
-function show(n){view=(n+3)%3;$('.stage svg').setAttribute('viewBox',boxes[view]);$('.stage').classList.toggle('detail',view>0);all('#thumbs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===view));draw()}
-boxes.forEach((box,i)=>{let b=document.createElement('button');b.ariaLabel=['Full sling','Metal buckle','Diagonal zipped pocket'][i];b.innerHTML=$('.stage').innerHTML.replaceAll('id="','id="t'+i).replaceAll('url(#','url(#t'+i).replaceAll('href="#','href="#t'+i);b.querySelector('svg').setAttribute('viewBox',box);b.onclick=()=>show(i);$('#thumbs').append(b)})
-$('nav>button').onclick=()=>show(view-1);$('nav>button:last-child').onclick=()=>show(view+1);show(0)
+for (const button of all('[data-color],[data-size]')) {
+  button.onclick = () => {
+    size = button.dataset.size || size;
+    color = button.dataset.color || color;
+    if (button.dataset.size) openPocket(true);
+    draw();
+  };
 }
-draw()
-</script></body></html>
+alternative.onclick = () => {
+  color = 'clay';
+  draw();
+  one('[data-color=clay]').focus();
+};
+add.onclick = () => {
+  if (item || (size === '5' && color === 'lake')) return;
+  item = one('#choice').textContent;
+  draw();
+  undo.focus();
+};
+undo.onclick = () => {
+  item = '';
+  draw();
+  (add.disabled ? one('[data-size="2"]') : add).focus();
+};
+
+function openPocket(open) {
+  one('.pocket').classList.toggle('open', open);
+  one('#inside').setAttribute('aria-hidden', String(!open));
+  one('#zipper').setAttribute('aria-expanded', String(open));
+  one('.tag').textContent = open ? 'Close pocket' : 'Open pocket';
+}
+one('#zipper').onclick = () => openPocket(!one('.pocket').classList.contains('open'));
+one('#pack').onclick = () => {
+  openPocket(true);
+  size = size === '2' ? '5' : '2';
+  draw();
+};
+draw();
+</script>
+</body>
+</html>

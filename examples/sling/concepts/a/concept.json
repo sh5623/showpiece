@@ -10,7 +10,7 @@
     "density": "airy",
     "motionLevel": "M1"
   },
-  "wow": "Select the buckle or pocket thumbnail to inspect the webbing and zipper.",
+  "wow": "Switch from the full sling to a named close-up of its metal buckle or diagonal zip.",
   "references": [],
   "borrowed": "The brief singles out the metal buckle and diagonal zip.",
   "invented": "Cut detail views from the same adjustable illustration.",
@@ -25,7 +25,7 @@
   "colors": {
     "base": "#f3f2ed",
     "support": "#1c1c19",
-    "accent": "#1c1c19"
+    "accent": "#116bde"
   },
   "implementationRisk": {
     "assets": [],

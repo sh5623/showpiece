@@ -2,7 +2,7 @@
   "criteria": {
     "purpose": {
       "lead": "a",
-      "why": "It is the only concept with the waitlist form in the first view, next to a working picture of what the app shows. In B and C the form is below it."
+      "why": "A shows the form beside the firing chart on desktop and before the chart on phones. In B and C the form follows the demonstration."
     },
     "hierarchy": {
       "lead": [
@@ -22,7 +22,7 @@
   },
   "recommendation": {
     "concept": "a",
-    "because": "The brief wants a potter to understand Conelark within ten seconds and join the waitlist. A does both in the first view.",
+    "because": "A puts the product description and the waitlist form together at both preview widths. On phones, seeing the full firing chart requires scrolling.",
     "switchTo": [
       {
         "concept": "b",

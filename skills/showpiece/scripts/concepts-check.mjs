@@ -337,6 +337,7 @@ function column(c, all, embedded) {
     { class: 'c-head' },
     el('span', { class: [...c.label].length > 2 ? 'c-id long' : 'c-id' }, escapeHtml(c.label)),
     el('h2', { class: 'c-name' }, escapeHtml(d.name)),
+    el('button', { class: 'expand', type: 'button', 'aria-label': 'Enlarge ' + title }, 'Enlarge'),
     embedded ? el('button', { class: 'pick', type: 'button', 'data-id': c.label, 'data-move': d.axes.wowType, 'aria-haspopup': 'dialog' }, 'Pick ', ids([c.label]))
       : el('a', { class: 'open', href: src, target: '_blank', rel: 'noopener' }, 'Open full size ↗'),
   );
@@ -344,7 +345,6 @@ function column(c, all, embedded) {
     'div',
     { class: 'preview' },
     el('iframe', { ...(embedded ? { srcdoc: embedded, sandbox: 'allow-scripts allow-forms' } : { src }), title, loading: 'lazy' }),
-    el('button', { class: 'expand', type: 'button', 'aria-label': 'Enlarge ' + title }, 'Enlarge'),
   );
 
   const motion = get(d, 'axes.motionLevel');

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file: blob:">
+<title>showpiece · Compare states</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#17261f;--muted:#56615b;--rule:#cdd3ca;--paper:#f5f6f1}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:1800px;margin:auto;padding:14px clamp(14px,3vw,56px)}
+header,.bar,nav,.caption,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--rule);padding-bottom:10px}
+header strong{font-size:20px;letter-spacing:-.04em}header span{margin-right:auto;color:var(--muted)}
+h1{font-size:clamp(26px,2.5vw,36px);line-height:1.06;letter-spacing:-.045em;font-weight:640;margin:12px 0;overflow-wrap:anywhere}
+button,select,.attach{appearance:auto;color:inherit;cursor:pointer;font:inherit;border:1px solid var(--rule);background:white;padding:9px 13px;border-radius:8px;max-width:100%}
+button:hover,.attach:hover{border-color:var(--muted)}button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+:focus-visible,.attach:focus-within{outline:3px solid #257553;outline-offset:3px}
+.attach input{width:1px;height:1px;clip-path:inset(50%);position:absolute}
+.bar{justify-content:space-between}nav{gap:6px}
+p{color:var(--muted);margin:9px 0;overflow-wrap:anywhere}
+#now{font-weight:640;color:var(--ink)}
+@media(min-width:1050px){h1{float:left;margin:18px 0}.bar{justify-content:end;padding-top:13px}#scope{clear:both;padding-top:4px}}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(var(--count),minmax(0,1fr));align-items:start;margin:16px 0}
+figure{margin:0;min-width:0}
+.caption{justify-content:space-between;align-items:baseline;margin:0 0 10px;font-weight:650;overflow-wrap:anywhere}
+.caption span{font-weight:400;color:var(--muted);font-size:13px}
+img{display:block;max-width:100%;max-height:clamp(370px,calc(100svh - 332px),1080px);margin:auto;box-shadow:0 0 0 1px var(--rule)}
+figure a{display:block;background:#e6e9e1;cursor:zoom-in}
+small{display:block;margin:10px 0;overflow-wrap:anywhere;font-size:14px;color:#86501e}
+.warn{color:#953622;font-weight:600}
+footer{border-top:1px solid var(--rule);padding-top:18px;color:var(--muted)}
+@media(max-width:950px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:690px){.grid{grid-template-columns:1fr}button,.attach,select{font-size:14px;padding:10px}.row{width:100%}main{padding-block:16px}img{max-height:none}}
+</style>
+</head>
+<body>
+<main>
+<header><strong>showpiece</strong><span>Private review</span>
+<label class="attach">Compare a local image<input id="file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<button hidden id="remove">Remove image</button></header>
+<h1>Compare the same moment</h1>
+<div class="bar"><select aria-label="Scenario" id="scenario"></select><div class="row" id="widths"></div></div>
+<p id="scope"></p>
+<details id="issues" hidden><summary></summary><div class="row"></div></details>
+<nav aria-label="Moment"></nav>
+<p id="now" aria-live="polite"></p>
+<section class="grid" aria-label="Viewports"></section>
+<footer>Open any image at full size. Where does your eye land? Can you see what changed and how to go back?
+<p>Check every direction on its own. Cues suggest where to look. Captures cannot establish quality or verify a later build. A local reference stays in this tab until removed or reloaded.</p></footer>
+</main>
+<script type="application/json" id="data">{{data}}</script>
+<script>
+const $ = (selector) => document.querySelector(selector);
+const data = JSON.parse($('#data').textContent);
+const menu = $('#scenario');
+const grid = $('.grid');
+const sizes = [...new Set(data.runs.map((r) => r.width))];
+let width = sizes[0], moment = 0, image = '';
+const element = (tag, text) => {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  return node;
+};
+function buttons(target, entries, value, change) {
+  target.replaceChildren(...entries.map(([key, text]) => {
+    const node = element('button', text);
+    node.setAttribute('aria-pressed', String(key === value));
+    node.onclick = () => {
+      change(key);
+      draw();
+      target.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    };
+    return node;
+  }));
+}
+function plate(label, status, src) {
+  const figure = element('figure');
+  const cap = element('figcaption', label);
+  cap.className = 'caption';
+  cap.append(element('span',status));
+  figure.append(cap);
+  if (src) {
+    const link = element('a');
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.href = src;
+    const img = element('img');
+    img.alt = label + ' · ' + $('#now').textContent;
+    img.src = src;
+    link.append(img);
+    figure.append(link);
+  } else figure.append(element('p','No capture at this step.'));
+  grid.append(figure);
+  return figure;
+}
+function draw() {
+  const group = menu.selectedIndex;
+  const views = data.groups[group].views;
+  const view = views[moment];
+  const runs = data.runs.filter((r) => r.group === group && r.width === width);
+  buttons($('#widths'), sizes.map((w) => [w,w+' px']), width, (key) => width = key);
+  buttons($('nav'), views.map((v,i) => [i, i ? 'Step ' + v.position : 'Opening']), moment, (key) => moment = key);
+  const description = view.title + (view.targets.length ? ' · Check ' + view.targets.join(', ') : '');
+  $('#now').textContent = view.labels.length ? (moment ? 'Expected · ' : 'Opening view · ') + view.labels.join(' · ') : description;
+  $('#now').title = description;
+  grid.replaceChildren();
+  grid.style.setProperty('--count', runs.length + (image ? 1 : 0));
+  for (const r of runs) {
+    const frame = r.frames.find((f) => f.position === view.position);
+    const figure = plate(r.id.toUpperCase(), r.width + ' × ' + r.height, frame?.file);
+    if (r.status !== 'matched') {
+      const warning = element('p','Scenario ' + r.status + (r.step ? ' at step ' + r.step : '') +
+        ' · ' + (r.reason || r.check + ' expected ' + JSON.stringify(r.expected) + ', observed ' + JSON.stringify(r.actual)));
+      warning.className = 'warn';
+      figure.append(warning);
+    }
+    for (const cue of frame?.cues || []) figure.append(element('small',cue));
+  }
+  if (image) plate('Reference','Local image',image);
+}
+data.groups.forEach((group) => menu.add(new Option(group.name)));
+function jump(run, frame, label) {
+  const button = element('button', run.id.toUpperCase() + ' · ' + run.width + ' · ' + run.name + ' · ' + label);
+  button.onclick = () => {
+    menu.selectedIndex = run.group;
+    width = run.width;
+    moment = Math.max(0, data.groups[run.group].views.findIndex(v => v.position === frame?.position));
+    draw();
+    $('#issues').open = false;
+    $('nav [aria-pressed=true]').focus();
+  };
+  $('#issues .row').append(button);
+}
+for (const run of data.runs) {
+  if (run.status !== 'matched') jump(run, run.frames.at(-1), run.status);
+  for (const frame of run.frames) {
+    if (frame.cues.length) jump(run, frame, frame.cues[0]);
+  }
+}
+const count = $('#issues .row').childElementCount;
+$('#issues').hidden = !count;
+$('#issues summary').textContent = 'Review flagged states (' + count + ')';
+$('#scope').textContent = data.interactive ? 'Each scenario starts fresh. Step numbers mark the first check after an action.' : 'No behavior plan. Only the opening view was captured.';
+menu.onchange = () => { moment = 0; draw(); };
+function clearImage() {
+  if (image) URL.revokeObjectURL(image);
+  image = '';
+  $('#file').value = '';
+  $('#remove').hidden = true;
+}
+$('#file').onchange = () => {
+  const file = $('#file').files[0];
+  if (!file || !['image/png','image/jpeg','image/webp'].includes(file.type)) return;
+  clearImage();
+  image = URL.createObjectURL(file);
+  $('#remove').hidden = false;
+  draw();
+};
+$('#remove').onclick = () => { clearImage(); draw(); };
+draw();
+</script>
+</body>
+</html>

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runBehavior } from '../skills/showpiece/scripts/behavior.mjs';
 import { materialize } from '../skills/showpiece/scripts/mix.mjs';
+import { proof } from '../skills/showpiece/scripts/proof.mjs';
 import { explain } from '../skills/showpiece/scripts/lib/browser.mjs';
 
 const root = mkdtempSync(join(tmpdir(), 'showpiece-sling-'));
@@ -18,6 +19,9 @@ async function check(status, page) {
 }
 try {
   cpSync(fileURLToPath(new URL('../examples/sling/', import.meta.url)), root, { recursive: true });
+  const review = await proof(root);
+  console.log('Compare states', pathToFileURL(review.file).href);
+  if (review.runs.some((run) => run.status !== 'matched')) throw new Error('Inspect the proposed designs before recording.');
   materialize(root, JSON.parse(read('selection.json')));
   console.log('Board', url('concepts/index.html'));
   console.log('Selection', url('chosen/index.html'));

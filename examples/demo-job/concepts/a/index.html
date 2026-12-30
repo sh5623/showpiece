@@ -124,9 +124,9 @@
     .top nav { display: none; }
     .copy { display: contents; }
     h1 { order: 1; margin: 0; }
-    .panel { order: 2; }
-    .lede { order: 3; }
-    .join { order: 4; margin-top: 0; }
+    .lede { order: 2; }
+    .join { order: 3; margin-top: 0; }
+    .panel { order: 4; }
     .facts { order: 5; margin-top: 0; }
   }
   @media (max-width: 640px) {
@@ -178,7 +178,7 @@
         <label for="email">Join the waitlist</label>
         <div class="row">
           <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="join-hint">
-          <button class="btn" type="submit">Join</button>
+          <button class="btn" type="submit" data-sp-primary>Join</button>
         </div>
         <p class="hint" id="join-hint">US$149 with probe and clip. One email when it ships in February 2027.</p>
       </form>

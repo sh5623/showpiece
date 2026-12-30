@@ -5,6 +5,7 @@
 _TODO_
 
 ## Adopted
+<!-- For the closest task, note the state and widths you saw, the information that survived the narrow layout and one limitation for this project. Name the source of evidence. -->
 <!-- One "### <name>" card per reference you adopt, with these fields: Name, link, date collected; From; Signature; Principle; Structure; Type; Color; Motion; In our product. The scout stage says what goes in each. Never paste others' code, fonts or captures. -->
 _TODO_
 

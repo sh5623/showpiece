@@ -81,7 +81,26 @@ function missingFacts(expected) {
   return [...missing].map((text) => ({ issue: 'check-first-view', text }));
 }
 
-export async function preview(job, { offline = false, expected = [] } = {}) {
+// Check the actual element. A header link bearing the form's label is a different promise.
+function inspectIds(ids) {
+  const findings = [];
+  for (const id of ids) {
+    const matches = document.querySelectorAll('#' + CSS.escape(id));
+    const el = matches[0];
+    let reason;
+    if (matches.length !== 1) reason = matches.length ? 'duplicate' : 'missing';
+    else {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height || !el.checkVisibility({opacityProperty:true,visibilityProperty:true})) reason = 'hidden';
+      else if (r.top < 0 || r.left < 0 || r.bottom > innerHeight || r.right > innerWidth) reason = 'outside viewport';
+      else if (!el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2))) reason = 'center covered';
+    }
+    if (reason) findings.push({ issue: 'check-first-element', id, reason });
+  }
+  return findings;
+}
+
+export async function preview(job, { offline = false, expected = [], ids = [] } = {}) {
   const root = join(job, 'concepts');
   const dirs = (await readdir(root, { withFileTypes: true }))
     .filter((e) => e.isDirectory() && !e.name.startsWith('.')).map((e) => e.name).sort();
@@ -115,6 +134,7 @@ export async function preview(job, { offline = false, expected = [] } = {}) {
           await page.screenshot({ path: file, animations: 'disabled', timeout: 10000 });
           const findings = await page.evaluate(inspectGraphics);
           if (expected.length) findings.push(...await page.evaluate(missingFacts, expected));
+          if (ids.length) findings.push(...await page.evaluate(inspectIds, ids));
           if (external.size) findings.push({ issue: 'offline-request', counts: Object.fromEntries(external) });
           results.push({ id, width, height, file, findings, errors });
         } finally {
@@ -131,20 +151,22 @@ export async function preview(job, { offline = false, expected = [] } = {}) {
 if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const expected = [];
+  const ids = [];
   let job, offline = false, invalid = false;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === '--offline' && !offline) offline = true;
     else if (arg === '--expect' && args[i + 1]?.trim() && !args[i + 1].startsWith('--')) expected.push(args[++i]);
+    else if (arg === '--expect-id' && args[i + 1]?.trim() && !args[i + 1].startsWith('--')) ids.push(args[++i]);
     else if (arg.startsWith('--') || job) invalid = true;
     else job = arg;
   }
   if (!job || invalid) {
-    process.stderr.write('usage: node preview.mjs <jobDir> [--offline] [--expect <text> ...]\n');
+    process.stderr.write('usage: node preview.mjs <jobDir> [--offline] [--expect <text> ...] [--expect-id <id> ...]\n');
     process.exitCode = 2;
   } else {
     try {
-      const results = await preview(resolve(job), { offline, expected });
+      const results = await preview(resolve(job), { offline, expected, ids });
       process.stdout.write(JSON.stringify(results, null, 2) + '\n');
     } catch (err) {
       process.stderr.write(explain(err) + '\n');

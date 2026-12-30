@@ -6,18 +6,18 @@
     },
     "hierarchy": {
       "lead": "a",
-      "why": "On desktop the full configuration sits alongside the sling. On phones full-width size rows keep each description on one line."
+      "why": "On desktop the full configuration sits alongside the sling. On phones the price aligns with the description in each size row."
     },
     "brand": {
       "lead": "b",
-      "why": "The drawn packing list and italic title give the Switch a distinctive silhouette on the page."
+      "why": "The zipper opens the whole scene. The fabric changes with the chosen color and the packing list with the size."
     },
     "buildRisk": {
       "lead": [
         "a",
         "b"
       ],
-      "why": "Both use inline illustrations with estimated proportions. Neither requires external assets."
+      "why": "Both use original inline illustrations. Confirm the weave, scale and pocket capacity with the maker before launch."
     }
   },
   "recommendation": {
@@ -26,7 +26,7 @@
     "switchTo": [
       {
         "concept": "b",
-        "when": "Seeing the camera appear matters more than hardware close-ups."
+        "when": "opening the pocket and comparing what fits matter more than inspecting the buckle."
       }
     ]
   }

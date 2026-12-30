@@ -11,6 +11,10 @@ Start from what the user wants visitors to do. Make the design decision tangible
 
 New concepts share [live design roles](references/live-mix.md) so the user can try type and color changes without restarting the screen. For interactive work, describe key outcomes in [a behavior plan](references/behavior.md) before the pick. Record the confirmed concept, then replay the same plan against the implementation.
 
+Before recommending a design, [compare the same moment](references/compare-states.md) across candidates. Use a relevant shipped page or the strongest local example to challenge the weakest direction. Check the changed and recovery states at phone width.
+
+For a creative critique or current design references, start with [an unscored first look](references/art-direction.md). Give a clear opinion about the work before applying the checklist. Distinguish published projects from forecasts.
+
 ## Pick a path
 
 Read the request and look at the project, then pick one path.

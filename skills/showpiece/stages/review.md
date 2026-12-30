@@ -22,6 +22,8 @@ Then read, in the job folder:
 
 ## Capture
 
+Compare the implementation at the same changed and recovery states as the approved concept. Use the [private captures](../references/compare-states.md) when they still match the selection. If the user mixed designs, inspect the actual approved mix. Check the result at the point of interaction before scrolling elsewhere.
+
 For a job with a recorded selection, run [behavior replay](../references/behavior.md) against the current local implementation before taking the final captures. Repeat after fixes. A recorded baseline is only the reference. Only a fresh `preserved` report verifies covered behavior. Treat `different` as a defect and `unverified` as an open check. A review without a behavior plan must not claim behavior preservation.
 
 Start the project's dev server. Check that the project's `.gitignore` has `.showpiece/*/captures/`, and add it if not. Then capture every screen listed under `Screens` in `BRIEF.md`, and each state from `Required states` that has its own address, such as a route or a query parameter that loads sample data for it. Run the script once per screen from the project's root folder, so that it uses the project's Playwright, with the round number in the folder name:
@@ -73,7 +75,7 @@ Each finding is a common pattern the build brought in that the chosen concept di
 
 ### 3. Pass check
 
-A reviewer who did not build the screens answers the 12 questions in [pass-check.md](../library/pass-check.md) from the captures. Fill in [reviewer-prompt.md](../references/reviewer-prompt.md) and hand it over.
+A reviewer who did not build the screens gives an unscored first impression before answering the 12 questions in [pass-check.md](../library/pass-check.md) from the captures. Fill in [reviewer-prompt.md](../references/reviewer-prompt.md) and hand it over. Keep this first reading in the critique even when the technical review is clean. In a separate editorial pass, compare it with the [designer or jury commentary](../references/art-direction.md) available from scouting. Do not prime the fresh reviewer with a favorite or a trend.
 
 - When you can start a separate agent with a fresh context, give it the prompt with only the captures, `BRIEF.md`, `DIRECTION.md` and the chosen concept. Never give it the conversation, the code or your notes on how the screens were built.
 - When you cannot, run a separate pass yourself: put the build aside, read only the captures and those three documents, and answer as the prompt asks.
@@ -147,7 +149,7 @@ When the job folder has no `REVIEW.md` yet, copy the [REVIEW template](../templa
 | Measurements | The last round's result for each screen: every check that is not `pass`, with its value, its threshold and its reason. Name the report files. |
 | Pattern scan | The command with its `--accepted` list, then each finding with its file and line, and whether it was removed or why it stays. |
 | Pass check | Each question with its answer and evidence, the extra question under 9, and the count, for example "9 Yes of 10 answered, 2 N/A". |
-| Critique | Each question that is not `pass`, with its answer, its evidence and what was done: fixed, open, or accepted with the line of `DIRECTION.md` that records it. No score. |
+| Critique | Lead with the reviewer’s first impression and the observation most likely to change the work. Then include each question that is not `pass`, with its answer, its evidence and what was done: fixed, open, or accepted with the line of `DIRECTION.md` that records it. No score. |
 | Fidelity to chosen concept | Signature move, type, color and layout: kept or drifted, and what was done about each drift. The heading ratio measured on the build next to the one recorded for the chosen concept. |
 | Licenses | Build recorded these. Check each line against what the code loads now (`package.json`, font links, icon imports), add anything missing, and flag a license whose conditions the project does not meet yet. |
 | Not verified | Every check that did not run, and why. Each pass check answer that was N/A because the captures could not show it. What only a real device shows, such as the iOS address bar and low power mode. |

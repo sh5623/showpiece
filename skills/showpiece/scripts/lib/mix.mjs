@@ -38,6 +38,40 @@ export function mixedSource(html, type, palette) {
 function receiver(presets) {
   const root = document.documentElement;
   const send = (data) => parent.postMessage(data, '*');
+  // Compare the rendered action with its panel. Token pairs alone miss an inverted panel.
+  // Only opaque, solid fills support this check. Images and blends still need visual review.
+  function weakAction() {
+    const buttons = document.querySelectorAll('[data-sp-primary]:not(:disabled)');
+    if (!buttons.length) return false;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return false;
+    const luminance = (color) => {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b, alpha] = ctx.getImageData(0, 0, 1, 1).data;
+      if (alpha !== 255) return null;
+      const linear = (c) => c < 11 ? c / 3294.6 : ((c / 255 + .055) / 1.055) ** 2.4;
+      return .2126 * linear(r) + .7152 * linear(g) + .0722 * linear(b);
+    };
+    const low = (a, b, min) => a !== null && b !== null && (Math.max(a,b) + .05) / (Math.min(a,b) + .05) < min;
+    for (const button of buttons) {
+      const style = getComputedStyle(button);
+      if (!button.getClientRects().length || style.backgroundImage !== 'none') continue;
+      const fill = luminance(style.backgroundColor);
+      if (low(fill, luminance(style.color), 4.5)) return true;
+      for (let node = button.parentElement; node; node = node.parentElement) {
+        const panel = getComputedStyle(node);
+        if (panel.backgroundImage !== 'none') break;
+        if (panel.backgroundColor === 'rgba(0, 0, 0, 0)') continue;
+        if (low(fill, luminance(panel.backgroundColor), 3)) return true;
+        break;
+      }
+    }
+    return false;
+  }
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) send({ kind: 'sp-close' });
   });
@@ -52,12 +86,25 @@ function receiver(presets) {
       root.style.setProperty('--sp-' + role, value);
     }
     latest = m.seq;
-    requestAnimationFrame(() => {
+    requestAnimationFrame(async () => {
       if (latest !== m.seq) return;
+      // A color transition's first frame may pair the old fill with the new label.
+      const transitions = new Set();
+      for (const el of document.querySelectorAll('[data-sp-primary]')) {
+        for (let node = el; node; node = node.parentElement) {
+          for (const a of node.getAnimations()) {
+            if (['color','background-color'].includes(a.transitionProperty)) transitions.add(a.finished);
+          }
+        }
+      }
+      if (transitions.size) {
+        await Promise.race([Promise.allSettled(transitions), new Promise(done => setTimeout(done, 800))]);
+        if (latest !== m.seq) return;
+      }
       const applied = Object.entries(values).every(([role, value]) =>
         getComputedStyle(root).getPropertyValue('--sp-' + role).trim() === value &&
         CSS.supports(['heading', 'body'].includes(role) ? 'font-family' : 'color', value));
-      send({ kind: 'sp-preview', seq: m.seq, applied, overflow: root.scrollWidth > root.clientWidth + 1 });
+      send({ kind: 'sp-preview', seq: m.seq, applied, weak: weakAction(), overflow: root.scrollWidth > root.clientWidth + 1 });
     });
   });
   send({ kind: 'sp-ready' });

@@ -85,7 +85,7 @@ async function act(page, step) {
   else await el.press(step.key);
 }
 
-async function runScenario(browser, url, [width, height], scenario, references) {
+export async function runScenario(browser, url, [width, height], scenario, references, capture) {
   const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'reduce',
     serviceWorkers: 'block', acceptDownloads: false, offline: url.protocol === 'file:' });
   const result = { name: scenario.name, width, height, completed: 0, step: 0 };
@@ -116,13 +116,22 @@ async function runScenario(browser, url, [width, height], scenario, references) 
     if (url.protocol !== 'file:' && references.has(fingerprint(await response.body()))) {
       return { ...result, status: 'unverified', reason: 'The server returned a copy of a reference page' };
     }
+    const snapshot = async (position) => {
+      reason = 'Could not capture this state';
+      await capture(page, position);
+    };
+    if (capture && !scenario.steps[0]?.expect) await snapshot(0);
     while (result.completed < scenario.steps.length) {
+      const position = result.completed;
       const step = scenario.steps[result.completed];
       result.step = result.completed + 1;
       result.target = step.expect ?? step.click ?? step.select ?? step.fill ?? step.press;
       reason = 'Target missing, ambiguous, hidden or not actionable';
       let difference;
-      if (step.expect) difference = await checkState(page, scenario.steps, result);
+      if (step.expect) {
+        difference = await checkState(page, scenario.steps, result);
+        if (capture) await snapshot(position === 0 ? 0 : position + 1);
+      }
       else {
         await act(page, step);
         result.completed++;

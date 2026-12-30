@@ -163,6 +163,96 @@ browserTest('a preview accepts preset indices from its parent only and respects 
   assert.equal(await page.locator('.original').isDisabled(), true);
 });
 
+browserTest('detail views and capacity changes keep the sold-out alternative and Undo reachable', async (t, page) => {
+  const root = sample(t);
+  for (const id of ['a', 'b']) {
+    await page.goto(pathToFileURL(join(root, 'concepts', id, 'index.html')).href);
+    for (const width of [390, 320, 768, 1440]) {
+      await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 });
+      await page.locator('[data-size="2"]').click();
+      if (id === 'a') {
+        for (const label of ['Buckle', 'Front zip', 'Full sling']) {
+          const tab = page.getByRole('button', { name: label, exact: true });
+          await tab.press('Enter');
+          assert.equal(await tab.getAttribute('aria-pressed'), 'true');
+          assert.equal(await page.locator('.stage.detail').count(), label === 'Full sling' ? 0 : 1);
+        }
+      } else {
+        const zip = page.locator('#zipper');
+        const pocket = page.locator('#inside');
+        await zip.press('Enter');
+        assert.equal(await pocket.getAttribute('aria-hidden'), 'true');
+        await zip.press('Space');
+        assert.equal(await zip.getAttribute('aria-expanded'), 'true');
+        assert.equal(await pocket.getAttribute('aria-hidden'), 'false');
+        assert.ok(await page.locator('.tag').evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+        }));
+      }
+      await page.locator('[data-color=lake]').click();
+      await page.locator(id === 'a' ? '[data-size="5"]' : '#pack').press('Enter');
+      assert.equal(await page.locator('#choice').innerText(), '5 L · Lake');
+      assert.ok(await page.locator('[data-action=add]').isDisabled());
+      const alternate = page.locator('#alternative');
+      if (width === 390) assert.ok(await alternate.evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight));
+      await alternate.press('Enter');
+      assert.equal(await page.locator('#choice').innerText(), '5 L · Clay');
+      assert.equal(await page.locator('[data-price]').innerText(), '$86');
+      assert.ok(await page.locator('[data-color=clay]').evaluate(el => el === document.activeElement));
+      await page.locator('[data-action=add]').click();
+      await page.locator('[data-action=undo]').press('Enter');
+      assert.ok(await page.locator('#receipt').isHidden());
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+  }
+});
+
+browserTest('the Korean festival poster is driven by the shortest actual break and reports simultaneous conflicts', async (t, page) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({width, height:844});
+    await page.goto(new URL('../examples/intermission/index.html', import.meta.url).href);
+    const choose = (id) => page.locator('[data-film=' + id + ']').press('Enter');
+    await choose('A');
+    await choose('C');
+    assert.equal(await page.locator('#minutes').innerText(), '5');
+    assert.match(await page.locator('#between').innerText(), /13:35.*13:40/);
+    await choose('B');
+    assert.match(await page.locator('#notice').innerText(), /구름 우편국.*15분.*스텝.*25분/);
+    assert.equal(await page.locator('[data-count]').innerText(), '2');
+    await choose('D');
+    await choose('E');
+    await page.locator('[data-action=mine]').click();
+    await choose('A');
+    assert.equal(await page.locator('#minutes').innerText(), '10');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    for (const id of ['C','D','E']) await choose(id);
+    assert.ok(await page.locator('#empty').isVisible());
+    assert.ok(await page.locator('.interval').isHidden());
+    await page.locator('#empty button').click();
+    assert.equal(await page.locator('article:visible').count(), 5);
+  }
+});
+
+browserTest('a disappearing action fill makes a mix request-only, even with readable button text', async (t,page) => {
+  const root = sample(t);
+  const source = join(root, 'concepts/a/index.html');
+  writeFileSync(source, read(source).replace('--sp-accent: #116bde;', '--sp-accent: #1c1c19;'));
+  await page.goto(pathToFileURL(refresh(root)).href);
+  const b = page.locator('.concept').last();
+  assert.ok(await b.locator('.expand').evaluate(el => el.getBoundingClientRect().bottom <= el.closest('article').querySelector('.preview').getBoundingClientRect().top));
+  await b.locator('.pick').click();
+  await ready(page);
+  await page.locator('#palette').selectOption('0');
+  await page.locator('.result[data-tone="warn"]').waitFor();
+  assert.match(await page.locator('.result').innerText(), /main action/);
+  assert.ok(await page.locator('.save').isDisabled());
+  await page.locator('#notes').fill('Keep the purchase action easy to find.');
+  assert.doesNotMatch(await page.locator('#message').inputValue(), /"revision"/);
+  await input(page, 'palette', 1);
+  assert.match(await page.locator('#message').inputValue(), /"revision"/);
+});
+
 browserTest('legacy cards remain request-only and cannot pretend to apply a style', async (t,page) => {
   const root = sample(t);
   const file=join(root, 'concepts/a/index.html');

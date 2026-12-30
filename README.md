@@ -14,7 +14,7 @@ Open the [Switch sling board](examples/sling/concepts/index.html) from this chec
 
 [![B with A’s typography and colors. The 5 L Lake bag still costs $86 and remains sold out.](docs/images/live-mix.png)](examples/sling/concepts/index.html)
 
-1. In **B**, choose **5 L** and **Lake**. Look for **$86**, **Sold out** and a disabled bag button.
+1. In **B**, open the zipper with a click, Enter or Space. Try **5 L** to pack a camera. Choose **Lake** and look for **$86**, **Sold out** and an available alternative.
 2. Click **Pick B**. Choose **A** for type and colors. Switch between **Original** and the mix, then try **Mobile**. The bag selection stays put.
 3. **Save HTML** exports the design at its starting state. **Copy reply** includes the choices your agent can reproduce exactly. Confirm the result before implementation.
 
@@ -26,7 +26,15 @@ node scripts/demo-replay.mjs
 
 [Author a mixable concept](skills/showpiece/references/live-mix.md) · [Choose interactions to replay](skills/showpiece/references/behavior.md) · [Example plan](examples/sling/behavior.json)
 
+Open **Compare states** from the command output. Switch to **390 px** and choose **Step 5**. Which design makes the sold-out choice and the way back obvious? Try **Step 13** to check the receipt and Undo. You can put a local reference image beside both designs. It stays in that tab.
+
+For your own job, run [the private comparison](skills/showpiece/references/compare-states.md) on trusted, self-contained concepts with sample data. Captures stay separate from the shareable board.
+
 Only declared typography and color roles travel between designs. Older boards can still draft requests. Replay covers the written scenarios on trusted local fixtures at two widths. Missing evidence leaves a check unverified.
+
+### What should someone remember?
+
+In the [Korean film festival study](examples/intermission/index.html), add **구름 우편국** and **스텝**. The poster changes to show the five minutes between them. Try **강이 잠든 뒤** to see where the timings conflict. Both this study and the sling use the product itself to shape the interaction. See [how to critique a direction](skills/showpiece/references/art-direction.md).
 
 ## Try the demo
 

@@ -75,7 +75,7 @@ test('every CLI still runs when the skill folder is reached through a symlink', 
   assert.ok(pick.stdout.trim().length > 0);
 
   // These scripts print their usage and exit 2 when called with the wrong arguments. A silent 0 means the CLI never started.
-  for (const name of ['concepts-check.mjs', 'capture.mjs', 'measure.mjs', 'mix.mjs', 'behavior.mjs', 'preview.mjs']) {
+  for (const name of ['concepts-check.mjs', 'capture.mjs', 'measure.mjs', 'mix.mjs', 'behavior.mjs', 'preview.mjs', 'proof.mjs']) {
     const r = run(script(name), [], cwd);
     assert.equal(r.status, 2, `${name}: ${r.stdout}${r.stderr}`);
     assert.match(r.stderr, /usage:/, name);
