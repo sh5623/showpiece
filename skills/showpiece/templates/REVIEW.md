@@ -4,6 +4,10 @@
 <!-- Fill from the review step. -->
 _TODO_
 
+## Behavior replay
+<!-- Record the selection revision, matched, different and unverified flows by width and the report path. State when no baseline exists. -->
+_TODO_
+
 ## Measurements
 <!-- Fill from the review step. -->
 _TODO_

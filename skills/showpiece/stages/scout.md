@@ -20,6 +20,8 @@ Then:
 
 ## Decide what to look for
 
+If the user asks about current design or a particular year, use the [art direction notes](../references/art-direction.md). Pair work you can inspect with a designer's explanation or jury commentary where available. Attribute opinions, date the evidence and name a forecast as such. Keep the person's own taste in view.
+
 Do this before you open a link, a gallery or the site list. A reference found first gets fitted to the product afterwards; a need written first tells you which reference is worth keeping.
 
 1. From `Product verb`, `Screen purpose`, `Users and frequency` and `Screens` in `BRIEF.md`, name three design problems the primary screen has to solve.
@@ -53,6 +55,10 @@ Write search queries from the kind of product and screen, such as "court booking
 **Mix in another field on purpose.** Add a few sites from a different field whose screens are used the same way: a court-booking page next to a train timetable, a reading list next to a library catalogue. That is where the material for concepts that really differ comes from.
 
 ## Open each one
+
+When the user points to a saved gallery, use it to locate the product's own page. Prefer a comparable task and one adjacent field. Keep the private collection, account details, tracking links and captures out of public examples. A gallery feature shows curation. It does not establish popularity, conversion or usability.
+
+For the most relevant example, inspect the same decision at both widths when possible. In the existing card, record which evidence stays visible, which moves, and one part that would fail with this brief's content. Distinguish a rendered screen, a still and a text-only observation. Verify only safe, reversible interactions.
 
 **Never use a reference you have not opened.** A gallery thumbnail, a search snippet or a site you remember is not a reference.
 

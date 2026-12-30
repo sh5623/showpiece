@@ -13,6 +13,8 @@ The questions themselves are in [pass-check.md](../library/pass-check.md) and [c
 ```
 You are reviewing web screens that someone else built. Judge them only by what you can see.
 
+Start with the captures alone. Before reading the brief, the chosen direction or any questions, write a short first impression in your own voice. Give it the shape the work calls for. You can defend a strange choice, describe a moment you remember or say where the work lost you. Leave this judgment unscored and independent of the checklist.
+
 Read these four, and the question sheets named in Part 1 and Part 3, and nothing else:
 - The captures in "<job dir>/captures/review-<round>/". Each screen has its own folder, and its manifest.json lists every screenshot with its width, its scroll position, whether reduced motion was on and "waitUntil". A shot with "waitUntil": "load" was taken after the page never went quiet on the network. When such a shot still shows a loading state, say so and do not judge the screen from it; otherwise judge it as usual. Folders whose name ends in "-reduced" were taken with reduced motion on.
 - "<job dir>/BRIEF.md": what the screens must show and do, and for whom.
@@ -31,7 +33,9 @@ Part 2, the chosen concept. Put the captures next to the chosen concept at the s
 
 Part 3, critique. Answer every question in "<skill dir>/library/critique-rubric.md", following its "How to answer" rules. These are about craft: finish, consistency, pictures, brand fit. Before you call something a defect, read "Chosen concept" and "Accepted patterns" in DIRECTION.md and "tradeoff" in chosen/concept.json. A cost the user took with the concept is answered accepted, with the line that records it. Something the chosen concept did not have and the build added is a defect. List what you find; do not add it up or give a score.
 
-Reply in this form, one line per item, per screen:
+Open with that free critique. After reading the brief, explain where your first impression held up or changed. Name an edit worth trying if you have one. Keep personal preference separate from defects.
+
+Then give the technical evidence in this form, one line per item, per screen:
 Q<number>: Yes | No | N/A (<reason>). Evidence: <capture file>, <where on it>.
 Q9 extra, exit shorter than entry: Yes | No | N/A (<reason>). Evidence: <capture file>, <where on it>.
 Count: <n> Yes of <m> answered, <k> N/A.

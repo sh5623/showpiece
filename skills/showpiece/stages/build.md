@@ -60,6 +60,8 @@ Choose techniques and libraries from the tables in `library/`, and stay inside t
 
 ## Finish every screen and state
 
+When the job has `behavior.json`, keep its visible outcomes and stable target IDs in the implementation. Use synthetic data and a local test entry point. Preserve the baseline and plan. If an acceptance condition changes, ask for a revised choice before recording a new baseline.
+
 - Build every screen listed under `Screens` in `BRIEF.md`, following its still concept in `chosen/`. No screen should appear for the first time in the code.
 - Build every state listed under `Required states` in `BRIEF.md`: empty, loading, error, narrow width and any others it names. An error, an empty state or a disabled control says why and what to do next, as the UX principles in [motion-ux.md](../library/motion-ux.md) describe.
 - Only the primary screen has a signature move. The other screens stay quiet and reuse the direction's type, colors, spacing and layout principles.

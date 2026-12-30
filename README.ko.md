@@ -8,9 +8,37 @@
 
 [![같은 가마의 온도 변화를 실시간 차트, 기울어지는 숫자, 스크롤에 따라 바뀌는 화면으로 표현한 Conelark 시안 세 개와 각각의 장단점](docs/images/concept-board.png)](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html)
 
+## 실시간 조합과 동작 검증
+
+이 브랜치의 [가방 쇼핑 보드](examples/sling/concepts/index.html)를 로컬에서 열거나 GitHub에서 HTML 원본을 내려받으세요. 인터넷이 없어도 작동합니다. 아래 배포된 데모에서는 기존 요청 방식도 체험할 수 있습니다.
+
+[![B에 A의 글꼴과 색상을 적용해도 5 L Lake의 $86 가격과 품절 상태가 유지된 모습](docs/images/live-mix.png)](examples/sling/concepts/index.html)
+
+1. **B**에서 지퍼를 클릭하거나 Enter 또는 스페이스 키로 열어 보세요. **5 L**를 고르면 카메라가 들어갑니다. **Lake**를 선택하면 **$86**과 **Sold out**이 표시되고, 재고가 있는 색으로 바꿀 수 있습니다.
+2. **Pick B**를 누르고 글꼴과 색상에 각각 **A**를 골라 보세요. **Original**로 원안과 비교하거나 **Mobile**로 바꿔도 선택한 상품 상태는 그대로입니다.
+3. **Save HTML**로 저장한 디자인은 초기 상태에서 열립니다. **Copy reply**에는 에이전트가 똑같이 조합할 수 있는 선택 정보가 담깁니다. 구현 전에 조합 결과를 확인하세요.
+
+Playwright와 Chromium이 설치되어 있다면 저장소 루트에서 아래 명령을 실행해 보세요. 임시 폴더에 예제 선택안을 기록하고 별도로 만든 구현과 일부러 결함을 심은 사본을 차례로 검사합니다. 출력된 보고서를 열면 어느 단계에서 동작이 달라졌는지 볼 수 있습니다.
+
+```bash
+node scripts/demo-replay.mjs
+```
+
+[조합 가능한 시안 만들기](skills/showpiece/references/live-mix.md) · [검증할 동작 정하기](skills/showpiece/references/behavior.md) · [동작 명세 예시](examples/sling/behavior.json)
+
+출력된 **Compare states** 링크에서 **390 px**와 **Step 5**를 고르세요. 어느 쪽에서 품절 조건과 다른 색으로 바꾸는 방법을 쉽게 찾을 수 있나요? **Step 13**에서는 담은 상품과 취소 버튼을 확인하세요. 내 기기의 레퍼런스 이미지도 나란히 볼 수 있습니다. 그 이미지는 탭을 닫으면 사라집니다.
+
+내 프로젝트에서도 샘플 데이터를 넣은 독립 시안으로 [비공개 비교 화면](skills/showpiece/references/compare-states.md)을 만들 수 있습니다. 캡처는 공유용 보드와 별도로 저장합니다.
+
+시안에서 지정한 글꼴과 색상만 실시간으로 바꿀 수 있습니다. 기존 보드에서는 조합을 글로 요청할 수 있습니다. 동작 검증은 신뢰할 수 있는 로컬 테스트 화면에서 명세에 적은 시나리오를 두 가지 너비로 확인합니다. 근거가 부족한 항목은 미확인으로 남깁니다.
+
+### 무엇이 기억에 남을까요?
+
+[영화제 시안 ‘막간’](examples/intermission/index.html)에서 **구름 우편국**과 **스텝**을 담으면 두 영화 사이의 **5분**이 포스터의 주인공이 됩니다. **강이 잠든 뒤**를 추가하면 어떤 영화와 몇 분씩 겹치는지 볼 수 있습니다. 가방의 지퍼와 영화 사이의 시간처럼 제품이 가진 특징에서 출발하는 [디자인 비평 방법](skills/showpiece/references/art-direction.md)도 함께 살펴보세요.
+
 ## 데모 체험
 
-[브라우저에서 바로 체험](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html)하거나 [HTML 파일 하나를 내려받아](https://github.com/sh5623/showpiece/releases/latest/download/showpiece.html) 열어 보세요. 에이전트나 서버가 없어도 됩니다. 웹 폰트를 불러올 때는 인터넷 연결이 필요합니다. [데모 소스 보기](examples/demo-job/concepts/index.html)
+[브라우저에서 바로 체험](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html)하거나 [HTML 파일 하나를 내려받아](https://github.com/sh5623/showpiece/releases/latest/download/showpiece.html) 열어 보세요. 에이전트나 서버가 없어도 됩니다. 웹 폰트를 불러올 때는 인터넷 연결이 필요합니다. [현재 브랜치의 데모 소스 보기](examples/demo-job/concepts/index.html)
 
 1. **A**에서 **Stall**을 누르면 가마 온도가 예정보다 느리게 오르는 모습이 보입니다.
 2. **B**를 확대해 온도 슬라이더를 움직여 보세요. **C**에서는 화면 안을 스크롤하면 밤새 가마의 온도가 어떻게 변했는지 볼 수 있습니다.

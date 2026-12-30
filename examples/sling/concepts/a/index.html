@@ -1,0 +1,269 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Switch sling — Latch</title><style id="showpiece-theme">
+:root {
+  --sp-heading: Arial, sans-serif;
+  --sp-body: Arial, sans-serif;
+  --sp-bg: #f3f2ed;
+  --sp-ink: #1c1c19;
+  --sp-surface: #ffffff;
+  --sp-accent: #116bde;
+  --sp-on-accent: #ffffff;
+}
+</style>
+<style>
+* { box-sizing:border-box }
+body {
+  margin:0; color:var(--sp-ink); background:var(--sp-bg); font:16px/1.32 var(--sp-body);
+  --line:color-mix(in oklab,currentColor 23%,transparent);
+  --hi:#f37b48; --mid:#c44823; --low:#a73515; --dark:#691906;
+}
+body.lake { --hi:#477db6; --mid:#1b4979; --low:#113361; --dark:#051c39 }
+h1,h2,p { margin:0 }
+h1,h2,.logo { font-family:var(--sp-heading) }
+button {
+  min-height:44px; min-width:44px; touch-action:manipulation;
+  border:0; background:none; font:inherit; color:inherit; cursor:pointer;
+  display:flex; justify-content:center; align-items:center; gap:10px;
+}
+button:disabled { cursor:default }
+button:focus-visible { outline:3px solid #1a8fe6; outline-offset:3px }
+[hidden] { display:none !important }
+.logo { display:flex; align-items:center; gap:7px; letter-spacing:-.065em }
+.art { width:100%; height:100%; display:block }
+.object { transform-origin:450px 355px }
+.sizes,.colors { display:grid; gap:9px; grid-template-columns:1fr 1fr }
+article h2 { grid-column:1/-1; font:600 15px/1.3 var(--sp-body) }
+.sizes button { display:grid; grid-template-columns:1fr auto; text-align:left }
+.sizes span { grid-column:1/-1; line-height:1.28 }
+.sizes em { grid-area:1/2; font-style:normal; font-variant-numeric:tabular-nums }
+.sizes strong { font-family:var(--sp-heading) }
+.colors i { flex:none; display:block; width:24px; height:24px; border-radius:50%; background:#bb4522; border:1px solid #0001 }
+[data-color=lake] i { background:#174572 }
+.large [data-color=lake] i { background:linear-gradient(135deg,#174572 46%,white 46% 54%,#174572 54%) }
+.colors button[aria-pressed=true]::after { content:''; width:12px; height:6px; border:solid; border-width:0 0 2px 2px; transform:translateY(-2px) rotate(-45deg) }
+.summary,#receipt { display:flex; justify-content:space-between; align-items:center; font-size:15px; gap:8px }
+#stock { display:flex; align-items:center; gap:7px }
+#stock::before { content:''; display:block; width:8px; height:8px; background:#42835a; border-radius:50% }
+.sold #stock::before { background:#ed6b31 }
+[data-action=add] { width:100%; min-height:58px; font-size:18px; font-weight:650; background:var(--sp-accent); color:var(--sp-on-accent); margin-top:12px }
+[data-action=add]:disabled { background:transparent; color:inherit; border:1px solid currentColor }
+#receipt { line-height:1.25; min-height:48px }
+[data-action=undo] { font-weight:650; text-decoration:underline; text-underline-offset:4px }
+#alternative { width:100%; padding:0; justify-content:start; gap:6px; font-size:15px; text-decoration:underline; text-underline-offset:4px }
+#alternative::after { content:'→' }
+@media(hover:hover) {
+  button:not(:disabled):hover { box-shadow:inset 0 0 0 2px currentColor }
+  [data-action=add]:not(:disabled):hover { filter:brightness(1.12) }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .object { transition:transform .26s cubic-bezier(.2,.8,.18,1) }
+  .large .camera { animation:unpack .32s ease-out }
+  @keyframes unpack { from { opacity:0; translate:-30px -10px } }
+}
+@media(max-width:375px) {
+  .sizes span,.summary,#receipt,#alternative { font-size:14px }
+  .colors button { gap:6px }
+}
+
+body { background:var(--sp-surface) }
+main { display:grid; grid-template-columns:58% 42%; min-height:100svh }
+header { position:absolute; left:3vw; top:32px; z-index:1 }
+.logo { font-size:38px; line-height:1; font-weight:800; font-style:italic }
+section {
+  display:grid; grid-template-rows:minmax(445px,1fr) auto; position:relative;
+  background:radial-gradient(ellipse at 40% 25%,var(--sp-bg),color-mix(in srgb,var(--sp-bg),#373931 10%)); padding:9vh 0 4vh;
+}
+.stage { position:relative; min-height:0 }
+.art { position:absolute }
+.object { transform:rotate(-11deg) scale(.92) }
+.large .object { transform:rotate(-11deg) scale(1,1.045) }
+.detail .object { transform:none; transition:none }
+.detail .shadow { display:none }
+.detail .art { width:90%; height:88%; inset:6% 5% }
+nav { display:flex; flex-wrap:wrap; gap:3px; padding:4px; background:var(--sp-surface); align-self:end; justify-self:center; border-radius:30px }
+nav button { border-radius:26px; padding:0 18px; font-size:15px; font-weight:560 }
+nav [aria-pressed=true] { background:var(--sp-ink); color:var(--sp-surface) }
+nav button:focus-visible { outline-color:var(--sp-accent); box-shadow:inset 0 0 0 2px var(--sp-on-accent) }
+article { width:min(78%,465px); margin:auto; padding:32px 0 }
+h1 { font-size:clamp(41px,4.5vw,76px); letter-spacing:-.059em; line-height:1.05; margin-bottom:12px }
+.description { max-width:34ch; font-size:17px; line-height:1.5 }
+.sizes,.colors,.buy { margin-top:28px }
+.sizes { gap:0 }
+.sizes h2 { margin-bottom:9px }
+.sizes button {
+  grid-column:1/-1; grid-template-columns:20px 1fr auto; gap:3px 15px;
+  padding:17px 0; border-top:1px solid var(--line);
+}
+.sizes button:last-child { border-bottom:1px solid var(--line) }
+.sizes strong { font-size:21px; letter-spacing:-.04em }
+.sizes em { grid-area:1/3/3; font-weight:bold; font-size:18px }
+.sizes span { grid-column:2; font-size:15px }
+.sizes button::before { content:''; border:1px solid var(--line); border-radius:50%; width:18px; height:18px; grid-row:1/3 }
+.sizes button[aria-pressed=true]::before { background:var(--sp-ink); box-shadow:inset 0 0 0 4px var(--sp-surface); border-color:var(--sp-ink) }
+.colors button { border:1px solid var(--line); border-radius:7px; min-height:54px; padding:8px 15px; justify-content:start }
+.colors button[aria-pressed=true] { box-shadow:inset 0 0 0 1px currentColor; border-color:currentColor }
+.colors button::after { margin-left:auto }
+[data-action=add]:enabled { background:var(--sp-ink); color:var(--sp-surface) }
+[data-action=add] { border-radius:7px; padding:0 21px }
+[data-price] { margin-left:auto }
+.buy { min-height:147px }
+@media(max-width:1050px) {
+  main { grid-template-columns:52% 48% }
+  article { width:88% }
+}
+@media(max-width:760px) {
+  main { display:block }
+  header { left:5%; top:16px }
+  .logo { font-size:26px; gap:4px }
+  .logo svg { width:24px; height:24px }
+  section { height:clamp(272px,39svh,420px); grid-template-rows:minmax(0,1fr) auto; padding:16px 0 11px }
+  .stage { width:100% }
+  .detail .art { width:78%; inset:6% 11% }
+  nav { padding:2px }
+  nav button { font-size:14px; padding:0 15px }
+  article { padding:15px 0 0; width:90% }
+  h1 { font-size:38px; margin-bottom:5px }
+  .description { font-size:16px; line-height:1.3; max-width:100% }
+  .sizes,.colors,.buy { margin-top:15px }
+  .sizes button { padding:10px 0; gap:1px 10px }
+  .sizes strong,.sizes em { font-size:17px }
+  .sizes span { font-size:14px }
+  .colors button { min-height:48px; padding:6px 10px }
+  [data-action=add] { min-height:52px; margin-top:10px }
+  .buy { min-height:136px }
+  #alternative { font-size:16px }
+}
+
+.sold [data-action=add]:disabled { border:0; min-height:30px; font-size:16px; margin:4px 0; padding:0 }
+.sold [data-action=add] svg { display:none }
+.sold #alternative { background:var(--sp-ink); color:var(--sp-surface); border-radius:7px; justify-content:center; font-weight:bold; text-decoration:none; min-height:50px }
+</style><body><header><div class="logo"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" stroke="currentColor" stroke-width="0" fill="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h6l-5 13H1Zm10 0h5l-4 10h9l-2 6H7Z"/></svg>Latch</div></header><main><section><div class="stage"><svg class="art" viewBox="0 0 900 710" role="img" aria-label="Switch sling with wide adjustable strap, metal buckle and diagonal zipped pocket" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="strap" x2=".15" y2="1"><stop stop-color="#43423f"/><stop offset=".23" stop-color="#141413"/><stop offset=".56" stop-color="#393837"/><stop offset="1" stop-color="#111110"/></linearGradient>
+<linearGradient id="chrome" x2=".28" y2="1"><stop stop-color="#636260"/><stop offset=".14" stop-color="#fffefa"/><stop offset=".3" stop-color="#858682"/><stop offset=".59" stop-color="#e6e5df"/><stop offset=".7" stop-color="#a1a19d"/><stop offset="1" stop-color="#555554"/></linearGradient>
+<linearGradient id="panel" x1=".25" x2=".55" y2="1"><stop stop-color="var(--hi)"/><stop offset=".44" stop-color="var(--mid)"/><stop offset=".87" stop-color="var(--low)"/><stop offset="1" stop-color="var(--dark)"/></linearGradient>
+<radialGradient id="shade" cx=".48" cy=".42" r=".58"><stop offset=".65" stop-opacity="0"/><stop offset=".93" stop-opacity=".16"/><stop offset="1" stop-opacity=".53"/></radialGradient>
+<pattern id="rib" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(29)"><path d="M1 0v4" stroke="white" opacity=".13"/><path d="M3 0v4" stroke="black" opacity=".45"/></pattern>
+<pattern id="cloth" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h4M1 0v4" stroke="black" opacity=".15"/><path d="M2 3h2" stroke="white" opacity=".2"/></pattern>
+<filter id="blur" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="17"/></filter>
+<filter id="grain"><feTurbulence baseFrequency=".58" numOctaves="3" stitchTiles="stitch"/></filter>
+<path id="belt" d="M151 423C48 335 151 192 285 116S545 62 635 163S763 335 756 443"/>
+<path id="face" d="M171 379Q172 316 244 304Q473 271 677 302Q746 311 748 371L736 495Q727 579 650 593Q478 623 284 599Q203 591 190 531Z"/>
+<path id="zip" d="M192 503Q459 449 737 353"/>
+<clipPath id="cut"><use href="#face"/></clipPath>
+</defs>
+<g class="shadow" filter="url(#blur)" fill="#391d11"><ellipse cx="458" cy="648" rx="275" ry="18" opacity=".22"/><ellipse cx="399" cy="643" rx="146" ry="9" opacity=".29"/></g>
+<g class="object">
+<g fill="none"><use href="#belt" stroke="#111" stroke-width="80"/><use href="#belt" stroke="url(#strap)" stroke-width="76"/><use href="#belt" stroke="url(#rib)" stroke-width="76"/><use href="#belt" stroke="#111" stroke-width="65" stroke-dasharray="2 6" opacity=".16"/></g>
+<g transform="translate(213 167) rotate(-37)">
+<rect x="-54" y="-48" width="112" height="100" rx="10" fill="#101010"/>
+<rect x="-55" y="-51" width="110" height="98" rx="10" fill="url(#chrome)" stroke="#484845" stroke-width="2"/>
+<rect x="-45" y="-40" width="90" height="76" rx="5" fill="#131313"/>
+<path d="M-75 -36H-21Q-15 -36 -15 -30V30H-75M75 -36H18V32H75" fill="#302f2d"/>
+<path d="M-75 -36H-16V30H-75M75 -36H18V32H75" fill="url(#rib)"/>
+<rect x="-17" y="-42" width="35" height="81" rx="5" fill="url(#chrome)"/><path d="M-10 4H9M-10 -2H9" stroke="#666"/>
+</g>
+<g transform="translate(654 182) rotate(50)"><rect x="-19" y="-49" width="48" height="98" rx="6" fill="#111"/><rect x="-22" y="-50" width="45" height="97" rx="6" fill="#323230" stroke="#080808" stroke-width="4"/><path d="M-34 -36H10V37H-34" fill="url(#rib)"/></g>
+<path d="M224 335L104 311Q83 314 90 344L128 440Q148 473 212 489M663 331L769 294Q796 281 800 315L801 392Q793 449 694 478" fill="var(--low)" stroke="var(--dark)" stroke-width="5"/>
+<path d="M104 323L141 431L187 465M782 305L776 396L741 432" fill="none" stroke="#ffdfbd" opacity=".5" stroke-dasharray="5 4" stroke-width="2"/>
+<path d="M148 364Q144 275 233 251Q436 213 658 252Q740 262 758 333L750 479Q740 594 650 608Q402 650 237 595Q166 571 159 473Z" fill="url(#panel)" stroke="var(--dark)" stroke-width="5"/>
+<path d="M153 371Q155 288 243 271Q473 230 669 273Q742 287 750 351" stroke="#231c19" stroke-width="17" fill="none"/>
+<path d="M153 371Q155 288 243 271Q473 230 669 273Q742 287 750 351" stroke="#726b64" stroke-width="5" stroke-dasharray="2 3" fill="none"/>
+<use href="#face" fill="url(#panel)" stroke="var(--dark)" stroke-width="6"/>
+<g clip-path="url(#cut)">
+<use href="#face" fill="url(#shade)"/>
+<path d="M191 366L350 316L209 368L235 375ZM710 535L571 580L681 556ZM220 575L284 546L263 574L385 591Z" opacity=".14" fill="var(--hi)"/>
+<use href="#face" fill="url(#cloth)" opacity=".61"/>
+<use href="#face" filter="url(#grain)" opacity=".19" style="mix-blend-mode:soft-light"/>
+<use href="#face" fill="none" stroke="#ffd3af" stroke-width="19" stroke-dasharray="4 4" opacity=".38" style="stroke-width:2;transform:translate(12px,9px) scale(.974,.98);transform-origin:0 0"/>
+<path d="M190 474Q449 418 755 322" fill="none" stroke="#ffd6b9" opacity=".32" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M190 535Q471 474 755 379" fill="none" stroke="var(--dark)" opacity=".65" stroke-width="2" stroke-dasharray="6 4"/>
+<g fill="none"><use href="#zip" stroke="var(--dark)" stroke-width="40" opacity=".48"/><use href="#zip" stroke="#171514" stroke-width="29"/><use href="#zip" stroke="#353331" stroke-width="12"/><use href="#zip" stroke="#0b0a09" stroke-dasharray="2 2" stroke-width="12"/><use href="#zip" stroke="#ddd" opacity=".4" stroke-dasharray="2 2" stroke-width="2"/></g>
+</g>
+<g transform="translate(667 376) rotate(-19)"><rect width="39" height="26" y="-13" rx="7" fill="#111" stroke="#57534e" stroke-width="3"/><path d="M17 0L1 45H-13L10 0Z" fill="#302f2d" stroke="#111" stroke-width="4"/><path d="M-5 39Q-36 90 -21 113Q-10 117 -5 39" fill="none" stroke="#181715" stroke-width="9"/><rect x="-29" y="92" width="23" height="31" rx="5" fill="#242321"/></g>
+<g transform="translate(160 320) rotate(14)"><rect x="-10" y="-12" width="21" height="35" rx="5" fill="#111"/><path d="M0 0Q-18 108 0 109Q10 109 0 0" fill="none" stroke="#242321" stroke-width="8"/><rect x="-12" y="89" width="20" height="31" rx="4" fill="#171717"/></g>
+<g transform="translate(570 501) rotate(-5)"><rect width="110" height="48" rx="2" fill="#1a1917"/><rect x="4" y="4" width="102" height="40" fill="none" stroke="#595753" stroke-dasharray="3 2"/><path transform="translate(29 3) scale(2.15 1.8)" fill="#fffbe9" d="M3 4h6l-5 13H1Zm10 0h5l-4 10h9l-2 6H7Z"/></g>
+</g></svg>
+</div><nav aria-label="Product views">
+  <button aria-pressed="true">Full sling</button>
+  <button aria-pressed="false">Buckle</button>
+  <button aria-pressed="false">Front zip</button>
+</nav>
+</section>
+<article>
+<h1>Switch sling</h1>
+<p class="description">Wide adjustable strap. Metal buckle. A diagonal zip keeps your essentials in reach.</p>
+<div class="sizes" role="group" aria-label="Size"><h2>Size</h2>
+<button data-size="2"><strong>2 L</strong><span>Phone, wallet &amp; keys</span><em>$64</em></button>
+<button data-size="5"><strong>5 L</strong><span>Also fits a compact camera</span><em>$86</em></button></div>
+<div class="colors" role="group" aria-label="Color"><h2>Color</h2>
+<button data-color="clay"><i></i>Clay</button>
+<button data-color="lake"><i></i>Lake</button></div>
+<div class="buy" aria-live="polite"><div class="summary"><span id="choice"></span><span id="stock"></span></div><button data-sp-primary data-action="add"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7H20L21 21H3ZM8 9V6a4 4 0 0 1 8 0V9"/></svg><b>Add to bag</b> <span data-price>$64</span></button><button id="alternative" data-sp-primary type="button" hidden>Switch to 5 L Clay</button><div id="receipt" hidden><span></span><button data-action="undo">Undo</button></div></div></article></main>
+<script>
+const one = (s) => document.querySelector(s);
+const all = (s) => [...document.querySelectorAll(s)];
+const add = one('[data-action=add]');
+const undo = one('[data-action=undo]');
+const receipt = one('#receipt');
+const alternative = one('#alternative');
+const views = ['Full sling', 'Metal buckle', 'Diagonal zipped pocket'];
+let size = '2', color = 'clay', item = '', view = 0;
+function draw() {
+  const large = size === '5', lake = color === 'lake', sold = large && lake;
+  const label = size + ' L · ' + (lake ? 'Lake' : 'Clay');
+  document.body.className = [large ? 'large' : '', lake ? 'lake' : '', sold ? 'sold' : ''].join(' ');
+  for (const button of all('[data-color],[data-size]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.color === color || button.dataset.size === size));
+  }
+  one('[data-color=lake]').setAttribute('aria-label', large ? 'Lake, sold out in 5 L' : 'Lake');
+  one('[data-size="5"]').setAttribute('aria-label', '5 L, also fits a compact camera, $86' + (lake ? ', sold out in Lake' : ''));
+  one('.sizes h2').textContent = lake && !large ? 'Size · Lake is sold out in 5 L' : 'Size';
+  one('.colors h2').textContent = large && !lake ? 'Color · Lake sold out' : 'Color';
+  one('#choice').textContent = label;
+  one('#stock').textContent = sold ? 'Sold out' : 'In stock';
+  one('[data-price]').textContent = large ? '$86' : '$64';
+  add.disabled = sold || !!item;
+  add.querySelector('b').textContent = sold ? 'Sold out' : item ? (item === label ? 'Added to bag' : 'Undo to change') : 'Add to bag';
+  alternative.hidden = !sold || !!item;
+  receipt.hidden = !item;
+  receipt.firstElementChild.textContent = item + ' added to bag';
+  one('.art').setAttribute('aria-label', label + ' Switch sling, ' + (view ? views[view] : 'wide adjustable strap, metal buckle and diagonal zipped pocket'));
+}
+for (const button of all('[data-color],[data-size]')) {
+  button.onclick = () => {
+    size = button.dataset.size || size;
+    color = button.dataset.color || color;
+    draw();
+  };
+}
+alternative.onclick = () => {
+  color = 'clay';
+  draw();
+  one('[data-color=clay]').focus();
+};
+add.onclick = () => {
+  if (item || (size === '5' && color === 'lake')) return;
+  item = one('#choice').textContent;
+  draw();
+  undo.focus();
+};
+undo.onclick = () => {
+  item = '';
+  draw();
+  (add.disabled ? one('[data-size="2"]') : add).focus();
+};
+
+const boxes = ['0 0 900 710', '80 42 268 244', '475 276 315 283'];
+all('nav button').forEach((button, index) => {
+  button.onclick = () => {
+    view = index;
+    one('.art').setAttribute('viewBox', boxes[view]);
+    one('.stage').classList.toggle('detail', view > 0);
+    all('nav button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === view)));
+    draw();
+  };
+});
+draw();
+</script>
+</body>
+</html>

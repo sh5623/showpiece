@@ -38,13 +38,15 @@ Make the signature move earn its space. In an operational screen, spend the larg
 
 For a product launch, distinguish what is being offered from what it depicts. Show the product itself in use in at least one direction when the brief allows. Let a sample demonstrate the real format or interaction and a specific, verifiable detail. In every direction, make the offer clear before asking for commitment. Keep the decision terms and action together. If art breaks the frame, let it cross empty space without obscuring letters or controls.
 
-For physical products, show scale or context without hiding the construction detail that helps someone choose. Label close-ups by the part they reveal. Check that annotations still point at the right feature when the image resizes.
+For physical products, show scale or context without hiding the construction detail that helps someone choose. If the options share a hero asset, change the viewpoint or the action it supports. Test whether the two scenes still have different reasons to exist with branding hidden. Label close-ups by the part they reveal. Check that annotations still point at the right feature when the image resizes.
 
 Sketch the narrow layout independently. Preserve the meaning of the graphic, not every detail. Reframe the important subject, move key labels into readable HTML when a diagram shrinks, and keep the consequence of an action near its control.
 
 When choices depend on each other, show the relationship **before** the user runs into a conflict. For example, a shared time scale can reveal overlap. If proportional blocks squeeze short entries on a phone, separate the scale from the readable list, or mark the conflicting entries directly. Keep the same information in both layouts. Verify the shortest entry, the longest label and the last choice together, without shrinking the text to make them fit.
 
 ## Six axes
+
+Before settling on the axes, [challenge each direction with a real task](../references/compare-states.md). Identify the strongest example you inspected and one advantage your own content can demonstrate. A reference that depends on unavailable imagery needs a different visual idea.
 
 Two concepts count as different only when they differ on most of these six axes. Describe each concept's value on each axis in a few words in its `concept.json`.
 
@@ -98,6 +100,8 @@ The [type atlas](../library/type-atlas.json) lists free fonts by mood. Each entr
 
 ## Draw the concepts
 
+Read [live mixing](../references/live-mix.md) before drawing. Put the shared roles in every new concept, keeping signature lettering and functional colors separate. For interactive jobs, write [the behavior plan](../references/behavior.md) from the brief's required states in the job folder before drawing. Give each concept the same stable targets. The board shows the scenario names. Its live indicator describes style application only.
+
 1. Give each concept a short id such as `a`, `b` and `c`, and draw it as `concepts/<id>/index.html` in the job folder. Design from the brief and the references. The pattern scan comes after the concepts exist, not while you draw.
 2. Copy the [concept.json template](../templates/concept.json) to `concepts/<id>/concept.json` and fill it:
 
@@ -146,10 +150,22 @@ For critical facts supplied as short literal text, add `--expect "value"` for ea
 
 Open the first-view captures in `captures/concepts/<id>/`. The JSON lists script errors, possible SVG cropping and labels rendered below 12 CSS pixels after scaling. Treat these as inspection cues. Preserve intentional bleeds, but repair clipped subjects and illegible information. Exit 0 means captures were made. On exit 3 (no browser) or 4 (render problem), inspect another way if possible and name any gaps. Check interaction separately.
 
+Before saying a form or control is in the opening view, use `--expect-id join` for an actual element such as `<form id="join">`. Repeat for other required IDs. A header link with identical wording does not establish that the form is visible. Inspect the captures for partial occlusion and qualify the comparison by width.
+
 1. Without scrolling or interacting, find the action and the facts needed to choose. Check the initial state, then try a change and its reversal. If the graphic contradicts the control or a key decision depends on guessing, revise the concept before comparing it. If the same illustration fits a neighboring service unchanged, replace it with evidence of this specific offering or give that space back to the task.
 2. On the phone, check the subject's edges, legibility of text inside graphics, and whether a visitor can see what just changed. Leave room for deliberate scrolling when the page calls for it.
 3. Review the weaker direction on its own. Can someone point to the evidence for their choice, tell what the action changes and recover if they change their mind? Repair the biggest omission before comparing. Keep a genuine trade-off. Missing information required by the brief is a defect.
 4. If you cannot render the page, disclose that gap. Base the comparison only on what you could check.
+
+## Compare changed states
+
+For an interactive job with a trusted, self-contained fixture and a browser, run the [private comparison](../references/compare-states.md) before recommending anything. It places the same scenario checkpoints next to each other.
+
+```
+node "<skill dir>/scripts/proof.mjs" "<job dir>"
+```
+
+Inspect the changed result, the blocked choice and the way back in every candidate. Resolve disagreements and repeat after fixes. Explain any unverified states. Record evidence in the existing comparison reasons. The comparison never replaces user approval or post-build replay.
 
 ## Scan for common patterns
 
@@ -166,6 +182,8 @@ node <skill dir>/scripts/slop-scan.mjs "<job dir>/concepts/<id>/" --json
 Write the distinct ids into each `commonPatterns`, or `[]` when the scan found none. Keep the patterns visible so the user can decide. If the scan cannot run, omit `commonPatterns`, disclose the missing check and show only a clearly labeled draft. Never substitute `[]` for a missing scan.
 
 ## Compare the concepts
+
+Take [a first look without the scorecard](../references/art-direction.md) before reading the comparison labels. Give room to a surprising preference, even if a different design has fewer defects. For a creative brief, try the strongest objection as an actual edit. Keep the version that serves the audience better. Explain the difference in the existing recommendation, in your own words.
 
 Do this after the scan and before the user sees anything. The distance rule made the concepts differ. The comparison says which one suits this brief, and why.
 
@@ -199,15 +217,16 @@ Do this after the scan and before the user sees anything. The distance rule made
 ## Show the board
 
 - Open the generated file for the user if possible, or link the file directly. It includes the job title, visible notes, reference names and the contents of each concept page. Check for sensitive content before sharing. Keep it local unless the user requests distribution.
-- Explain how to try each concept, what it gives up and any common patterns. The board starts with the trade-offs. **Show details** reveals the signature moves, colors, type, six axes, references, risks and scan findings. **Mobile** switches all previews to 390 px. **Enlarge** opens a larger instance.
-- Recommend one concept and say when you would change your mind. Wait for the user's own reply. They can type it directly or use **Pick** to draft a message, optionally mixing another concept's typography or colors, then paste it into chat. A click or a copied draft alone never counts as a decision.
+- Explain how to try each concept, what it gives up and any common patterns. The board starts with the trade-offs. **Show details** reveals the signature moves, colors, type, six axes, references, risks and scan findings. **Mobile** switches all previews to 390 px. **Enlarge** expands the same running preview.
+- Recommend one concept and say when you would change your mind. Explain how to try a state, use **Pick** to change typography or colors in place and compare with **Original**. If the board labels a selection request-only, explain that a redraw is required. Wait for the user's own reply. A click or a copied draft alone never counts as a decision.
 - If the user asked only for a board, stop here. A request to revise or mix concepts stays in this stage until the user confirms and asks to build.
 
 ## The user picks
 
 - The user picks in their own words. Keep their exact words: they go into `DIRECTION.md`.
 - For a mix such as "B with A's type", keep B's layout and signature move. By default, take A's display and body fonts for headings and body text. If B's signature uses lettering as the picture, keep its original typeface there. Follow the user's explicit changes over these defaults.
-- Redraw the mix once, straight into `chosen/` as `chosen/index.html` with a `chosen/concept.json` that describes the mix, with a `tradeoff` and an `implementationRisk` of its own. A mix can carry common patterns that neither concept's scan showed, so scan it the same way:
+- If the reply includes a live recipe, use [mix.mjs](../references/live-mix.md) to materialize the exact preview. Show it and get confirmation. Preserve the generated `chosen/index.html`. Recheck the fonts, cost, risks and pattern findings against the actual combination.
+- If no recipe is available or the request goes beyond the supported roles, redraw the mix once into `chosen/` as `chosen/index.html` with a `chosen/concept.json` that describes the mix, with a `tradeoff` and an `implementationRisk` of its own. A mix can carry common patterns that neither concept's scan showed, so scan it the same way:
 
   ```
   node <skill dir>/scripts/slop-scan.mjs "<job dir>/chosen/" --json
@@ -236,7 +255,7 @@ Use this when the job follows a direction that already exists: the Extend path, 
 
 Once the user has picked:
 
-1. Copy the chosen concept folder to `chosen/` in the job folder, so that it holds `chosen/index.html` and `chosen/concept.json`. For a mix, `chosen/` already holds the redrawn mix and its scanned `commonPatterns`.
+1. If the user picked a single design without a recipe, copy its folder to `chosen/` so it holds `chosen/index.html` and `chosen/concept.json`. Preserve an existing confirmed mix. When the job has `behavior.json`, [record the baseline](../references/behavior.md) against this approved copy before writing implementation code.
 2. Measure the heading ratio of the chosen concept, from the project's root folder:
 
    ```

@@ -1,0 +1,33 @@
+{
+  "criteria": {
+    "purpose": {
+      "lead": "a",
+      "why": "The gallery lets a rider inspect the strap and zip while both capacity descriptions remain available."
+    },
+    "hierarchy": {
+      "lead": "a",
+      "why": "On desktop the full configuration sits alongside the sling. On phones the price aligns with the description in each size row."
+    },
+    "brand": {
+      "lead": "b",
+      "why": "The zipper opens the whole scene. The fabric changes with the chosen color and the packing list with the size."
+    },
+    "buildRisk": {
+      "lead": [
+        "a",
+        "b"
+      ],
+      "why": "Both use original inline illustrations. Confirm the weave, scale and pocket capacity with the maker before launch."
+    }
+  },
+  "recommendation": {
+    "concept": "a",
+    "because": "Inspecting the sling and comparing both loads take place together.",
+    "switchTo": [
+      {
+        "concept": "b",
+        "when": "opening the pocket and comparing what fits matter more than inspecting the buckle."
+      }
+    ]
+  }
+}

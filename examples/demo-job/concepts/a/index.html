@@ -8,19 +8,34 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@75..100,100..700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@100..900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,200..800&amp;display=swap">
+<style id="showpiece-theme">
+  :root {
+    --sp-heading: "Martian Mono", ui-monospace, Menlo, monospace;
+    --sp-body: "IBM Plex Sans", system-ui, sans-serif;
+    --sp-bg: oklch(0.975 0.004 240);
+    --sp-ink: oklch(0.29 0.012 250);
+    --sp-surface: oklch(0.993 0.002 240);
+    --sp-accent: oklch(0.6 0.2 33);
+    --sp-on-accent: #110a04;
+  }
+</style>
 <style>
   :root {
-    --paper: oklch(0.975 0.004 240);
-    --sheet: oklch(0.993 0.002 240);
-    --ink: oklch(0.29 0.012 250);
-    --ink-2: oklch(0.46 0.012 250);
-    --rule: oklch(0.87 0.006 240);
-    --grid: oklch(0.935 0.006 240);
-    --grid-major: oklch(0.885 0.008 240);
-    --signal: oklch(0.6 0.2 33);
-    --signal-ink: oklch(0.5 0.17 33);
-    --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
-    --sans: "IBM Plex Sans", system-ui, sans-serif;
+    --paper: var(--sp-bg);
+    --sheet: var(--sp-surface);
+    --ink: var(--sp-ink);
+    --ink-2: color-mix(in oklch, var(--ink) 75%, var(--paper));
+    --rule: color-mix(in oklch, var(--ink) 22%, var(--paper));
+    --grid: color-mix(in oklch, var(--ink) 8%, var(--paper));
+    --grid-major: color-mix(in oklch, var(--ink) 18%, var(--paper));
+    --signal: var(--sp-accent);
+    --signal-ink: color-mix(in oklch, var(--ink) 90%, var(--paper));
+    --mono: var(--sp-heading);
+    --sans: var(--sp-body);
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -36,7 +51,7 @@
   .top nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
   .price { margin: 0 0 0 auto; font: 500 13px/1.2 var(--mono); color: var(--ink-2); }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: 4px; background: var(--ink); color: var(--sheet); font: 600 15px/1 var(--sans); text-decoration: none; cursor: pointer; transition: background-color 150ms ease-out; }
-  .btn:hover { background: oklch(0.2 0.012 250); }
+  .btn:hover { background: var(--signal); color: var(--sp-on-accent); }
   .rule { height: 1px; background: var(--rule); }
 
   .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; max-width: 1440px; margin: 0 auto; padding: 56px 40px 64px; align-items: start; min-height: calc(100vh - 77px); }
@@ -109,9 +124,9 @@
     .top nav { display: none; }
     .copy { display: contents; }
     h1 { order: 1; margin: 0; }
-    .panel { order: 2; }
-    .lede { order: 3; }
-    .join { order: 4; margin-top: 0; }
+    .lede { order: 2; }
+    .join { order: 3; margin-top: 0; }
+    .panel { order: 4; }
     .facts { order: 5; margin-top: 0; }
   }
   @media (max-width: 640px) {
@@ -163,7 +178,7 @@
         <label for="email">Join the waitlist</label>
         <div class="row">
           <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="join-hint">
-          <button class="btn" type="submit">Join</button>
+          <button class="btn" type="submit" data-sp-primary>Join</button>
         </div>
         <p class="hint" id="join-hint">US$149 with probe and clip. One email when it ships in February 2027.</p>
       </form>

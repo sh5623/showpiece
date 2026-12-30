@@ -1,0 +1,39 @@
+{
+  "id": "b",
+  "name": "Inside pocket",
+  "oneLiner": "Open the pocket and try packing a camera in the larger sling.",
+  "axes": {
+    "layout": "fabric close-up and packing demo over order strip",
+    "typeVoice": "italic serif",
+    "colorAnchor": "canvas and graphite",
+    "wowType": "product-demo",
+    "density": "medium",
+    "motionLevel": "M1"
+  },
+  "wow": "Open the diagonal zip to see what fits. Changing size reveals the larger load with the camera.",
+  "references": [],
+  "borrowed": "The camera is the difference between sizes in the brief.",
+  "invented": "Turn the front pocket into a working close-up of the weave and zip.",
+  "tradeoff": {
+    "gain": "The camera appears beside the other items as capacity increases.",
+    "cost": "The overall silhouette is smaller, and the buckle has no close-up."
+  },
+  "fonts": {
+    "display": "Georgia, serif",
+    "body": "system-ui, sans-serif"
+  },
+  "colors": {
+    "base": "#eee6d5",
+    "support": "#25241f",
+    "accent": "#ffda86"
+  },
+  "implementationRisk": {
+    "assets": [],
+    "approximations": [
+      "Illustrative proportions, fabric, pocket interior and finishes"
+    ]
+  },
+  "commonPatterns": [
+    "cream-terracotta"
+  ]
+}

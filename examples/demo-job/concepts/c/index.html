@@ -6,16 +6,31 @@
 <title>Conelark: long night</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@75..100,100..700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@100..900&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,200..800&amp;display=swap">
+<style id="showpiece-theme">
+  :root {
+    --sp-heading: "Gloock", Georgia, serif;
+    --sp-body: "Newsreader", Georgia, serif;
+    --sp-bg: oklch(0.16 0.012 45);
+    --sp-ink: oklch(0.93 0.02 80);
+    --sp-surface: oklch(0.23 0.016 45);
+    --sp-accent: oklch(0.95 0.06 95);
+    --sp-on-accent: #261c14;
+  }
+</style>
 <style>
   :root {
-    --soot: oklch(0.16 0.012 45);
+    --soot: var(--sp-bg);
     --ember: oklch(0.55 0.19 35);
-    --white-heat: oklch(0.95 0.06 95);
-    --pale: oklch(0.93 0.02 80);
-    --display: "Gloock", Georgia, serif;
-    --text: "Newsreader", Georgia, serif;
+    --white-heat: var(--sp-accent);
+    --pale: var(--sp-ink);
+    --display: var(--sp-heading);
+    --text: var(--sp-body);
     --fg: var(--pale);
   }
   * { box-sizing: border-box; }
@@ -57,7 +72,7 @@
   .still .t { margin: 0; font: 400 clamp(64px, 12vw, 160px)/0.95 var(--display); }
   .still p { margin: 8px 0 0; max-width: 30em; }
 
-  .after { padding: 112px 44px 120px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; }
+  .after { background: var(--sp-surface); padding: 112px 44px 120px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; }
   .after h2 { margin: 0 0 24px; font: 400 clamp(40px, 5vw, 76px)/1 var(--display); }
   .after p { max-width: 32em; margin: 0 0 16px; }
   .after dl { margin: 6px 0 0; display: grid; gap: 18px; }
@@ -69,8 +84,8 @@
   .join input { flex: 1; min-width: 0; min-height: 48px; padding: 0 2px; border: 0; border-bottom: 1.5px solid var(--pale); border-radius: 0; background: transparent; color: var(--pale); font: 19px var(--text); }
   .join input::placeholder { color: oklch(0.7 0.02 70); }
   .join input[aria-invalid="true"] { border-bottom-color: var(--ember); }
-  .join button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 2px; background: var(--white-heat); color: var(--soot); font: 600 17px var(--text); cursor: pointer; transition: background-color 150ms ease-out; }
-  .join button:hover { background: var(--pale); }
+  .join button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 2px; background: var(--white-heat); color: var(--sp-on-accent); font: 600 17px var(--text); cursor: pointer; transition: background-color 150ms ease-out; }
+  .join button:hover { background: var(--pale); color: var(--soot); }
   .join .hint { margin: 10px 0 0; font-size: 16px; opacity: 0.85; }
   .join .hint.error { color: oklch(0.75 0.15 40); opacity: 1; }
   .join .done { margin: 0; padding: 16px 0; border-top: 1.5px solid var(--white-heat); }
@@ -138,7 +153,7 @@
         <label for="email">Join the waitlist</label>
         <div class="row">
           <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="join-hint">
-          <button type="submit">Join</button>
+          <button type="submit" data-sp-primary>Join</button>
         </div>
         <p class="hint" id="join-hint">US$149 with probe and clip. One email when it ships in February 2027.</p>
       </form>
@@ -225,8 +240,8 @@
     const t = scene.from + (scene.to - scene.from) * Math.min(1, within * 1.15);
     const v = tempAt(t);
     const bg = glow(v);
-    stage.style.background = css(bg);
-    stage.style.setProperty('--fg', bg[0] > 0.62 ? 'oklch(0.2 0.03 45)' : 'oklch(0.93 0.02 80)');
+    stage.style.background = s === 0 ? "var(--soot)" : css(bg);
+    stage.style.setProperty('--fg', s === 0 ? 'var(--pale)' : bg[0] > 0.62 ? 'oklch(0.2 0.03 45)' : 'oklch(0.93 0.02 80)');
     $('temp').textContent = fmt(v) + '°';
     $('clock').textContent = clock(t);
     $('title').style.opacity = String(Math.max(0, 1 - p * SCENES.length * 1.6));

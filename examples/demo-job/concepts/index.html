@@ -40,11 +40,11 @@
   }
   * { box-sizing: border-box; }
   html { background: var(--bg); color: var(--ink); scrollbar-gutter: stable; }
-  html:has(dialog[open]) { overflow: hidden; }
+  html:has(.studio) { overflow: hidden; }
   body { margin: 0; font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
   a { color: inherit; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .page { max-width: 1680px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 48px) 80px; }
+  .page { max-width: min(1680px, calc(var(--columns) * 640px + 2 * clamp(16px, 3vw, 48px))); margin: 0 auto; padding: 24px clamp(16px, 3vw, 48px) 80px; }
   .top, .tools, .mast { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
   .top, .mast { justify-content: space-between; margin-bottom: 20px; }
   .mast { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
@@ -68,12 +68,11 @@
   .details:hover, .cancel:hover { background: var(--sunk); }
   .pick, .copy { color: var(--bg); border: 0; background: var(--ink); }
   .pick:hover, .copy:hover { background: var(--accent); color: var(--panel); }
-  .pick { margin-left: auto; flex-shrink: 0; max-width: 45%; overflow-wrap: anywhere; }
-  .reply { --pad: clamp(18px,4vw,28px); width: min(92vw, 520px); max-width: none; max-height: calc(100dvh - 36px); padding: 0; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow-wrap: anywhere; }
-  .reply[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .pick { flex-shrink: 0; max-width: 45%; overflow-wrap: anywhere; }
+  [hidden] { display:none !important; }
+  .reply { --pad: 20px; display:grid; grid-template-rows:minmax(0,1fr) auto; background:var(--panel); border-left:1px solid var(--line); overflow-wrap:anywhere; min-height:0; min-width:0; }
   .reply-main { padding: var(--pad) var(--pad) 10px; overflow: auto; overscroll-behavior: contain; }
-  .reply::backdrop { background: oklch(0.15 0.01 265 / 0.62); }
-  .reply h2 { margin: 0; font-size: 25px; letter-spacing: -.025em; }
+  .reply h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
   .reply p { margin: 8px 0; font-size: 14px; color: var(--muted); }
   .reply label { display: block; margin: 16px 0 6px; font-size: 14px; font-weight: 600; }
   .reply .type-note { font-size: 13px; margin-bottom: 0; }
@@ -97,17 +96,17 @@
     .cols { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 20px; }
     .concept { grid-row: auto; grid-template-rows: none; }
   }
-  .c-head { display: flex; align-items: center; gap: 12px; min-width: 0; margin-bottom: 14px; }
+  .c-head { display: flex; align-items: center; gap: 8px; flex-wrap:wrap; min-width: 0; margin-bottom: 14px; }
   .c-id { font: 300 40px/0.8 var(--sans); letter-spacing: -0.04em; text-transform: uppercase; }
   .c-id.long { font-size: 22px; line-height: 1; letter-spacing: 0; max-width: 25%; overflow-wrap: anywhere; }
-  .c-name { min-width: 0; margin: 0; font-size: 20px; font-weight: 660; letter-spacing: -0.012em; overflow-wrap: anywhere; }
-  .open { margin-left: auto; font-size: 13px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .c-name { flex:1 1 7ch; min-width: 0; margin: 0; font-size: 20px; font-weight: 660; letter-spacing: -0.012em; overflow-wrap: anywhere; }
+  .open { font-size: 13px; color: var(--muted); text-decoration: none; white-space: nowrap; }
   .open:hover { color: var(--ink); }
   .preview { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); }
   [data-view="mobile"] .cols .preview { aspect-ratio: 4 / 5; }
   .preview iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: #fff; transform-origin: 0 0; }
   [data-view="mobile"] .preview iframe { border-radius: 22px; box-shadow: 0 0 0 1px var(--line), 0 10px 30px oklch(0 0 0 / 0.14); }
-  .expand { position: absolute; right: 8px; bottom: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font: 500 12px/1 var(--sans); cursor: pointer; box-shadow: 0 1px 3px oklch(0 0 0 / 0.12); }
+  .expand { margin-left:auto; padding: 9px 11px; min-height:38px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font: 500 12px/1 var(--sans); cursor: pointer; box-shadow: 0 1px 3px oklch(0 0 0 / 0.12); }
   .sec { min-width: 0; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
   .sec > p + p { margin-top: 8px; }
   .lbl { margin: 0 0 10px; font: 500 11px/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
@@ -167,20 +166,54 @@
   .refs { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
   .refs li { display: grid; gap: 5px; font-size: 14px; line-height: 1.62; text-wrap: pretty; overflow-wrap: anywhere; }
   .ref { justify-self: start; padding: 5px 8px; border-radius: 6px; }
-  dialog.zoom { width: min(96vw, 1680px); max-width: none; height: 94vh; max-height: none; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); }
-  dialog.zoom::backdrop { background: oklch(0.15 0.01 265 / 0.62); }
-  .zbar { display: flex; align-items: center; gap: 16px; height: 50px; padding: 0 14px; border-bottom: 1px solid var(--line); }
-  .ztitle { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .zbar .zclose { margin-left: auto; }
-  .zbar a { margin-left: auto; font-size: 13px; color: var(--muted); }
-  .zbar button { flex: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunk); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
-  .zbar .zpick { margin-left: auto; color: var(--bg); background: var(--ink); }
-  .zpick:not([hidden]) + .zclose { margin-left: 0; }
-  .zoom .preview { height: calc(100% - 50px); aspect-ratio: auto; border: 0; border-radius: 0; }
+  /* Expand the original frame in place, even on browsers where moving it resets the page. */
+  .concept.studio { position:fixed; inset:0; z-index:10; padding:0; border:0; border-radius:0; background:var(--sunk); grid-template-rows:auto minmax(0,1fr); grid-template-columns:minmax(0,1fr) clamp(340px,28vw,440px); }
+  .studio.zoom { grid-template-columns:minmax(0,1fr); }
+  .studio > .sec, .studio > .c-head, .studio .expand { display:none; }
+  .studio > .preview { grid-area:2/1; aspect-ratio:auto !important; min-height:0; height:100%; width:100%; border:0; border-radius:0; }
+  .studio > .reply { grid-area:2/2; }
+  .studio .preview iframe { box-shadow:0 0 0 1px var(--edge); }
+  .zbar { grid-area:1/1/2/-1; display:flex; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel); }
+  .ztitle { font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:auto; }
+  .zbar button,.reset,.save { border:1px solid var(--line); min-height:38px; padding:7px 12px; border-radius:999px; background:var(--panel); color:var(--ink); font:550 13px/1.2 var(--sans); cursor:pointer; }
+  .zbar button { flex:none; }
+  .zbar .zpick,.zbar [aria-pressed="true"] { color:var(--panel); background:var(--ink); }
+  .zbar .zsize { display:flex; gap:4px; }
+  .reply .result { border-left:3px solid var(--accent); padding:7px 10px; margin:14px 0; background:var(--sunk); font-size:13px; }
+  .reply .result[data-tone="ok"] { border-color:var(--ok); color:var(--ok); }
+  .reply .result[data-tone="warn"] { background:var(--warn-bg); color:var(--warn-ink); border-color:currentColor; }
+  .reply .reset { float:right; min-height:32px; }
+  .reply .behavior { padding:12px; border-radius:9px; background:var(--sunk); font-size:14px; }
+  .reply .behavior ul { margin:5px 0 0; padding-inline-start:18px; }
+  .reply .behavior:has(ul:empty) { display:none; }
+  .mix .result { grid-column:1/-1; }
+  .reply .palette-note { margin-bottom:12px; }
+  .reply .tools { padding:12px; gap:6px; }
+  .reply .tools button { padding-inline:12px; }
+  button:disabled { opacity:.55; cursor:default; }
+  .reply .save { margin-right:auto; }
+  @media(max-width:820px) {
+    .concept.studio:not(.zoom) { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) minmax(0,46dvh); }
+    .studio > .reply { grid-area:3/1; border:0; border-top:1px solid var(--line); --pad:14px; }
+    .studio:not(.zoom) .ztitle { display:none; }
+    .studio:not(.zoom) .zclose { margin-left:auto; }
+    .reply h2 { font-size:18px; }
+    .reply .base-note { margin-block:4px; }
+    .zbar { padding:7px 9px; gap:5px; }
+    .zbar button, .reply .tools button { padding:7px 9px; font-size:12px; }
+    .zbar .zsize { gap:2px; }
+    .reply .mix { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:12px; }
+    .mix label { grid-row:1; margin:6px 0; }
+    .mix select { grid-row:2; min-width:0; padding:8px 3px; }
+    .mix > :is(.type-note,.palette-note) { grid-row:3; }
+    .reply .tools { padding:8px; }
+    .reply .cost { font-size:13px; }
+    .ztitle { font-size:12px; }
+  }
 </style>
 </head>
 <body>
-<main class="page">
+<main class="page" style="--columns:3">
 <div class="mast">
 <span class="brand"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 7 7 4v16l-6 3zM9 4l6-3v16l-6 3zM17 7l6-3v16l-6 3z"/></svg>showpiece</span>
 <a href="#comparison" class="jump">Comparison ↓</a>
@@ -188,7 +221,7 @@
 <header class="top">
 <div>
 <h1>Conelark</h1>
-<p class="lead ready-only">Pick a base design, then mix in type or colors and copy your reply.</p>
+<p class="lead ready-only">Pick a design. Try its controls, mix in type or colors, then share your choice.</p>
 <p class="lead draft-only">Draft preview. Run the final check with <code>--ready</code> before sharing.</p>
 <noscript>Enable JavaScript to try a design or draft a reply.</noscript>
 </div>
@@ -198,9 +231,82 @@
 </div>
 </header>
 <section class="cols" aria-label="Concepts side by side" style="--n: 3">
-<article class="concept" aria-label="a: Chart recorder"><header class="c-head"><span class="c-id">a</span><h2 class="c-name">Chart recorder</h2><button class="pick" type="button" data-id="a" data-move="product-demo" aria-haspopup="dialog">Pick <span class="id">a</span></button></header><div class="preview"><iframe srcdoc="&lt;!doctype html&gt;
+<article class="concept" aria-label="a: Chart recorder"><header class="c-head"><span class="c-id">a</span><h2 class="c-name">Chart recorder</h2><button class="expand" type="button" aria-label="Enlarge a: Chart recorder">Enlarge</button><button class="pick" type="button" data-id="a" data-move="product-demo" aria-haspopup="dialog">Pick <span class="id">a</span></button></header><div class="preview"><iframe srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
-&lt;head&gt;&lt;base href=&quot;about:srcdoc&quot;&gt;&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;form-action &#39;none&#39;&quot;&gt;
+&lt;head&gt;&lt;!--sp-frame-start--&gt;&lt;base href=&quot;about:srcdoc&quot;&gt;&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;form-action &#39;none&#39;&quot;&gt;&lt;script&gt;(function receiver(presets) {
+  const root = document.documentElement;
+  const send = (data) =&gt; parent.postMessage(data, &#39;*&#39;);
+  // Compare the rendered action with its panel. Token pairs alone miss an inverted panel.
+  // Only opaque, solid fills support this check. Images and blends still need visual review.
+  function weakAction() {
+    const buttons = document.querySelectorAll(&#39;[data-sp-primary]:not(:disabled)&#39;);
+    if (!buttons.length) return false;
+    const canvas = document.createElement(&#39;canvas&#39;);
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext(&#39;2d&#39;, { willReadFrequently: true });
+    if (!ctx) return false;
+    const luminance = (color) =&gt; {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b, alpha] = ctx.getImageData(0, 0, 1, 1).data;
+      if (alpha !== 255) return null;
+      const linear = (c) =&gt; c &lt; 11 ? c / 3294.6 : ((c / 255 + .055) / 1.055) ** 2.4;
+      return .2126 * linear(r) + .7152 * linear(g) + .0722 * linear(b);
+    };
+    const low = (a, b, min) =&gt; a !== null &amp;&amp; b !== null &amp;&amp; (Math.max(a,b) + .05) / (Math.min(a,b) + .05) &lt; min;
+    for (const button of buttons) {
+      const style = getComputedStyle(button);
+      if (!button.getClientRects().length || style.backgroundImage !== &#39;none&#39;) continue;
+      const fill = luminance(style.backgroundColor);
+      if (low(fill, luminance(style.color), 4.5)) return true;
+      for (let node = button.parentElement; node; node = node.parentElement) {
+        const panel = getComputedStyle(node);
+        if (panel.backgroundImage !== &#39;none&#39;) break;
+        if (panel.backgroundColor === &#39;rgba(0, 0, 0, 0)&#39;) continue;
+        if (low(fill, luminance(panel.backgroundColor), 3)) return true;
+        break;
+      }
+    }
+    return false;
+  }
+  window.addEventListener(&#39;keydown&#39;, (e) =&gt; {
+    if (e.key === &#39;Escape&#39; &amp;&amp; !e.defaultPrevented &amp;&amp; !document.querySelector(&#39;dialog[open]&#39;)) send({ kind: &#39;sp-close&#39; });
+  });
+  let latest;
+  window.addEventListener(&#39;message&#39;, (event) =&gt; {
+    const m = event.data;
+    if (event.source !== parent || m?.kind !== &#39;sp-change&#39;) return;
+    if (![m.type, m.palette].every((i) =&gt; Number.isInteger(i) &amp;&amp; presets[i])) return;
+    const { heading, body } = presets[m.type];
+    const values = { ...presets[m.palette], heading, body };
+    for (const [role, value] of Object.entries(values)) {
+      root.style.setProperty(&#39;--sp-&#39; + role, value);
+    }
+    latest = m.seq;
+    requestAnimationFrame(async () =&gt; {
+      if (latest !== m.seq) return;
+      // A color transition&#39;s first frame may pair the old fill with the new label.
+      const transitions = new Set();
+      for (const el of document.querySelectorAll(&#39;[data-sp-primary]&#39;)) {
+        for (let node = el; node; node = node.parentElement) {
+          for (const a of node.getAnimations()) {
+            if ([&#39;color&#39;,&#39;background-color&#39;].includes(a.transitionProperty)) transitions.add(a.finished);
+          }
+        }
+      }
+      if (transitions.size) {
+        await Promise.race([Promise.allSettled(transitions), new Promise(done =&gt; setTimeout(done, 800))]);
+        if (latest !== m.seq) return;
+      }
+      const applied = Object.entries(values).every(([role, value]) =&gt;
+        getComputedStyle(root).getPropertyValue(&#39;--sp-&#39; + role).trim() === value &amp;&amp;
+        CSS.supports([&#39;heading&#39;, &#39;body&#39;].includes(role) ? &#39;font-family&#39; : &#39;color&#39;, value));
+      send({ kind: &#39;sp-preview&#39;, seq: m.seq, applied, weak: weakAction(), overflow: root.scrollWidth &gt; root.clientWidth + 1 });
+    });
+  });
+  send({ kind: &#39;sp-ready&#39; });
+})([{&quot;heading&quot;:&quot;\&quot;Martian Mono\&quot;, ui-monospace, Menlo, monospace&quot;,&quot;body&quot;:&quot;\&quot;IBM Plex Sans\&quot;, system-ui, sans-serif&quot;,&quot;bg&quot;:&quot;oklch(0.975 0.004 240)&quot;,&quot;ink&quot;:&quot;oklch(0.29 0.012 250)&quot;,&quot;surface&quot;:&quot;oklch(0.993 0.002 240)&quot;,&quot;accent&quot;:&quot;oklch(0.6 0.2 33)&quot;,&quot;on-accent&quot;:&quot;#110a04&quot;},{&quot;heading&quot;:&quot;\&quot;Anton\&quot;, \&quot;Arial Narrow\&quot;, Impact, sans-serif&quot;,&quot;body&quot;:&quot;\&quot;Work Sans\&quot;, system-ui, sans-serif&quot;,&quot;bg&quot;:&quot;oklch(0.34 0.15 263)&quot;,&quot;ink&quot;:&quot;oklch(0.94 0.018 85)&quot;,&quot;surface&quot;:&quot;oklch(0.28 0.13 263)&quot;,&quot;accent&quot;:&quot;oklch(0.8 0.16 65)&quot;,&quot;on-accent&quot;:&quot;#17120d&quot;},{&quot;heading&quot;:&quot;\&quot;Gloock\&quot;, Georgia, serif&quot;,&quot;body&quot;:&quot;\&quot;Newsreader\&quot;, Georgia, serif&quot;,&quot;bg&quot;:&quot;oklch(0.16 0.012 45)&quot;,&quot;ink&quot;:&quot;oklch(0.93 0.02 80)&quot;,&quot;surface&quot;:&quot;oklch(0.23 0.016 45)&quot;,&quot;accent&quot;:&quot;oklch(0.95 0.06 95)&quot;,&quot;on-accent&quot;:&quot;#261c14&quot;}])&lt;/script&gt;&lt;!--sp-frame-end--&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
 &lt;title&gt;Conelark: chart recorder&lt;/title&gt;
@@ -208,19 +314,34 @@
 &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
 &lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&amp;amp;display=swap&quot;&gt;
 &lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@75..100,100..700&amp;amp;display=swap&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Anton&amp;amp;display=swap&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Work+Sans:wght@100..900&amp;amp;display=swap&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Gloock&amp;amp;display=swap&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,200..800&amp;amp;display=swap&quot;&gt;
+&lt;style id=&quot;showpiece-theme&quot;&gt;
+  :root {
+    --sp-heading: &quot;Martian Mono&quot;, ui-monospace, Menlo, monospace;
+    --sp-body: &quot;IBM Plex Sans&quot;, system-ui, sans-serif;
+    --sp-bg: oklch(0.975 0.004 240);
+    --sp-ink: oklch(0.29 0.012 250);
+    --sp-surface: oklch(0.993 0.002 240);
+    --sp-accent: oklch(0.6 0.2 33);
+    --sp-on-accent: #110a04;
+  }
+&lt;/style&gt;
 &lt;style&gt;
   :root {
-    --paper: oklch(0.975 0.004 240);
-    --sheet: oklch(0.993 0.002 240);
-    --ink: oklch(0.29 0.012 250);
-    --ink-2: oklch(0.46 0.012 250);
-    --rule: oklch(0.87 0.006 240);
-    --grid: oklch(0.935 0.006 240);
-    --grid-major: oklch(0.885 0.008 240);
-    --signal: oklch(0.6 0.2 33);
-    --signal-ink: oklch(0.5 0.17 33);
-    --mono: &quot;Martian Mono&quot;, ui-monospace, &quot;SF Mono&quot;, Menlo, monospace;
-    --sans: &quot;IBM Plex Sans&quot;, system-ui, sans-serif;
+    --paper: var(--sp-bg);
+    --sheet: var(--sp-surface);
+    --ink: var(--sp-ink);
+    --ink-2: color-mix(in oklch, var(--ink) 75%, var(--paper));
+    --rule: color-mix(in oklch, var(--ink) 22%, var(--paper));
+    --grid: color-mix(in oklch, var(--ink) 8%, var(--paper));
+    --grid-major: color-mix(in oklch, var(--ink) 18%, var(--paper));
+    --signal: var(--sp-accent);
+    --signal-ink: color-mix(in oklch, var(--ink) 90%, var(--paper));
+    --mono: var(--sp-heading);
+    --sans: var(--sp-body);
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -236,7 +357,7 @@
   .top nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
   .price { margin: 0 0 0 auto; font: 500 13px/1.2 var(--mono); color: var(--ink-2); }
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: 4px; background: var(--ink); color: var(--sheet); font: 600 15px/1 var(--sans); text-decoration: none; cursor: pointer; transition: background-color 150ms ease-out; }
-  .btn:hover { background: oklch(0.2 0.012 250); }
+  .btn:hover { background: var(--signal); color: var(--sp-on-accent); }
   .rule { height: 1px; background: var(--rule); }
 
   .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; max-width: 1440px; margin: 0 auto; padding: 56px 40px 64px; align-items: start; min-height: calc(100vh - 77px); }
@@ -309,9 +430,9 @@
     .top nav { display: none; }
     .copy { display: contents; }
     h1 { order: 1; margin: 0; }
-    .panel { order: 2; }
-    .lede { order: 3; }
-    .join { order: 4; margin-top: 0; }
+    .lede { order: 2; }
+    .join { order: 3; margin-top: 0; }
+    .panel { order: 4; }
     .facts { order: 5; margin-top: 0; }
   }
   @media (max-width: 640px) {
@@ -363,7 +484,7 @@
         &lt;label for=&quot;email&quot;&gt;Join the waitlist&lt;/label&gt;
         &lt;div class=&quot;row&quot;&gt;
           &lt;input id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; placeholder=&quot;name@example.com&quot; aria-describedby=&quot;join-hint&quot;&gt;
-          &lt;button class=&quot;btn&quot; type=&quot;submit&quot;&gt;Join&lt;/button&gt;
+          &lt;button class=&quot;btn&quot; type=&quot;submit&quot; data-sp-primary&gt;Join&lt;/button&gt;
         &lt;/div&gt;
         &lt;p class=&quot;hint&quot; id=&quot;join-hint&quot;&gt;US$149 with probe and clip. One email when it ships in February 2027.&lt;/p&gt;
       &lt;/form&gt;
@@ -630,27 +751,115 @@
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
-" sandbox="allow-scripts allow-forms" title="a: Chart recorder" loading="lazy"></iframe><button class="expand" type="button" aria-label="Enlarge a: Chart recorder">Enlarge</button></div><section class="sec"><p class="one">The first view is the app: tonight&#39;s firing curve against its schedule, with the three messages one tap away.</p></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>A potter sees what the app will show them, and the waitlist form is in the first view.</dd><dt>Gives up</dt><dd>The first view reads as a plain app screen: its heading is the quietest of the three, and nothing in it would be remembered as a brand.</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">product-demo</span><span class="pill">M1 · state changes only</span></div><p class="body">Drag across the firing curve to read the time, the temperature and how far the kiln is behind its schedule at any minute. Switch between Peak, Stall and Cooled to see the curve, the log and the message Conelark sends in each case.</p></section><section class="sec" data-detail=""><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.975 0.004 240)"></span><span style="flex: 3; background: oklch(0.29 0.012 250)"></span><span style="flex: 1; background: oklch(0.6 0.2 33)"></span></div><ul class="swatches"><li><i style="background: oklch(0.975 0.004 240)"></i><span>Base</span><code>oklch(0.975 0.004 240)</code></li><li><i style="background: oklch(0.29 0.012 250)"></i><span>Support</span><code>oklch(0.29 0.012 250)</code></li><li><i style="background: oklch(0.6 0.2 33)"></i><span>Accent</span><code>oklch(0.6 0.2 33)</code></li></ul></section><section class="sec" data-detail=""><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Martian Mono, width 87.5%, weight 500</strong></dd><dt>body</dt><dd><strong>IBM Plex Sans</strong></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>split screen: headline left, working app panel right</dd><dt>Type voice</dt><dd>narrow technical mono over a plain sans</dd><dt>Color anchor</dt><dd>chart-paper grey, graphite ink, one signal vermilion</dd><dt>Move type</dt><dd>product-demo</dd><dt>Density</dt><dd>dense</dd><dt>Motion</dt><dd>M1</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">What is new</h3><p class="body">The schedule drawn as a dashed line under the live trace, so a stall shows as a gap opening between the two lines before any alert text appears.</p></section><section class="sec" data-detail=""><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">No adopted references (see REFERENCES.md). From the brief: potters already read firing curves on their kiln controllers, so the page speaks in that chart and those numbers.</p></section><section class="sec" data-detail=""><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><span class="none">None</span></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
-<article class="concept" aria-label="b: Cone pack"><header class="c-head"><span class="c-id">b</span><h2 class="c-name">Cone pack</h2><button class="pick" type="button" data-id="b" data-move="type-led" aria-haspopup="dialog">Pick <span class="id">b</span></button></header><div class="preview"><iframe srcdoc="&lt;!doctype html&gt;
+" sandbox="allow-scripts allow-forms" title="a: Chart recorder" loading="lazy"></iframe></div><section class="sec"><p class="one">Compare tonight&#39;s firing with its schedule and try three kiln alerts. On phones the chart follows the signup form.</p></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>A potter sees what the app will show them, and the waitlist form is in the first view.</dd><dt>Gives up</dt><dd>The first view reads as a plain app screen: its heading is the quietest of the three, and nothing in it would be remembered as a brand.</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">product-demo</span><span class="pill">M1 · state changes only</span></div><p class="body">Drag across the firing curve to read the time, the temperature and how far the kiln is behind its schedule at any minute. Switch between Peak, Stall and Cooled to see the curve, the log and the message Conelark sends in each case.</p></section><section class="sec" data-detail=""><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.975 0.004 240)"></span><span style="flex: 3; background: oklch(0.29 0.012 250)"></span><span style="flex: 1; background: oklch(0.6 0.2 33)"></span></div><ul class="swatches"><li><i style="background: oklch(0.975 0.004 240)"></i><span>Base</span><code>oklch(0.975 0.004 240)</code></li><li><i style="background: oklch(0.29 0.012 250)"></i><span>Support</span><code>oklch(0.29 0.012 250)</code></li><li><i style="background: oklch(0.6 0.2 33)"></i><span>Accent</span><code>oklch(0.6 0.2 33)</code></li></ul></section><section class="sec" data-detail=""><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Martian Mono, width 87.5%, weight 500</strong></dd><dt>body</dt><dd><strong>IBM Plex Sans</strong></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>split screen: headline left, working app panel right</dd><dt>Type voice</dt><dd>narrow technical mono over a plain sans</dd><dt>Color anchor</dt><dd>chart-paper grey, graphite ink, one signal vermilion</dd><dt>Move type</dt><dd>product-demo</dd><dt>Density</dt><dd>dense</dd><dt>Motion</dt><dd>M1</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">What is new</h3><p class="body">The schedule drawn as a dashed line under the live trace, so a stall shows as a gap opening between the two lines before any alert text appears.</p></section><section class="sec" data-detail=""><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">No adopted references (see REFERENCES.md). From the brief: potters already read firing curves on their kiln controllers, so the page speaks in that chart and those numbers.</p></section><section class="sec" data-detail=""><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><span class="none">None</span></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
+<article class="concept" aria-label="b: Cone pack"><header class="c-head"><span class="c-id">b</span><h2 class="c-name">Cone pack</h2><button class="expand" type="button" aria-label="Enlarge b: Cone pack">Enlarge</button><button class="pick" type="button" data-id="b" data-move="type-led" aria-haspopup="dialog">Pick <span class="id">b</span></button></header><div class="preview"><iframe srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
-&lt;head&gt;&lt;base href=&quot;about:srcdoc&quot;&gt;&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;form-action &#39;none&#39;&quot;&gt;
+&lt;head&gt;&lt;!--sp-frame-start--&gt;&lt;base href=&quot;about:srcdoc&quot;&gt;&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;form-action &#39;none&#39;&quot;&gt;&lt;script&gt;(function receiver(presets) {
+  const root = document.documentElement;
+  const send = (data) =&gt; parent.postMessage(data, &#39;*&#39;);
+  // Compare the rendered action with its panel. Token pairs alone miss an inverted panel.
+  // Only opaque, solid fills support this check. Images and blends still need visual review.
+  function weakAction() {
+    const buttons = document.querySelectorAll(&#39;[data-sp-primary]:not(:disabled)&#39;);
+    if (!buttons.length) return false;
+    const canvas = document.createElement(&#39;canvas&#39;);
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext(&#39;2d&#39;, { willReadFrequently: true });
+    if (!ctx) return false;
+    const luminance = (color) =&gt; {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b, alpha] = ctx.getImageData(0, 0, 1, 1).data;
+      if (alpha !== 255) return null;
+      const linear = (c) =&gt; c &lt; 11 ? c / 3294.6 : ((c / 255 + .055) / 1.055) ** 2.4;
+      return .2126 * linear(r) + .7152 * linear(g) + .0722 * linear(b);
+    };
+    const low = (a, b, min) =&gt; a !== null &amp;&amp; b !== null &amp;&amp; (Math.max(a,b) + .05) / (Math.min(a,b) + .05) &lt; min;
+    for (const button of buttons) {
+      const style = getComputedStyle(button);
+      if (!button.getClientRects().length || style.backgroundImage !== &#39;none&#39;) continue;
+      const fill = luminance(style.backgroundColor);
+      if (low(fill, luminance(style.color), 4.5)) return true;
+      for (let node = button.parentElement; node; node = node.parentElement) {
+        const panel = getComputedStyle(node);
+        if (panel.backgroundImage !== &#39;none&#39;) break;
+        if (panel.backgroundColor === &#39;rgba(0, 0, 0, 0)&#39;) continue;
+        if (low(fill, luminance(panel.backgroundColor), 3)) return true;
+        break;
+      }
+    }
+    return false;
+  }
+  window.addEventListener(&#39;keydown&#39;, (e) =&gt; {
+    if (e.key === &#39;Escape&#39; &amp;&amp; !e.defaultPrevented &amp;&amp; !document.querySelector(&#39;dialog[open]&#39;)) send({ kind: &#39;sp-close&#39; });
+  });
+  let latest;
+  window.addEventListener(&#39;message&#39;, (event) =&gt; {
+    const m = event.data;
+    if (event.source !== parent || m?.kind !== &#39;sp-change&#39;) return;
+    if (![m.type, m.palette].every((i) =&gt; Number.isInteger(i) &amp;&amp; presets[i])) return;
+    const { heading, body } = presets[m.type];
+    const values = { ...presets[m.palette], heading, body };
+    for (const [role, value] of Object.entries(values)) {
+      root.style.setProperty(&#39;--sp-&#39; + role, value);
+    }
+    latest = m.seq;
+    requestAnimationFrame(async () =&gt; {
+      if (latest !== m.seq) return;
+      // A color transition&#39;s first frame may pair the old fill with the new label.
+      const transitions = new Set();
+      for (const el of document.querySelectorAll(&#39;[data-sp-primary]&#39;)) {
+        for (let node = el; node; node = node.parentElement) {
+          for (const a of node.getAnimations()) {
+            if ([&#39;color&#39;,&#39;background-color&#39;].includes(a.transitionProperty)) transitions.add(a.finished);
+          }
+        }
+      }
+      if (transitions.size) {
+        await Promise.race([Promise.allSettled(transitions), new Promise(done =&gt; setTimeout(done, 800))]);
+        if (latest !== m.seq) return;
+      }
+      const applied = Object.entries(values).every(([role, value]) =&gt;
+        getComputedStyle(root).getPropertyValue(&#39;--sp-&#39; + role).trim() === value &amp;&amp;
+        CSS.supports([&#39;heading&#39;, &#39;body&#39;].includes(role) ? &#39;font-family&#39; : &#39;color&#39;, value));
+      send({ kind: &#39;sp-preview&#39;, seq: m.seq, applied, weak: weakAction(), overflow: root.scrollWidth &gt; root.clientWidth + 1 });
+    });
+  });
+  send({ kind: &#39;sp-ready&#39; });
+})([{&quot;heading&quot;:&quot;\&quot;Martian Mono\&quot;, ui-monospace, Menlo, monospace&quot;,&quot;body&quot;:&quot;\&quot;IBM Plex Sans\&quot;, system-ui, sans-serif&quot;,&quot;bg&quot;:&quot;oklch(0.975 0.004 240)&quot;,&quot;ink&quot;:&quot;oklch(0.29 0.012 250)&quot;,&quot;surface&quot;:&quot;oklch(0.993 0.002 240)&quot;,&quot;accent&quot;:&quot;oklch(0.6 0.2 33)&quot;,&quot;on-accent&quot;:&quot;#110a04&quot;},{&quot;heading&quot;:&quot;\&quot;Anton\&quot;, \&quot;Arial Narrow\&quot;, Impact, sans-serif&quot;,&quot;body&quot;:&quot;\&quot;Work Sans\&quot;, system-ui, sans-serif&quot;,&quot;bg&quot;:&quot;oklch(0.34 0.15 263)&quot;,&quot;ink&quot;:&quot;oklch(0.94 0.018 85)&quot;,&quot;surface&quot;:&quot;oklch(0.28 0.13 263)&quot;,&quot;accent&quot;:&quot;oklch(0.8 0.16 65)&quot;,&quot;on-accent&quot;:&quot;#17120d&quot;},{&quot;heading&quot;:&quot;\&quot;Gloock\&quot;, Georgia, serif&quot;,&quot;body&quot;:&quot;\&quot;Newsreader\&quot;, Georgia, serif&quot;,&quot;bg&quot;:&quot;oklch(0.16 0.012 45)&quot;,&quot;ink&quot;:&quot;oklch(0.93 0.02 80)&quot;,&quot;surface&quot;:&quot;oklch(0.23 0.016 45)&quot;,&quot;accent&quot;:&quot;oklch(0.95 0.06 95)&quot;,&quot;on-accent&quot;:&quot;#261c14&quot;}])&lt;/script&gt;&lt;!--sp-frame-end--&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
 &lt;title&gt;Conelark: cone pack&lt;/title&gt;
 &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;
 &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&amp;amp;display=swap&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@75..100,100..700&amp;amp;display=swap&quot;&gt;
 &lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Anton&amp;amp;display=swap&quot;&gt;
 &lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Work+Sans:wght@100..900&amp;amp;display=swap&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Gloock&amp;amp;display=swap&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,200..800&amp;amp;display=swap&quot;&gt;
+&lt;style id=&quot;showpiece-theme&quot;&gt;
+  :root {
+    --sp-heading: &quot;Anton&quot;, &quot;Arial Narrow&quot;, Impact, sans-serif;
+    --sp-body: &quot;Work Sans&quot;, system-ui, sans-serif;
+    --sp-bg: oklch(0.34 0.15 263);
+    --sp-ink: oklch(0.94 0.018 85);
+    --sp-surface: oklch(0.28 0.13 263);
+    --sp-accent: oklch(0.8 0.16 65);
+    --sp-on-accent: #17120d;
+  }
+&lt;/style&gt;
 &lt;style&gt;
   :root {
-    --cobalt: oklch(0.34 0.15 263);
-    --cobalt-deep: oklch(0.28 0.13 263);
-    --cobalt-line: oklch(0.5 0.13 263);
-    --bisque: oklch(0.94 0.018 85);
-    --bisque-2: oklch(0.83 0.045 262);
-    --glow: oklch(0.8 0.16 65);
-    --poster: &quot;Anton&quot;, &quot;Arial Narrow&quot;, Impact, sans-serif;
-    --sans: &quot;Work Sans&quot;, system-ui, sans-serif;
+    --cobalt: var(--sp-bg);
+    --cobalt-deep: var(--sp-surface);
+    --cobalt-line: color-mix(in oklch, var(--bisque) 43%, var(--cobalt));
+    --bisque: var(--sp-ink);
+    --bisque-2: color-mix(in oklch, var(--bisque) 84%, var(--cobalt));
+    --glow: var(--sp-accent);
+    --poster: var(--sp-heading);
+    --sans: var(--sp-body);
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -665,7 +874,7 @@
   .ghost:hover { background: var(--bisque); color: var(--cobalt); }
 
   .intro { display: grid; grid-template-columns: auto minmax(0, 30em); justify-content: space-between; align-items: end; gap: 24px 48px; padding: 20px 40px 0; }
-  h1 { margin: 0; font: 400 clamp(44px, 6.4vw, 96px)/0.92 var(--poster); text-transform: uppercase; letter-spacing: 0.005em; }
+  h1 { overflow-wrap: anywhere; margin: 0; font: 400 clamp(44px, 6.4vw, 96px)/0.92 var(--poster); text-transform: uppercase; letter-spacing: 0.005em; }
   .intro p { margin: 0 0 6px; color: var(--bisque-2); font-size: 18px; }
   .intro p strong { color: var(--bisque); font-weight: 600; }
 
@@ -674,7 +883,7 @@
   .pack { --fs: min(44vh, 29vw); }
   /* line-height 0.848 puts Anton&#39;s baseline on the bottom of the box, so the numerals stand on the pat. */
   /* A cone stands at a slight lean; as it softens its tip sinks and slides over, like a numeral slumping onto the pat. */
-  .num { position: absolute; left: 4%; bottom: 0; display: block; font: 400 var(--fs)/0.848 var(--poster); transform-origin: 0 100%; transform: skewX(calc(-8deg - var(--bend, 0) * 50deg)) scaleY(calc(1 - var(--bend, 0) * 0.58)); color: var(--bisque); transition: color 200ms ease-out; }
+  .num { position: absolute; left: 4%; bottom: 0; display: block; font: 400 var(--fs)/0.848 &quot;Anton&quot;, &quot;Arial Narrow&quot;, Impact, sans-serif; transform-origin: 0 100%; transform: skewX(calc(-8deg - var(--bend, 0) * 50deg)) scaleY(calc(1 - var(--bend, 0) * 0.58)); color: var(--bisque); transition: color 200ms ease-out; }
   .cone.down.firing .num { color: var(--glow); }
   .pat { height: 3px; margin: 0 40px; background: var(--bisque); border-radius: 2px; }
   .labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 10px 40px 0; }
@@ -713,10 +922,10 @@
   .join { margin-top: 36px; max-width: 32em; }
   .join label { display: block; margin-bottom: 8px; font-weight: 600; }
   .join .row { display: flex; gap: 8px; }
-  .join input { flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--cobalt); border-radius: 999px; background: oklch(0.98 0.008 85); color: var(--cobalt-deep); font: 16px var(--sans); }
+  .join input { flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--cobalt); border-radius: 999px; background: var(--bisque); color: var(--cobalt-deep); font: 16px var(--sans); }
   .join input[aria-invalid=&quot;true&quot;] { border-color: oklch(0.5 0.19 30); }
   .join button { min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--cobalt); color: var(--bisque); font: 600 16px var(--sans); cursor: pointer; transition: background-color 150ms ease-out; }
-  .join button:hover { background: var(--cobalt-deep); }
+  .join button:hover { background: var(--glow); color: var(--sp-on-accent); }
   .join .hint { margin: 10px 0 0; font-size: 14.5px; }
   .join .hint.error { color: oklch(0.48 0.19 30); font-weight: 600; }
   .join .done { margin: 0; padding: 16px 18px; border-radius: 14px; background: var(--cobalt); color: var(--bisque); }
@@ -800,7 +1009,7 @@
           &lt;label for=&quot;email&quot;&gt;Join the waitlist&lt;/label&gt;
           &lt;div class=&quot;row&quot;&gt;
             &lt;input id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; placeholder=&quot;name@example.com&quot; aria-describedby=&quot;join-hint&quot;&gt;
-            &lt;button type=&quot;submit&quot;&gt;Join&lt;/button&gt;
+            &lt;button type=&quot;submit&quot; data-sp-primary&gt;Join&lt;/button&gt;
           &lt;/div&gt;
           &lt;p class=&quot;hint&quot; id=&quot;join-hint&quot;&gt;US$149 with probe and clip. One email when it ships in February 2027.&lt;/p&gt;
         &lt;/form&gt;
@@ -911,25 +1120,113 @@
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
-" sandbox="allow-scripts allow-forms" title="b: Cone pack" loading="lazy"></iframe><button class="expand" type="button" aria-label="Enlarge b: Cone pack">Enlarge</button></div><section class="sec"><p class="one">Three poster-size numerals stand in for the cones in the peephole. Drag the heat and watch 5, then 6, slump onto the pat.</p></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>The page could only be Conelark&#39;s: the headline numerals bend with the heat, and the visitor does it by hand.</dd><dt>Gives up</dt><dd>The waitlist form is below the first view. Only an outlined button in the header leads to it.</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">type-led</span><span class="pill">M2 · one staged moment</span></div><p class="body">The numerals 5, 6 and 7 stand on a line like a cone pack. Dragging the temperature from 1,150 to 1,260 °C makes each numeral lean and slump as its cone would. When 6 is down the message Conelark sends appears, and if 7 goes down too the page says the firing went past six. On arrival the heat climbs once to cone 6 by itself.</p></section><section class="sec" data-detail=""><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.34 0.15 263)"></span><span style="flex: 3; background: oklch(0.94 0.018 85)"></span><span style="flex: 1; background: oklch(0.8 0.16 65)"></span></div><ul class="swatches"><li><i style="background: oklch(0.34 0.15 263)"></i><span>Base</span><code>oklch(0.34 0.15 263)</code></li><li><i style="background: oklch(0.94 0.018 85)"></i><span>Support</span><code>oklch(0.94 0.018 85)</code></li><li><i style="background: oklch(0.8 0.16 65)"></i><span>Accent</span><code>oklch(0.8 0.16 65)</code></li></ul></section><section class="sec" data-detail=""><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Anton</strong></dd><dt>body</dt><dd><strong>Work Sans</strong></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>type poster: one numeral band across the full width</dd><dt>Type voice</dt><dd>tall condensed poster capitals</dd><dt>Color anchor</dt><dd>one deep cobalt field with bisque type</dd><dt>Move type</dt><dd>type-led</dd><dt>Density</dt><dd>medium</dd><dt>Motion</dt><dd>M2</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">What is new</h3><p class="body">Numerals that soften and slump at the temperature of the cone they name, so the headline type itself is the heat gauge.</p></section><section class="sec" data-detail=""><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">No adopted references (see REFERENCES.md). From the brief: the cone pack is the check every potter already trusts, so the page shows the message arriving at the moment the firing cone bends.</p></section><section class="sec" data-detail=""><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><ul class="plain"><li>Each numeral slumps as one shape, skewed and flattened. A real cone bends from its tip, which takes drawn outlines or a variable font.</li></ul></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
-<article class="concept" aria-label="c: Long night"><header class="c-head"><span class="c-id">c</span><h2 class="c-name">Long night</h2><button class="pick" type="button" data-id="c" data-move="scroll-narrative" aria-haspopup="dialog">Pick <span class="id">c</span></button></header><div class="preview"><iframe srcdoc="&lt;!doctype html&gt;
+" sandbox="allow-scripts allow-forms" title="b: Cone pack" loading="lazy"></iframe></div><section class="sec"><p class="one">Three poster-size numerals stand in for the cones in the peephole. Drag the heat and watch 5, then 6, slump onto the pat.</p></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>The page could only be Conelark&#39;s: the headline numerals bend with the heat, and the visitor does it by hand.</dd><dt>Gives up</dt><dd>The waitlist form is below the first view. Only an outlined button in the header leads to it.</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">type-led</span><span class="pill">M2 · one staged moment</span></div><p class="body">The numerals 5, 6 and 7 stand on a line like a cone pack. Dragging the temperature from 1,150 to 1,260 °C makes each numeral lean and slump as its cone would. When 6 is down the message Conelark sends appears, and if 7 goes down too the page says the firing went past six. On arrival the heat climbs once to cone 6 by itself.</p></section><section class="sec" data-detail=""><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.34 0.15 263)"></span><span style="flex: 3; background: oklch(0.94 0.018 85)"></span><span style="flex: 1; background: oklch(0.8 0.16 65)"></span></div><ul class="swatches"><li><i style="background: oklch(0.34 0.15 263)"></i><span>Base</span><code>oklch(0.34 0.15 263)</code></li><li><i style="background: oklch(0.94 0.018 85)"></i><span>Support</span><code>oklch(0.94 0.018 85)</code></li><li><i style="background: oklch(0.8 0.16 65)"></i><span>Accent</span><code>oklch(0.8 0.16 65)</code></li></ul></section><section class="sec" data-detail=""><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Anton</strong></dd><dt>body</dt><dd><strong>Work Sans</strong></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>type poster: one numeral band across the full width</dd><dt>Type voice</dt><dd>tall condensed poster capitals</dd><dt>Color anchor</dt><dd>one deep cobalt field with bisque type</dd><dt>Move type</dt><dd>type-led</dd><dt>Density</dt><dd>medium</dd><dt>Motion</dt><dd>M2</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">What is new</h3><p class="body">Numerals that soften and slump at the temperature of the cone they name, so the headline type itself is the heat gauge.</p></section><section class="sec" data-detail=""><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">No adopted references (see REFERENCES.md). From the brief: the cone pack is the check every potter already trusts, so the page shows the message arriving at the moment the firing cone bends.</p></section><section class="sec" data-detail=""><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><ul class="plain"><li>Each numeral slumps as one shape, skewed and flattened. A real cone bends from its tip, which takes drawn outlines or a variable font.</li></ul></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
+<article class="concept" aria-label="c: Long night"><header class="c-head"><span class="c-id">c</span><h2 class="c-name">Long night</h2><button class="expand" type="button" aria-label="Enlarge c: Long night">Enlarge</button><button class="pick" type="button" data-id="c" data-move="scroll-narrative" aria-haspopup="dialog">Pick <span class="id">c</span></button></header><div class="preview"><iframe srcdoc="&lt;!doctype html&gt;
 &lt;html lang=&quot;en&quot;&gt;
-&lt;head&gt;&lt;base href=&quot;about:srcdoc&quot;&gt;&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;form-action &#39;none&#39;&quot;&gt;
+&lt;head&gt;&lt;!--sp-frame-start--&gt;&lt;base href=&quot;about:srcdoc&quot;&gt;&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;form-action &#39;none&#39;&quot;&gt;&lt;script&gt;(function receiver(presets) {
+  const root = document.documentElement;
+  const send = (data) =&gt; parent.postMessage(data, &#39;*&#39;);
+  // Compare the rendered action with its panel. Token pairs alone miss an inverted panel.
+  // Only opaque, solid fills support this check. Images and blends still need visual review.
+  function weakAction() {
+    const buttons = document.querySelectorAll(&#39;[data-sp-primary]:not(:disabled)&#39;);
+    if (!buttons.length) return false;
+    const canvas = document.createElement(&#39;canvas&#39;);
+    canvas.width = canvas.height = 1;
+    const ctx = canvas.getContext(&#39;2d&#39;, { willReadFrequently: true });
+    if (!ctx) return false;
+    const luminance = (color) =&gt; {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b, alpha] = ctx.getImageData(0, 0, 1, 1).data;
+      if (alpha !== 255) return null;
+      const linear = (c) =&gt; c &lt; 11 ? c / 3294.6 : ((c / 255 + .055) / 1.055) ** 2.4;
+      return .2126 * linear(r) + .7152 * linear(g) + .0722 * linear(b);
+    };
+    const low = (a, b, min) =&gt; a !== null &amp;&amp; b !== null &amp;&amp; (Math.max(a,b) + .05) / (Math.min(a,b) + .05) &lt; min;
+    for (const button of buttons) {
+      const style = getComputedStyle(button);
+      if (!button.getClientRects().length || style.backgroundImage !== &#39;none&#39;) continue;
+      const fill = luminance(style.backgroundColor);
+      if (low(fill, luminance(style.color), 4.5)) return true;
+      for (let node = button.parentElement; node; node = node.parentElement) {
+        const panel = getComputedStyle(node);
+        if (panel.backgroundImage !== &#39;none&#39;) break;
+        if (panel.backgroundColor === &#39;rgba(0, 0, 0, 0)&#39;) continue;
+        if (low(fill, luminance(panel.backgroundColor), 3)) return true;
+        break;
+      }
+    }
+    return false;
+  }
+  window.addEventListener(&#39;keydown&#39;, (e) =&gt; {
+    if (e.key === &#39;Escape&#39; &amp;&amp; !e.defaultPrevented &amp;&amp; !document.querySelector(&#39;dialog[open]&#39;)) send({ kind: &#39;sp-close&#39; });
+  });
+  let latest;
+  window.addEventListener(&#39;message&#39;, (event) =&gt; {
+    const m = event.data;
+    if (event.source !== parent || m?.kind !== &#39;sp-change&#39;) return;
+    if (![m.type, m.palette].every((i) =&gt; Number.isInteger(i) &amp;&amp; presets[i])) return;
+    const { heading, body } = presets[m.type];
+    const values = { ...presets[m.palette], heading, body };
+    for (const [role, value] of Object.entries(values)) {
+      root.style.setProperty(&#39;--sp-&#39; + role, value);
+    }
+    latest = m.seq;
+    requestAnimationFrame(async () =&gt; {
+      if (latest !== m.seq) return;
+      // A color transition&#39;s first frame may pair the old fill with the new label.
+      const transitions = new Set();
+      for (const el of document.querySelectorAll(&#39;[data-sp-primary]&#39;)) {
+        for (let node = el; node; node = node.parentElement) {
+          for (const a of node.getAnimations()) {
+            if ([&#39;color&#39;,&#39;background-color&#39;].includes(a.transitionProperty)) transitions.add(a.finished);
+          }
+        }
+      }
+      if (transitions.size) {
+        await Promise.race([Promise.allSettled(transitions), new Promise(done =&gt; setTimeout(done, 800))]);
+        if (latest !== m.seq) return;
+      }
+      const applied = Object.entries(values).every(([role, value]) =&gt;
+        getComputedStyle(root).getPropertyValue(&#39;--sp-&#39; + role).trim() === value &amp;&amp;
+        CSS.supports([&#39;heading&#39;, &#39;body&#39;].includes(role) ? &#39;font-family&#39; : &#39;color&#39;, value));
+      send({ kind: &#39;sp-preview&#39;, seq: m.seq, applied, weak: weakAction(), overflow: root.scrollWidth &gt; root.clientWidth + 1 });
+    });
+  });
+  send({ kind: &#39;sp-ready&#39; });
+})([{&quot;heading&quot;:&quot;\&quot;Martian Mono\&quot;, ui-monospace, Menlo, monospace&quot;,&quot;body&quot;:&quot;\&quot;IBM Plex Sans\&quot;, system-ui, sans-serif&quot;,&quot;bg&quot;:&quot;oklch(0.975 0.004 240)&quot;,&quot;ink&quot;:&quot;oklch(0.29 0.012 250)&quot;,&quot;surface&quot;:&quot;oklch(0.993 0.002 240)&quot;,&quot;accent&quot;:&quot;oklch(0.6 0.2 33)&quot;,&quot;on-accent&quot;:&quot;#110a04&quot;},{&quot;heading&quot;:&quot;\&quot;Anton\&quot;, \&quot;Arial Narrow\&quot;, Impact, sans-serif&quot;,&quot;body&quot;:&quot;\&quot;Work Sans\&quot;, system-ui, sans-serif&quot;,&quot;bg&quot;:&quot;oklch(0.34 0.15 263)&quot;,&quot;ink&quot;:&quot;oklch(0.94 0.018 85)&quot;,&quot;surface&quot;:&quot;oklch(0.28 0.13 263)&quot;,&quot;accent&quot;:&quot;oklch(0.8 0.16 65)&quot;,&quot;on-accent&quot;:&quot;#17120d&quot;},{&quot;heading&quot;:&quot;\&quot;Gloock\&quot;, Georgia, serif&quot;,&quot;body&quot;:&quot;\&quot;Newsreader\&quot;, Georgia, serif&quot;,&quot;bg&quot;:&quot;oklch(0.16 0.012 45)&quot;,&quot;ink&quot;:&quot;oklch(0.93 0.02 80)&quot;,&quot;surface&quot;:&quot;oklch(0.23 0.016 45)&quot;,&quot;accent&quot;:&quot;oklch(0.95 0.06 95)&quot;,&quot;on-accent&quot;:&quot;#261c14&quot;}])&lt;/script&gt;&lt;!--sp-frame-end--&gt;
 &lt;meta charset=&quot;utf-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
 &lt;title&gt;Conelark: long night&lt;/title&gt;
 &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;
 &lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.gstatic.com&quot; crossorigin&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&amp;amp;display=swap&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@75..100,100..700&amp;amp;display=swap&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Anton&amp;amp;display=swap&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Work+Sans:wght@100..900&amp;amp;display=swap&quot;&gt;
 &lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Gloock&amp;amp;display=swap&quot;&gt;
 &lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,200..800&amp;amp;display=swap&quot;&gt;
+&lt;style id=&quot;showpiece-theme&quot;&gt;
+  :root {
+    --sp-heading: &quot;Gloock&quot;, Georgia, serif;
+    --sp-body: &quot;Newsreader&quot;, Georgia, serif;
+    --sp-bg: oklch(0.16 0.012 45);
+    --sp-ink: oklch(0.93 0.02 80);
+    --sp-surface: oklch(0.23 0.016 45);
+    --sp-accent: oklch(0.95 0.06 95);
+    --sp-on-accent: #261c14;
+  }
+&lt;/style&gt;
 &lt;style&gt;
   :root {
-    --soot: oklch(0.16 0.012 45);
+    --soot: var(--sp-bg);
     --ember: oklch(0.55 0.19 35);
-    --white-heat: oklch(0.95 0.06 95);
-    --pale: oklch(0.93 0.02 80);
-    --display: &quot;Gloock&quot;, Georgia, serif;
-    --text: &quot;Newsreader&quot;, Georgia, serif;
+    --white-heat: var(--sp-accent);
+    --pale: var(--sp-ink);
+    --display: var(--sp-heading);
+    --text: var(--sp-body);
     --fg: var(--pale);
   }
   * { box-sizing: border-box; }
@@ -971,7 +1268,7 @@
   .still .t { margin: 0; font: 400 clamp(64px, 12vw, 160px)/0.95 var(--display); }
   .still p { margin: 8px 0 0; max-width: 30em; }
 
-  .after { padding: 112px 44px 120px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; }
+  .after { background: var(--sp-surface); padding: 112px 44px 120px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; }
   .after h2 { margin: 0 0 24px; font: 400 clamp(40px, 5vw, 76px)/1 var(--display); }
   .after p { max-width: 32em; margin: 0 0 16px; }
   .after dl { margin: 6px 0 0; display: grid; gap: 18px; }
@@ -983,8 +1280,8 @@
   .join input { flex: 1; min-width: 0; min-height: 48px; padding: 0 2px; border: 0; border-bottom: 1.5px solid var(--pale); border-radius: 0; background: transparent; color: var(--pale); font: 19px var(--text); }
   .join input::placeholder { color: oklch(0.7 0.02 70); }
   .join input[aria-invalid=&quot;true&quot;] { border-bottom-color: var(--ember); }
-  .join button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 2px; background: var(--white-heat); color: var(--soot); font: 600 17px var(--text); cursor: pointer; transition: background-color 150ms ease-out; }
-  .join button:hover { background: var(--pale); }
+  .join button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 2px; background: var(--white-heat); color: var(--sp-on-accent); font: 600 17px var(--text); cursor: pointer; transition: background-color 150ms ease-out; }
+  .join button:hover { background: var(--pale); color: var(--soot); }
   .join .hint { margin: 10px 0 0; font-size: 16px; opacity: 0.85; }
   .join .hint.error { color: oklch(0.75 0.15 40); opacity: 1; }
   .join .done { margin: 0; padding: 16px 0; border-top: 1.5px solid var(--white-heat); }
@@ -1052,7 +1349,7 @@
         &lt;label for=&quot;email&quot;&gt;Join the waitlist&lt;/label&gt;
         &lt;div class=&quot;row&quot;&gt;
           &lt;input id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; placeholder=&quot;name@example.com&quot; aria-describedby=&quot;join-hint&quot;&gt;
-          &lt;button type=&quot;submit&quot;&gt;Join&lt;/button&gt;
+          &lt;button type=&quot;submit&quot; data-sp-primary&gt;Join&lt;/button&gt;
         &lt;/div&gt;
         &lt;p class=&quot;hint&quot; id=&quot;join-hint&quot;&gt;US$149 with probe and clip. One email when it ships in February 2027.&lt;/p&gt;
       &lt;/form&gt;
@@ -1139,8 +1436,8 @@
     const t = scene.from + (scene.to - scene.from) * Math.min(1, within * 1.15);
     const v = tempAt(t);
     const bg = glow(v);
-    stage.style.background = css(bg);
-    stage.style.setProperty(&#39;--fg&#39;, bg[0] &gt; 0.62 ? &#39;oklch(0.2 0.03 45)&#39; : &#39;oklch(0.93 0.02 80)&#39;);
+    stage.style.background = s === 0 ? &quot;var(--soot)&quot; : css(bg);
+    stage.style.setProperty(&#39;--fg&#39;, s === 0 ? &#39;var(--pale)&#39; : bg[0] &gt; 0.62 ? &#39;oklch(0.2 0.03 45)&#39; : &#39;oklch(0.93 0.02 80)&#39;);
     $(&#39;temp&#39;).textContent = fmt(v) + &#39;°&#39;;
     $(&#39;clock&#39;).textContent = clock(t);
     $(&#39;title&#39;).style.opacity = String(Math.max(0, 1 - p * SCENES.length * 1.6));
@@ -1200,34 +1497,40 @@
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
-" sandbox="allow-scripts allow-forms" title="c: Long night" loading="lazy"></iframe><button class="expand" type="button" aria-label="Enlarge c: Long night">Enlarge</button></div><section class="sec"><p class="one">One cone 6 firing told in the order it happens: scroll through twenty hours while the page glows and cools with the kiln.</p></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>The visitor feels the twenty hours and sees each message at the hour it would arrive.</dd><dt>Gives up</dt><dd>The waitlist form comes at the end of the firing, seven screens down, with only a text link in the header before it.</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">scroll-narrative</span><span class="pill">M3 · scroll narrative</span></div><p class="body">A pinned section runs the firing from 18:10 to 14:15 as you scroll. The clock and the temperature count with the scroll, the canvas moves from soot black through cherry and orange to near white and back, and Conelark&#39;s messages appear at the hours they would arrive.</p></section><section class="sec" data-detail=""><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.16 0.012 45)"></span><span style="flex: 3; background: oklch(0.55 0.19 35)"></span><span style="flex: 1; background: oklch(0.95 0.06 95)"></span></div><ul class="swatches"><li><i style="background: oklch(0.16 0.012 45)"></i><span>Base</span><code>oklch(0.16 0.012 45)</code></li><li><i style="background: oklch(0.55 0.19 35)"></i><span>Support</span><code>oklch(0.55 0.19 35)</code></li><li><i style="background: oklch(0.95 0.06 95)"></i><span>Accent</span><code>oklch(0.95 0.06 95)</code></li></ul></section><section class="sec" data-detail=""><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Gloock</strong></dd><dt>body</dt><dd><strong>Newsreader</strong></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>full-bleed pinned canvas, one scene at a time</dd><dt>Type voice</dt><dd>high-contrast editorial serif</dd><dt>Color anchor</dt><dd>kiln glow: the background is the color of the kiln at that hour</dd><dt>Move type</dt><dd>scroll-narrative</dd><dt>Density</dt><dd>sparse</dd><dt>Motion</dt><dd>M3</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">What is new</h3><p class="body">The page color is the kiln&#39;s own glow at each temperature, so the reader sees the heat rise and fall without a single picture.</p></section><section class="sec" data-detail=""><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">No adopted references (see REFERENCES.md). From the brief: a firing is a long night with a known order, so the page tells it in that order.</p></section><section class="sec" data-detail=""><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><span class="none">None</span></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
+" sandbox="allow-scripts allow-forms" title="c: Long night" loading="lazy"></iframe></div><section class="sec"><p class="one">One cone 6 firing told in the order it happens: scroll through twenty hours while the page glows and cools with the kiln.</p></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>The visitor feels the twenty hours and sees each message at the hour it would arrive.</dd><dt>Gives up</dt><dd>The waitlist form comes at the end of the firing, seven screens down, with only a text link in the header before it.</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">scroll-narrative</span><span class="pill">M3 · scroll narrative</span></div><p class="body">A pinned section runs the firing from 18:10 to 14:15 as you scroll. The clock and the temperature count with the scroll, the canvas moves from soot black through cherry and orange to near white and back, and Conelark&#39;s messages appear at the hours they would arrive.</p></section><section class="sec" data-detail=""><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: oklch(0.16 0.012 45)"></span><span style="flex: 3; background: oklch(0.55 0.19 35)"></span><span style="flex: 1; background: oklch(0.95 0.06 95)"></span></div><ul class="swatches"><li><i style="background: oklch(0.16 0.012 45)"></i><span>Base</span><code>oklch(0.16 0.012 45)</code></li><li><i style="background: oklch(0.55 0.19 35)"></i><span>Support</span><code>oklch(0.55 0.19 35)</code></li><li><i style="background: oklch(0.95 0.06 95)"></i><span>Accent</span><code>oklch(0.95 0.06 95)</code></li></ul></section><section class="sec" data-detail=""><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Gloock</strong></dd><dt>body</dt><dd><strong>Newsreader</strong></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>full-bleed pinned canvas, one scene at a time</dd><dt>Type voice</dt><dd>high-contrast editorial serif</dd><dt>Color anchor</dt><dd>kiln glow: the background is the color of the kiln at that hour</dd><dt>Move type</dt><dd>scroll-narrative</dd><dt>Density</dt><dd>sparse</dd><dt>Motion</dt><dd>M3</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">What is new</h3><p class="body">The page color is the kiln&#39;s own glow at each temperature, so the reader sees the heat rise and fall without a single picture.</p></section><section class="sec" data-detail=""><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">No adopted references (see REFERENCES.md). From the brief: a firing is a long night with a known order, so the page tells it in that order.</p></section><section class="sec" data-detail=""><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><span class="none">None</span></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Common patterns</h3><p class="pat-none">None found</p></section></article>
 </section>
 <p class="meta">Axes that differ · <span class="id">a</span>–<span class="id">b</span> 6/6 · <span class="id">a</span>–<span class="id">c</span> 6/6 · <span class="id">b</span>–<span class="id">c</span> 6/6</p>
-<section class="compare" id="comparison" aria-label="Comparison" style="--n: 3"><div class="rec"><h2 class="lbl">Recommendation</h2><p class="rec-pick"><span class="id">a</span> Chart recorder</p><p class="body">The brief wants a potter to understand Conelark within ten seconds and join the waitlist. A does both in the first view.</p><ul class="switch"><li>Pick <span class="id">b</span> instead when being remembered and passed around among potters matters more than sign-ups on the first visit</li><li>Pick <span class="id">c</span> instead when most visitors arrive from an article or a newsletter, ready to read, and the page can take its time</li></ul></div><h2 class="cmp-title">Comparison</h2><p class="lead">The recommendation follows the priority in the brief. Each row answers a different question.</p><table class="cmp"><thead><tr><th scope="col">Question</th><th scope="col">Leads</th><th scope="col">Why</th></tr></thead><tbody><tr><th scope="row">Serves the screen&#39;s purpose</th><td class="who"><span class="id">a</span></td><td>It is the only concept with the waitlist form in the first view, next to a working picture of what the app shows. In B and C the form is below it.</td></tr><tr><th scope="row">Clearest hierarchy</th><td class="who"><span class="tie">Equal</span><span class="id">a</span>, <span class="id">b</span></td><td>A sets heading, sentence and form in one column in reading order. B has one headline and one control. C splits its first view between a headline and a large temperature.</td></tr><tr><th scope="row">Most this brand</th><td class="who"><span class="id">b</span></td><td>Numerals that slump like cones belong to pottery. The chart in A could introduce any monitoring product.</td></tr><tr><th scope="row">Lowest build risk</th><td class="who"><span class="id">a</span></td><td>A chart, three states and a form, with nothing approximated. B approximates the slump, and C has a pinned scroll scene that needs tuning on phones.</td></tr></tbody></table></section>
+<section class="compare" id="comparison" aria-label="Comparison" style="--n: 3"><div class="rec"><h2 class="lbl">Recommendation</h2><p class="rec-pick"><span class="id">a</span> Chart recorder</p><p class="body">A puts the product description and the waitlist form together at both preview widths. On phones, seeing the full firing chart requires scrolling.</p><ul class="switch"><li>Pick <span class="id">b</span> instead when being remembered and passed around among potters matters more than sign-ups on the first visit</li><li>Pick <span class="id">c</span> instead when most visitors arrive from an article or a newsletter, ready to read, and the page can take its time</li></ul></div><h2 class="cmp-title">Comparison</h2><p class="lead">The recommendation follows the priority in the brief. Each row answers a different question.</p><table class="cmp"><thead><tr><th scope="col">Question</th><th scope="col">Leads</th><th scope="col">Why</th></tr></thead><tbody><tr><th scope="row">Serves the screen&#39;s purpose</th><td class="who"><span class="id">a</span></td><td>A shows the form beside the firing chart on desktop and before the chart on phones. In B and C the form follows the demonstration.</td></tr><tr><th scope="row">Clearest hierarchy</th><td class="who"><span class="tie">Equal</span><span class="id">a</span>, <span class="id">b</span></td><td>A sets heading, sentence and form in one column in reading order. B has one headline and one control. C splits its first view between a headline and a large temperature.</td></tr><tr><th scope="row">Most this brand</th><td class="who"><span class="id">b</span></td><td>Numerals that slump like cones belong to pottery. The chart in A could introduce any monitoring product.</td></tr><tr><th scope="row">Lowest build risk</th><td class="who"><span class="id">a</span></td><td>A chart, three states and a form, with nothing approximated. B approximates the slump, and C has a pinned scroll scene that needs tuning on phones.</td></tr></tbody></table></section>
 </main>
-<dialog class="reply" aria-labelledby="reply-title">
+<aside class="reply" hidden aria-labelledby="reply-title">
 <div class="reply-main">
-<h2 id="reply-title"></h2>
+<button class="reset" type="button">Reset mix</button>
+<h2 id="reply-title">Mix this design</h2>
 <p class="base-note"></p>
-<p class="cost"></p>
 <div class="mix">
 <label for="type">Typography from</label><select id="type" aria-describedby="type-note"></select>
 <p class="type-note" id="type-note"></p>
 <label for="palette">Colors from</label><select id="palette"></select>
 <div class="palette-note"></div>
+<div class="result" aria-live="polite"></div>
 </div>
+<p class="cost"></p>
+<div class="behavior"><strong>Behaviors to verify after the build</strong><ul></ul></div>
 <label for="notes">Changes or comments (optional)</label>
-<textarea id="notes" rows="2" placeholder="What would you keep or change?"></textarea>
+<textarea id="notes" rows="2" placeholder="What should still work after the build?"></textarea>
 <label for="message">Reply preview</label>
-<textarea id="message" rows="4" readonly></textarea>
-<p>Paste the reply into your chat to share your choice. Nothing is sent automatically.</p>
+<textarea id="message" rows="5" readonly></textarea>
+<p>Send this reply in your chat to share your choice. A saved design starts in its initial state. Linked fonts need a connection.</p>
 </div>
-<div class="tools"><p class="status" role="status"></p><button class="cancel" type="button">Close</button><button class="copy" type="button">Copy reply</button></div>
-</dialog>
-<dialog class="zoom" aria-labelledby="zoom-title">
-<div class="zbar"><span class="ztitle" id="zoom-title"></span><a class="zopen" target="_blank" rel="noopener">Open full size ↗</a><button class="zpick" type="button" aria-haspopup="dialog" hidden></button><button type="button" class="zclose">Close</button></div>
-<div class="preview"></div>
-</dialog>
+<div class="tools"><p class="status" role="status"></p><button type="button" class="save">Save HTML</button><button class="cancel" type="button">Close</button><button class="copy" type="button">Copy reply</button></div>
+</aside>
+<div class="zbar" hidden>
+<span class="ztitle" id="zoom-title"></span>
+<div class="zsize" role="group" aria-label="Design width"><button data-size="desktop" type="button">Desktop</button><button data-size="mobile" type="button">Mobile</button></div>
+<button type="button" class="original" aria-pressed="false">Original</button>
+<button type="button" class="focus-view" aria-pressed="false">Expand</button>
+<button class="zpick" type="button">Pick</button><button type="button" class="zclose" aria-label="Close preview">✕</button>
+</div>
 <script>
 (() => {
   const root = document.documentElement;
@@ -1243,14 +1546,14 @@
   const fit = (box) => {
     const frame = box.querySelector('iframe');
     if (!frame) return;
-    const [w, h, pad] = sizes[root.dataset.view] ?? sizes.desktop;
+    const [w, h, pad] = sizes[box.closest('.studio')?.dataset.size ?? root.dataset.view] ?? sizes.desktop;
     const scale = Math.min(box.clientWidth / w, (box.clientHeight - 2 * pad) / h);
     if (!(scale > 0)) return;
     frame.style.width = w + 'px';
     frame.style.height = h + 'px';
     frame.style.transform = 'scale(' + scale + ')';
     frame.style.left = Math.max(0, (box.clientWidth - w * scale) / 2) + 'px';
-    frame.style.top = pad + 'px';
+    frame.style.top = Math.max(pad, (box.clientHeight - h * scale) / 2) + 'px';
   };
   const watch = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
   document.querySelectorAll('.preview').forEach((box) => watch.observe(box));
@@ -1260,35 +1563,13 @@
     switches.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
     document.querySelectorAll('.preview').forEach(fit);
   }));
-  const zoom = document.querySelector('dialog.zoom');
-  const zoomBox = zoom.querySelector('.preview');
-  const zoomPick = zoom.querySelector('.zpick');
-  document.addEventListener('click', (event) => {
-    const button = event.target.closest('.expand');
-    if (!button) return;
-    const frame = button.parentElement.querySelector('iframe').cloneNode(false);
-    frame.loading = 'eager';
-    zoom.querySelector('.ztitle').textContent = frame.title;
-    const link = zoom.querySelector('.zopen');
-    link.hidden = frame.hasAttribute('srcdoc');
-    if (!link.hidden) link.href = frame.src;
-    const pick = button.closest('article').querySelector('.pick');
-    zoomPick.hidden = !pick;
-    if (pick) {
-      zoomPick.textContent = 'Pick ' + pick.dataset.id.toUpperCase();
-      zoomPick.onclick = () => {
-        zoom.close();
-        pick.click();
-      };
-    }
-    zoomBox.replaceChildren(frame);
-    zoom.showModal();
-    fit(zoomBox);
-  });
-  zoom.querySelector('.zclose').addEventListener('click', () => zoom.close());
-  zoom.addEventListener('close', () => zoomBox.replaceChildren());
-
-  // A pick drafts a message locally. The agent learns the decision only from the user's chat.
+  const presets = [{"heading":"\"Martian Mono\", ui-monospace, Menlo, monospace","body":"\"IBM Plex Sans\", system-ui, sans-serif","bg":"oklch(0.975 0.004 240)","ink":"oklch(0.29 0.012 250)","surface":"oklch(0.993 0.002 240)","accent":"oklch(0.6 0.2 33)","on-accent":"#110a04"},{"heading":"\"Anton\", \"Arial Narrow\", Impact, sans-serif","body":"\"Work Sans\", system-ui, sans-serif","bg":"oklch(0.34 0.15 263)","ink":"oklch(0.94 0.018 85)","surface":"oklch(0.28 0.13 263)","accent":"oklch(0.8 0.16 65)","on-accent":"#17120d"},{"heading":"\"Gloock\", Georgia, serif","body":"\"Newsreader\", Georgia, serif","bg":"oklch(0.16 0.012 45)","ink":"oklch(0.93 0.02 80)","surface":"oklch(0.23 0.016 45)","accent":"oklch(0.95 0.06 95)","on-accent":"#261c14"}];
+  function mixedSource(html, type, palette) {
+  const values = { ...palette, heading: type.heading, body: type.body };
+  return html.replace(/(<style\s+id=["']showpiece-theme["']\s*>\s*:root\s*\{)([^{}]*)(\}\s*<\/style>)/i,
+    (_, start, block, end) => start + block.replace(/(--sp-([a-z-]+)\s*:\s*)[^;}]+/g, (decl, prefix, key) => prefix + values[key]) + end);
+}
+  const bar = document.querySelector('.zbar');
   const reply = document.querySelector('.reply');
   const type = reply.querySelector('#type');
   const palette = reply.querySelector('#palette');
@@ -1296,6 +1577,10 @@
   const message = reply.querySelector('#message');
   const status = reply.querySelector('.status');
   const picks = [...document.querySelectorAll('.pick')];
+  type.disabled = false;
+  palette.disabled = false;
+  if (type.disabled) reply.querySelector('[for=type]').textContent = 'Typography · locked';
+  if (palette.disabled) reply.querySelector('[for=palette]').textContent = 'Colors · locked';
   if (picks.length === 1) document.querySelector('.lead.ready-only').textContent = 'Try this design and send your agent a confirmation or a change request.';
   const cards = picks.map((button) => button.closest('article'));
   const labels = picks.map((button, i) => {
@@ -1305,9 +1590,18 @@
   reply.querySelector('.mix').hidden = picks.length < 2;
   for (const field of [type, palette]) {
     labels.forEach((label, i) => field.add(new Option(label, i)));
-    field.addEventListener('change', draft);
+    field.addEventListener('change', () => {
+      original.setAttribute('aria-pressed', 'false');
+      draft();
+      applyMix();
+    });
   }
-  let base;
+  let base, active, opener, seq = 0, timer;
+  const original = bar.querySelector('.original');
+  const focusView = bar.querySelector('.focus-view');
+  const result = reply.querySelector('.result');
+  if (picks.length < 2) reply.querySelector('.mix').after(result);
+  const save = reply.querySelector('.save');
   const drafts = new Map();
   function draft() {
     const fonts = [...cards[type.selectedIndex].querySelectorAll('dd strong')];
@@ -1322,26 +1616,174 @@
     const choice = changes.length
       ? 'Keep the layout and signature move from ' + labels[base] + '. Use ' + changes.join(' and ') + '.'
         + (lettering ? ' Keep the original font in the signature move.' : '')
-        + ' Show me the mix for confirmation before building.'
+        + ' Show me this mix for confirmation before building.'
       : 'I pick ' + labels[base] + '.';
-    message.value = choice + (notes.value.trim() ? '\n' + notes.value.trim() : '');
+    const live = [base, type.selectedIndex, palette.selectedIndex].every(i => presets[i]);
+    const recipe = { base: picks[base].dataset.id, type: picks[type.selectedIndex].dataset.id,
+      palette: picks[palette.selectedIndex].dataset.id, fixedAxes: [], revision: 'c6220653c7a9b081cfa371dd8b01659ceb9d7fb8f587693da017ab90ba94194e' };
+    const checks = [...reply.querySelectorAll('.behavior li')].map(el => el.textContent);
+    message.value = choice + (notes.value.trim() ? '\n' + notes.value.trim() : '')
+      + (checks.length ? '\nPreserve and replay: ' + checks.join(' / ') : '')
+      + (live ? '\n\nShowpiece ' + JSON.stringify(recipe) : '');
     drafts.set(base, { type: type.selectedIndex, palette: palette.selectedIndex, notes: notes.value });
     status.textContent = '';
   }
-  notes.addEventListener('input', draft);
-  picks.forEach((button, i) => button.addEventListener('click', () => {
-    base = i;
-    const saved = drafts.get(i);
-    type.selectedIndex = saved?.type ?? i;
-    palette.selectedIndex = saved?.palette ?? i;
-    notes.value = saved?.notes ?? '';
-    reply.querySelector('h2').textContent = labels[i];
-    const cost = cards[i].querySelector('.sec:not([data-detail]) dd:last-child');
-    reply.querySelector('.cost').textContent = cost && !cost.querySelector('.empty') ? 'Base design trade-off · ' + cost.textContent : '';
+  notes.addEventListener('input', () => {
     draft();
-    reply.showModal();
-  }));
-  reply.querySelector('.cancel').addEventListener('click', () => reply.close());
+    progress(result.textContent, result.dataset.tone);
+  });
+  function progress(text, tone) {
+    result.textContent = text;
+    result.dataset.tone = tone;
+    save.disabled = tone !== 'ok' || comparing();
+    reply.querySelector('.copy').disabled = tone === 'waiting';
+    if (tone === 'warn') message.value = message.value.replace(/\n\nShowpiece \{[^\n]+\}$/, '');
+    if (tone === 'ok') draft();
+  }
+  const comparing = () => original.getAttribute('aria-pressed') === 'true';
+  function applyMix() {
+    if (!active || focusView.hidden) return;
+    clearTimeout(timer);
+    const id = ++seq;
+    const hasMix = type.selectedIndex !== base || palette.selectedIndex !== base;
+    original.disabled = !hasMix;
+    if (!hasMix) original.setAttribute('aria-pressed', 'false');
+    original.textContent = comparing() ? 'Show mix' : 'Original';
+    if (![base, type.selectedIndex, palette.selectedIndex].every((i) => presets[i])) {
+      progress('Request only. This pair has no shared live theme. Ask the agent to redraw it.', 'warn');
+      original.disabled = true;
+      if (presets[base]) active.querySelector('iframe').contentWindow.postMessage({kind:'sp-change', type:base, palette:base, seq:-1}, '*');
+      return;
+    }
+    progress('Applying preview…', 'waiting');
+    const frame = active.querySelector('iframe');
+    frame.contentWindow.postMessage({kind:'sp-change', seq:id,
+      type: comparing() ? base : type.selectedIndex,
+      palette: comparing() ? base : palette.selectedIndex}, '*');
+    timer = setTimeout(() => {
+      if (seq === id) progress('Preview could not be confirmed. Check the concept or request a redraw.', 'warn');
+    }, 2500);
+  }
+  window.addEventListener('message', (e) => {
+    if (!active || e.source !== active.querySelector('iframe').contentWindow) return;
+    const event = e.data;
+    if (event?.kind === 'sp-close') return closeStudio();
+    if (event?.kind === 'sp-ready') applyMix();
+    if (event?.kind !== 'sp-preview' || focusView.hidden || event.seq !== seq) return;
+    clearTimeout(timer);
+    if (!event.applied) progress('These styles could not be applied. Request a redraw.', 'warn');
+    else if (event.weak) progress('Check the main action. Its label or fill may blend into the background.', 'warn');
+    else if (event.overflow) progress('Horizontal overflow. Check this width before using the mix.', 'warn');
+    else progress(comparing() ? 'Showing the original. Switch back to save the mix.' : 'Live preview · Check the controls before deciding.', 'ok');
+  });
+  function setSize(size) {
+    active.dataset.size = size;
+    for (const b of bar.querySelectorAll('[data-size]')) b.setAttribute('aria-pressed', String(b.dataset.size === size));
+    fit(active.querySelector('.preview'));
+    applyMix();
+  }
+  for (const b of bar.querySelectorAll('[data-size]')) b.onclick = () => setSize(b.dataset.size);
+  original.onclick = () => {
+    original.setAttribute('aria-pressed', String(!comparing()));
+    original.textContent = comparing() ? 'Show mix' : 'Original';
+    applyMix();
+  };
+  focusView.onclick = () => {
+    const full = active.classList.toggle('zoom');
+    reply.hidden = full;
+    focusView.textContent = full ? 'Edit mix' : 'Expand';
+    focusView.setAttribute('aria-pressed', String(full));
+    fit(active.querySelector('.preview'));
+    applyMix();
+  };
+  function closeStudio() {
+    if (!active) return;
+    clearTimeout(timer);
+    seq++;
+    if (presets[base]) active.querySelector('iframe').contentWindow.postMessage({kind:'sp-change',type:base,palette:base,seq:-1}, '*');
+    bar.hidden = reply.hidden = true;
+    document.body.append(bar,reply);
+    active.classList.remove('studio','zoom');
+    active.removeAttribute('role');
+    active.removeAttribute('aria-modal');
+    active.removeAttribute('aria-labelledby');
+    delete active.dataset.size;
+    document.querySelectorAll('[data-studio-inert]').forEach(el => {el.inert=false; delete el.dataset.studioInert;});
+    fit(active.querySelector('.preview'));
+    active = null;
+    opener.focus({preventScroll:true});
+  }
+  function openStudio(card, button, enlarge) {
+    if (!active) {
+      opener = button;
+      active = card;
+      base = cards.indexOf(card);
+      card.prepend(bar);
+      card.append(reply);
+      card.setAttribute('role','dialog');
+      card.setAttribute('aria-modal','true');
+      card.setAttribute('aria-labelledby','zoom-title');
+      card.classList.add('studio');
+      document.querySelectorAll('.page > :not(.cols), .cols > :not(.studio)').forEach(el => {
+        if (!el.inert) { el.inert = true; el.dataset.studioInert = ''; }
+      });
+      card.dataset.size = innerWidth <= 820 ? 'mobile' : root.dataset.view;
+    }
+    card.classList.toggle('zoom', enlarge);
+    bar.hidden = false;
+    reply.hidden = enlarge;
+    const pick = bar.querySelector('.zpick');
+    pick.hidden = !enlarge || base < 0;
+    if (!pick.hidden) pick.textContent = 'Pick ' + picks[base].dataset.id.toUpperCase();
+    bar.querySelector('.ztitle').textContent = labels[base] ?? card.querySelector('iframe').title;
+    original.hidden = enlarge || picks.length < 2;
+    focusView.hidden = enlarge;
+    focusView.textContent = 'Expand';
+    focusView.setAttribute('aria-pressed','false');
+    original.textContent = 'Original';
+    original.setAttribute('aria-pressed','false');
+    if (!enlarge) {
+      const saved = drafts.get(base);
+      type.selectedIndex = saved?.type ?? base;
+      palette.selectedIndex = saved?.palette ?? base;
+      notes.value = saved?.notes ?? '';
+      const cost = card.querySelector('.sec:not([data-detail]) dd:last-child');
+      reply.querySelector('.cost').textContent = cost && !cost.querySelector('.empty') ? 'Base design trade-off · ' + cost.textContent : '';
+      draft();
+      reply.querySelector('.reset').hidden = picks.length < 2;
+      reply.querySelector('.reply-main').scrollTop = 0;
+    }
+    setSize(card.dataset.size);
+    (enlarge || picks.length < 2 || type.disabled ? bar.querySelector('.zclose') : type).focus({preventScroll:true});
+  }
+  document.querySelectorAll('.concept').forEach((card) => {
+    const expand = card.querySelector('.expand');
+    expand.onclick = () => openStudio(card, expand, true);
+    const pick = card.querySelector('.pick');
+    if (pick) pick.onclick = () => openStudio(card, pick, false);
+  });
+  bar.querySelector('.zpick').onclick = () => openStudio(active, opener, false);
+  bar.querySelector('.zclose').onclick = closeStudio;
+  reply.querySelector('.cancel').onclick = closeStudio;
+  document.addEventListener('keydown', (e) => {
+    if (active && e.key === 'Escape' && !e.defaultPrevented) closeStudio();
+  });
+  reply.querySelector('.reset').onclick = () => {
+    type.selectedIndex = palette.selectedIndex = base;
+    original.textContent = 'Original';
+    draft();
+    applyMix();
+  };
+  save.onclick = () => {
+    const source = active.querySelector('iframe').srcdoc.replace(/<!--sp-frame-start-->[\s\S]*?<!--sp-frame-end-->/,'');
+    const html = mixedSource(source, presets[type.selectedIndex], presets[palette.selectedIndex]);
+    const url = URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.download = 'showpiece-mix.html';
+    link.href = url;
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  };
   reply.querySelector('.copy').addEventListener('click', async () => {
     const text = message.value;
     try {

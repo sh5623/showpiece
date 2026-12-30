@@ -65,6 +65,7 @@ test('preview distinguishes missing browser, bad arguments and missing input', (
   assert.equal(run(root, '--expect').status, 2);
   assert.equal(run(root, '--expect', '--offline').status, 2);
   assert.equal(run(root, '--expect', '  ').status, 2);
+  assert.equal(run(root, '--expect-id').status, 2);
   const result = run(root);
   assert.equal(result.status, 3);
   assert.match(result.stderr, /Playwright/);
@@ -90,6 +91,27 @@ test('preview can check decision facts in both opening views without counting hi
   const missing = (v) => v.findings.filter((f) => f.issue === 'check-first-view').map((f) => f.text);
   assert.deepEqual(missing(desktop), ['숨은 이름', '투명', '다음 화면']);
   assert.deepEqual(missing(phone), ['강민', '숨은 이름', '투명', '다음 화면']);
+});
+
+test('a matching navigation link cannot stand in for the form, including under a mobile overlay', async (t) => {
+  try { await loadPlaywright(); } catch (err) {
+    if (err.code === 'NO_PLAYWRIGHT') return t.skip('playwright not installed');
+    throw err;
+  }
+  const root = fixture(t);
+  writeFileSync(join(root, 'concepts', '한 장', 'index.html'), `<!doctype html>
+    <a href="#join">Join</a><button id="buy">Buy</button><form id="join"><input></form>
+    <style>@media(max-width:500px){form{margin-top:900px}button::after{content:none}aside{position:fixed;inset:0;background:white}}</style>
+    <aside></aside>`);
+  const args = [cli, root, '--offline', '--expect', 'Join', '--expect-id', 'join', '--expect-id', 'buy'];
+  const result = spawnSync(process.execPath, args, {encoding:'utf8'});
+  assert.equal(result.status, 0, result.stderr);
+  const [wide, narrow] = JSON.parse(result.stdout);
+  assert.deepEqual(wide.findings, []);
+  assert.deepEqual(narrow.findings, [
+    { issue:'check-first-element', id:'join', reason:'outside viewport' },
+    { issue:'check-first-element', id:'buy', reason:'center covered' },
+  ]);
 });
 
 test('offline preview renders local content and reports blocked requests without copying URLs', async (t) => {

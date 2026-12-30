@@ -40,11 +40,11 @@
   }
   * { box-sizing: border-box; }
   html { background: var(--bg); color: var(--ink); scrollbar-gutter: stable; }
-  html:has(dialog[open]) { overflow: hidden; }
+  html:has(.studio) { overflow: hidden; }
   body { margin: 0; font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
   a { color: inherit; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .page { max-width: 1680px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 48px) 80px; }
+  .page { max-width: min(1680px, calc(var(--columns) * 640px + 2 * clamp(16px, 3vw, 48px))); margin: 0 auto; padding: 24px clamp(16px, 3vw, 48px) 80px; }
   .top, .tools, .mast { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
   .top, .mast { justify-content: space-between; margin-bottom: 20px; }
   .mast { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
@@ -68,12 +68,11 @@
   .details:hover, .cancel:hover { background: var(--sunk); }
   .pick, .copy { color: var(--bg); border: 0; background: var(--ink); }
   .pick:hover, .copy:hover { background: var(--accent); color: var(--panel); }
-  .pick { margin-left: auto; flex-shrink: 0; max-width: 45%; overflow-wrap: anywhere; }
-  .reply { --pad: clamp(18px,4vw,28px); width: min(92vw, 520px); max-width: none; max-height: calc(100dvh - 36px); padding: 0; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow-wrap: anywhere; }
-  .reply[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+  .pick { flex-shrink: 0; max-width: 45%; overflow-wrap: anywhere; }
+  [hidden] { display:none !important; }
+  .reply { --pad: 20px; display:grid; grid-template-rows:minmax(0,1fr) auto; background:var(--panel); border-left:1px solid var(--line); overflow-wrap:anywhere; min-height:0; min-width:0; }
   .reply-main { padding: var(--pad) var(--pad) 10px; overflow: auto; overscroll-behavior: contain; }
-  .reply::backdrop { background: oklch(0.15 0.01 265 / 0.62); }
-  .reply h2 { margin: 0; font-size: 25px; letter-spacing: -.025em; }
+  .reply h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
   .reply p { margin: 8px 0; font-size: 14px; color: var(--muted); }
   .reply label { display: block; margin: 16px 0 6px; font-size: 14px; font-weight: 600; }
   .reply .type-note { font-size: 13px; margin-bottom: 0; }
@@ -97,17 +96,17 @@
     .cols { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 20px; }
     .concept { grid-row: auto; grid-template-rows: none; }
   }
-  .c-head { display: flex; align-items: center; gap: 12px; min-width: 0; margin-bottom: 14px; }
+  .c-head { display: flex; align-items: center; gap: 8px; flex-wrap:wrap; min-width: 0; margin-bottom: 14px; }
   .c-id { font: 300 40px/0.8 var(--sans); letter-spacing: -0.04em; text-transform: uppercase; }
   .c-id.long { font-size: 22px; line-height: 1; letter-spacing: 0; max-width: 25%; overflow-wrap: anywhere; }
-  .c-name { min-width: 0; margin: 0; font-size: 20px; font-weight: 660; letter-spacing: -0.012em; overflow-wrap: anywhere; }
-  .open { margin-left: auto; font-size: 13px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .c-name { flex:1 1 7ch; min-width: 0; margin: 0; font-size: 20px; font-weight: 660; letter-spacing: -0.012em; overflow-wrap: anywhere; }
+  .open { font-size: 13px; color: var(--muted); text-decoration: none; white-space: nowrap; }
   .open:hover { color: var(--ink); }
   .preview { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); }
   [data-view="mobile"] .cols .preview { aspect-ratio: 4 / 5; }
   .preview iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: #fff; transform-origin: 0 0; }
   [data-view="mobile"] .preview iframe { border-radius: 22px; box-shadow: 0 0 0 1px var(--line), 0 10px 30px oklch(0 0 0 / 0.14); }
-  .expand { position: absolute; right: 8px; bottom: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font: 500 12px/1 var(--sans); cursor: pointer; box-shadow: 0 1px 3px oklch(0 0 0 / 0.12); }
+  .expand { margin-left:auto; padding: 9px 11px; min-height:38px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font: 500 12px/1 var(--sans); cursor: pointer; box-shadow: 0 1px 3px oklch(0 0 0 / 0.12); }
   .sec { min-width: 0; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
   .sec > p + p { margin-top: 8px; }
   .lbl { margin: 0 0 10px; font: 500 11px/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
@@ -167,20 +166,54 @@
   .refs { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
   .refs li { display: grid; gap: 5px; font-size: 14px; line-height: 1.62; text-wrap: pretty; overflow-wrap: anywhere; }
   .ref { justify-self: start; padding: 5px 8px; border-radius: 6px; }
-  dialog.zoom { width: min(96vw, 1680px); max-width: none; height: 94vh; max-height: none; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); }
-  dialog.zoom::backdrop { background: oklch(0.15 0.01 265 / 0.62); }
-  .zbar { display: flex; align-items: center; gap: 16px; height: 50px; padding: 0 14px; border-bottom: 1px solid var(--line); }
-  .ztitle { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .zbar .zclose { margin-left: auto; }
-  .zbar a { margin-left: auto; font-size: 13px; color: var(--muted); }
-  .zbar button { flex: none; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunk); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
-  .zbar .zpick { margin-left: auto; color: var(--bg); background: var(--ink); }
-  .zpick:not([hidden]) + .zclose { margin-left: 0; }
-  .zoom .preview { height: calc(100% - 50px); aspect-ratio: auto; border: 0; border-radius: 0; }
+  /* Expand the original frame in place, even on browsers where moving it resets the page. */
+  .concept.studio { position:fixed; inset:0; z-index:10; padding:0; border:0; border-radius:0; background:var(--sunk); grid-template-rows:auto minmax(0,1fr); grid-template-columns:minmax(0,1fr) clamp(340px,28vw,440px); }
+  .studio.zoom { grid-template-columns:minmax(0,1fr); }
+  .studio > .sec, .studio > .c-head, .studio .expand { display:none; }
+  .studio > .preview { grid-area:2/1; aspect-ratio:auto !important; min-height:0; height:100%; width:100%; border:0; border-radius:0; }
+  .studio > .reply { grid-area:2/2; }
+  .studio .preview iframe { box-shadow:0 0 0 1px var(--edge); }
+  .zbar { grid-area:1/1/2/-1; display:flex; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel); }
+  .ztitle { font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:auto; }
+  .zbar button,.reset,.save { border:1px solid var(--line); min-height:38px; padding:7px 12px; border-radius:999px; background:var(--panel); color:var(--ink); font:550 13px/1.2 var(--sans); cursor:pointer; }
+  .zbar button { flex:none; }
+  .zbar .zpick,.zbar [aria-pressed="true"] { color:var(--panel); background:var(--ink); }
+  .zbar .zsize { display:flex; gap:4px; }
+  .reply .result { border-left:3px solid var(--accent); padding:7px 10px; margin:14px 0; background:var(--sunk); font-size:13px; }
+  .reply .result[data-tone="ok"] { border-color:var(--ok); color:var(--ok); }
+  .reply .result[data-tone="warn"] { background:var(--warn-bg); color:var(--warn-ink); border-color:currentColor; }
+  .reply .reset { float:right; min-height:32px; }
+  .reply .behavior { padding:12px; border-radius:9px; background:var(--sunk); font-size:14px; }
+  .reply .behavior ul { margin:5px 0 0; padding-inline-start:18px; }
+  .reply .behavior:has(ul:empty) { display:none; }
+  .mix .result { grid-column:1/-1; }
+  .reply .palette-note { margin-bottom:12px; }
+  .reply .tools { padding:12px; gap:6px; }
+  .reply .tools button { padding-inline:12px; }
+  button:disabled { opacity:.55; cursor:default; }
+  .reply .save { margin-right:auto; }
+  @media(max-width:820px) {
+    .concept.studio:not(.zoom) { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) minmax(0,46dvh); }
+    .studio > .reply { grid-area:3/1; border:0; border-top:1px solid var(--line); --pad:14px; }
+    .studio:not(.zoom) .ztitle { display:none; }
+    .studio:not(.zoom) .zclose { margin-left:auto; }
+    .reply h2 { font-size:18px; }
+    .reply .base-note { margin-block:4px; }
+    .zbar { padding:7px 9px; gap:5px; }
+    .zbar button, .reply .tools button { padding:7px 9px; font-size:12px; }
+    .zbar .zsize { gap:2px; }
+    .reply .mix { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:12px; }
+    .mix label { grid-row:1; margin:6px 0; }
+    .mix select { grid-row:2; min-width:0; padding:8px 3px; }
+    .mix > :is(.type-note,.palette-note) { grid-row:3; }
+    .reply .tools { padding:8px; }
+    .reply .cost { font-size:13px; }
+    .ztitle { font-size:12px; }
+  }
 </style>
 </head>
 <body>
-<main class="page">
+<main class="page" style="--columns:{{count}}">
 <div class="mast">
 <span class="brand"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 7 7 4v16l-6 3zM9 4l6-3v16l-6 3zM17 7l6-3v16l-6 3z"/></svg>showpiece</span>
 {{jump}}
@@ -188,7 +221,7 @@
 <header class="top">
 <div>
 <h1>{{title}}</h1>
-<p class="lead ready-only">Pick a base design, then mix in type or colors and copy your reply.</p>
+<p class="lead ready-only">Pick a design. Try its controls, mix in type or colors, then share your choice.</p>
 <p class="lead draft-only">Draft preview. Run the final check with <code>--ready</code> before sharing.</p>
 <noscript>Enable JavaScript to try a design or draft a reply.</noscript>
 </div>
@@ -203,29 +236,35 @@
 {{meta}}
 {{comparison}}
 </main>
-<dialog class="reply" aria-labelledby="reply-title">
+<aside class="reply" hidden aria-labelledby="reply-title">
 <div class="reply-main">
-<h2 id="reply-title"></h2>
+<button class="reset" type="button">Reset mix</button>
+<h2 id="reply-title">Mix this design</h2>
 <p class="base-note"></p>
-<p class="cost"></p>
 <div class="mix">
 <label for="type">Typography from</label><select id="type" aria-describedby="type-note"></select>
 <p class="type-note" id="type-note"></p>
 <label for="palette">Colors from</label><select id="palette"></select>
 <div class="palette-note"></div>
+<div class="result" aria-live="polite"></div>
 </div>
+<p class="cost"></p>
+<div class="behavior"><strong>Behaviors to verify after the build</strong><ul>{{behaviors}}</ul></div>
 <label for="notes">Changes or comments (optional)</label>
-<textarea id="notes" rows="2" placeholder="What would you keep or change?"></textarea>
+<textarea id="notes" rows="2" placeholder="What should still work after the build?"></textarea>
 <label for="message">Reply preview</label>
-<textarea id="message" rows="4" readonly></textarea>
-<p>Paste the reply into your chat to share your choice. Nothing is sent automatically.</p>
+<textarea id="message" rows="5" readonly></textarea>
+<p>Send this reply in your chat to share your choice. A saved design starts in its initial state. Linked fonts need a connection.</p>
 </div>
-<div class="tools"><p class="status" role="status"></p><button class="cancel" type="button">Close</button><button class="copy" type="button">Copy reply</button></div>
-</dialog>
-<dialog class="zoom" aria-labelledby="zoom-title">
-<div class="zbar"><span class="ztitle" id="zoom-title"></span><a class="zopen" target="_blank" rel="noopener">Open full size ↗</a><button class="zpick" type="button" aria-haspopup="dialog" hidden></button><button type="button" class="zclose">Close</button></div>
-<div class="preview"></div>
-</dialog>
+<div class="tools"><p class="status" role="status"></p><button type="button" class="save">Save HTML</button><button class="cancel" type="button">Close</button><button class="copy" type="button">Copy reply</button></div>
+</aside>
+<div class="zbar" hidden>
+<span class="ztitle" id="zoom-title"></span>
+<div class="zsize" role="group" aria-label="Design width"><button data-size="desktop" type="button">Desktop</button><button data-size="mobile" type="button">Mobile</button></div>
+<button type="button" class="original" aria-pressed="false">Original</button>
+<button type="button" class="focus-view" aria-pressed="false">Expand</button>
+<button class="zpick" type="button">Pick</button><button type="button" class="zclose" aria-label="Close preview">✕</button>
+</div>
 <script>
 (() => {
   const root = document.documentElement;
@@ -241,14 +280,14 @@
   const fit = (box) => {
     const frame = box.querySelector('iframe');
     if (!frame) return;
-    const [w, h, pad] = sizes[root.dataset.view] ?? sizes.desktop;
+    const [w, h, pad] = sizes[box.closest('.studio')?.dataset.size ?? root.dataset.view] ?? sizes.desktop;
     const scale = Math.min(box.clientWidth / w, (box.clientHeight - 2 * pad) / h);
     if (!(scale > 0)) return;
     frame.style.width = w + 'px';
     frame.style.height = h + 'px';
     frame.style.transform = 'scale(' + scale + ')';
     frame.style.left = Math.max(0, (box.clientWidth - w * scale) / 2) + 'px';
-    frame.style.top = pad + 'px';
+    frame.style.top = Math.max(pad, (box.clientHeight - h * scale) / 2) + 'px';
   };
   const watch = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
   document.querySelectorAll('.preview').forEach((box) => watch.observe(box));
@@ -258,35 +297,9 @@
     switches.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
     document.querySelectorAll('.preview').forEach(fit);
   }));
-  const zoom = document.querySelector('dialog.zoom');
-  const zoomBox = zoom.querySelector('.preview');
-  const zoomPick = zoom.querySelector('.zpick');
-  document.addEventListener('click', (event) => {
-    const button = event.target.closest('.expand');
-    if (!button) return;
-    const frame = button.parentElement.querySelector('iframe').cloneNode(false);
-    frame.loading = 'eager';
-    zoom.querySelector('.ztitle').textContent = frame.title;
-    const link = zoom.querySelector('.zopen');
-    link.hidden = frame.hasAttribute('srcdoc');
-    if (!link.hidden) link.href = frame.src;
-    const pick = button.closest('article').querySelector('.pick');
-    zoomPick.hidden = !pick;
-    if (pick) {
-      zoomPick.textContent = 'Pick ' + pick.dataset.id.toUpperCase();
-      zoomPick.onclick = () => {
-        zoom.close();
-        pick.click();
-      };
-    }
-    zoomBox.replaceChildren(frame);
-    zoom.showModal();
-    fit(zoomBox);
-  });
-  zoom.querySelector('.zclose').addEventListener('click', () => zoom.close());
-  zoom.addEventListener('close', () => zoomBox.replaceChildren());
-
-  // A pick drafts a message locally. The agent learns the decision only from the user's chat.
+  const presets = {{presets}};
+  {{mixedSource}}
+  const bar = document.querySelector('.zbar');
   const reply = document.querySelector('.reply');
   const type = reply.querySelector('#type');
   const palette = reply.querySelector('#palette');
@@ -294,6 +307,10 @@
   const message = reply.querySelector('#message');
   const status = reply.querySelector('.status');
   const picks = [...document.querySelectorAll('.pick')];
+  type.disabled = {{lockType}};
+  palette.disabled = {{lockPalette}};
+  if (type.disabled) reply.querySelector('[for=type]').textContent = 'Typography · locked';
+  if (palette.disabled) reply.querySelector('[for=palette]').textContent = 'Colors · locked';
   if (picks.length === 1) document.querySelector('.lead.ready-only').textContent = 'Try this design and send your agent a confirmation or a change request.';
   const cards = picks.map((button) => button.closest('article'));
   const labels = picks.map((button, i) => {
@@ -303,9 +320,18 @@
   reply.querySelector('.mix').hidden = picks.length < 2;
   for (const field of [type, palette]) {
     labels.forEach((label, i) => field.add(new Option(label, i)));
-    field.addEventListener('change', draft);
+    field.addEventListener('change', () => {
+      original.setAttribute('aria-pressed', 'false');
+      draft();
+      applyMix();
+    });
   }
-  let base;
+  let base, active, opener, seq = 0, timer;
+  const original = bar.querySelector('.original');
+  const focusView = bar.querySelector('.focus-view');
+  const result = reply.querySelector('.result');
+  if (picks.length < 2) reply.querySelector('.mix').after(result);
+  const save = reply.querySelector('.save');
   const drafts = new Map();
   function draft() {
     const fonts = [...cards[type.selectedIndex].querySelectorAll('dd strong')];
@@ -320,26 +346,174 @@
     const choice = changes.length
       ? 'Keep the layout and signature move from ' + labels[base] + '. Use ' + changes.join(' and ') + '.'
         + (lettering ? ' Keep the original font in the signature move.' : '')
-        + ' Show me the mix for confirmation before building.'
+        + ' Show me this mix for confirmation before building.'
       : 'I pick ' + labels[base] + '.';
-    message.value = choice + (notes.value.trim() ? '\n' + notes.value.trim() : '');
+    const live = [base, type.selectedIndex, palette.selectedIndex].every(i => presets[i]);
+    const recipe = { base: picks[base].dataset.id, type: picks[type.selectedIndex].dataset.id,
+      palette: picks[palette.selectedIndex].dataset.id, fixedAxes: {{axes}}, revision: '{{revision}}' };
+    const checks = [...reply.querySelectorAll('.behavior li')].map(el => el.textContent);
+    message.value = choice + (notes.value.trim() ? '\n' + notes.value.trim() : '')
+      + (checks.length ? '\nPreserve and replay: ' + checks.join(' / ') : '')
+      + (live ? '\n\nShowpiece ' + JSON.stringify(recipe) : '');
     drafts.set(base, { type: type.selectedIndex, palette: palette.selectedIndex, notes: notes.value });
     status.textContent = '';
   }
-  notes.addEventListener('input', draft);
-  picks.forEach((button, i) => button.addEventListener('click', () => {
-    base = i;
-    const saved = drafts.get(i);
-    type.selectedIndex = saved?.type ?? i;
-    palette.selectedIndex = saved?.palette ?? i;
-    notes.value = saved?.notes ?? '';
-    reply.querySelector('h2').textContent = labels[i];
-    const cost = cards[i].querySelector('.sec:not([data-detail]) dd:last-child');
-    reply.querySelector('.cost').textContent = cost && !cost.querySelector('.empty') ? 'Base design trade-off · ' + cost.textContent : '';
+  notes.addEventListener('input', () => {
     draft();
-    reply.showModal();
-  }));
-  reply.querySelector('.cancel').addEventListener('click', () => reply.close());
+    progress(result.textContent, result.dataset.tone);
+  });
+  function progress(text, tone) {
+    result.textContent = text;
+    result.dataset.tone = tone;
+    save.disabled = tone !== 'ok' || comparing();
+    reply.querySelector('.copy').disabled = tone === 'waiting';
+    if (tone === 'warn') message.value = message.value.replace(/\n\nShowpiece \{[^\n]+\}$/, '');
+    if (tone === 'ok') draft();
+  }
+  const comparing = () => original.getAttribute('aria-pressed') === 'true';
+  function applyMix() {
+    if (!active || focusView.hidden) return;
+    clearTimeout(timer);
+    const id = ++seq;
+    const hasMix = type.selectedIndex !== base || palette.selectedIndex !== base;
+    original.disabled = !hasMix;
+    if (!hasMix) original.setAttribute('aria-pressed', 'false');
+    original.textContent = comparing() ? 'Show mix' : 'Original';
+    if (![base, type.selectedIndex, palette.selectedIndex].every((i) => presets[i])) {
+      progress('Request only. This pair has no shared live theme. Ask the agent to redraw it.', 'warn');
+      original.disabled = true;
+      if (presets[base]) active.querySelector('iframe').contentWindow.postMessage({kind:'sp-change', type:base, palette:base, seq:-1}, '*');
+      return;
+    }
+    progress('Applying preview…', 'waiting');
+    const frame = active.querySelector('iframe');
+    frame.contentWindow.postMessage({kind:'sp-change', seq:id,
+      type: comparing() ? base : type.selectedIndex,
+      palette: comparing() ? base : palette.selectedIndex}, '*');
+    timer = setTimeout(() => {
+      if (seq === id) progress('Preview could not be confirmed. Check the concept or request a redraw.', 'warn');
+    }, 2500);
+  }
+  window.addEventListener('message', (e) => {
+    if (!active || e.source !== active.querySelector('iframe').contentWindow) return;
+    const event = e.data;
+    if (event?.kind === 'sp-close') return closeStudio();
+    if (event?.kind === 'sp-ready') applyMix();
+    if (event?.kind !== 'sp-preview' || focusView.hidden || event.seq !== seq) return;
+    clearTimeout(timer);
+    if (!event.applied) progress('These styles could not be applied. Request a redraw.', 'warn');
+    else if (event.weak) progress('Check the main action. Its label or fill may blend into the background.', 'warn');
+    else if (event.overflow) progress('Horizontal overflow. Check this width before using the mix.', 'warn');
+    else progress(comparing() ? 'Showing the original. Switch back to save the mix.' : 'Live preview · Check the controls before deciding.', 'ok');
+  });
+  function setSize(size) {
+    active.dataset.size = size;
+    for (const b of bar.querySelectorAll('[data-size]')) b.setAttribute('aria-pressed', String(b.dataset.size === size));
+    fit(active.querySelector('.preview'));
+    applyMix();
+  }
+  for (const b of bar.querySelectorAll('[data-size]')) b.onclick = () => setSize(b.dataset.size);
+  original.onclick = () => {
+    original.setAttribute('aria-pressed', String(!comparing()));
+    original.textContent = comparing() ? 'Show mix' : 'Original';
+    applyMix();
+  };
+  focusView.onclick = () => {
+    const full = active.classList.toggle('zoom');
+    reply.hidden = full;
+    focusView.textContent = full ? 'Edit mix' : 'Expand';
+    focusView.setAttribute('aria-pressed', String(full));
+    fit(active.querySelector('.preview'));
+    applyMix();
+  };
+  function closeStudio() {
+    if (!active) return;
+    clearTimeout(timer);
+    seq++;
+    if (presets[base]) active.querySelector('iframe').contentWindow.postMessage({kind:'sp-change',type:base,palette:base,seq:-1}, '*');
+    bar.hidden = reply.hidden = true;
+    document.body.append(bar,reply);
+    active.classList.remove('studio','zoom');
+    active.removeAttribute('role');
+    active.removeAttribute('aria-modal');
+    active.removeAttribute('aria-labelledby');
+    delete active.dataset.size;
+    document.querySelectorAll('[data-studio-inert]').forEach(el => {el.inert=false; delete el.dataset.studioInert;});
+    fit(active.querySelector('.preview'));
+    active = null;
+    opener.focus({preventScroll:true});
+  }
+  function openStudio(card, button, enlarge) {
+    if (!active) {
+      opener = button;
+      active = card;
+      base = cards.indexOf(card);
+      card.prepend(bar);
+      card.append(reply);
+      card.setAttribute('role','dialog');
+      card.setAttribute('aria-modal','true');
+      card.setAttribute('aria-labelledby','zoom-title');
+      card.classList.add('studio');
+      document.querySelectorAll('.page > :not(.cols), .cols > :not(.studio)').forEach(el => {
+        if (!el.inert) { el.inert = true; el.dataset.studioInert = ''; }
+      });
+      card.dataset.size = innerWidth <= 820 ? 'mobile' : root.dataset.view;
+    }
+    card.classList.toggle('zoom', enlarge);
+    bar.hidden = false;
+    reply.hidden = enlarge;
+    const pick = bar.querySelector('.zpick');
+    pick.hidden = !enlarge || base < 0;
+    if (!pick.hidden) pick.textContent = 'Pick ' + picks[base].dataset.id.toUpperCase();
+    bar.querySelector('.ztitle').textContent = labels[base] ?? card.querySelector('iframe').title;
+    original.hidden = enlarge || picks.length < 2;
+    focusView.hidden = enlarge;
+    focusView.textContent = 'Expand';
+    focusView.setAttribute('aria-pressed','false');
+    original.textContent = 'Original';
+    original.setAttribute('aria-pressed','false');
+    if (!enlarge) {
+      const saved = drafts.get(base);
+      type.selectedIndex = saved?.type ?? base;
+      palette.selectedIndex = saved?.palette ?? base;
+      notes.value = saved?.notes ?? '';
+      const cost = card.querySelector('.sec:not([data-detail]) dd:last-child');
+      reply.querySelector('.cost').textContent = cost && !cost.querySelector('.empty') ? 'Base design trade-off · ' + cost.textContent : '';
+      draft();
+      reply.querySelector('.reset').hidden = picks.length < 2;
+      reply.querySelector('.reply-main').scrollTop = 0;
+    }
+    setSize(card.dataset.size);
+    (enlarge || picks.length < 2 || type.disabled ? bar.querySelector('.zclose') : type).focus({preventScroll:true});
+  }
+  document.querySelectorAll('.concept').forEach((card) => {
+    const expand = card.querySelector('.expand');
+    expand.onclick = () => openStudio(card, expand, true);
+    const pick = card.querySelector('.pick');
+    if (pick) pick.onclick = () => openStudio(card, pick, false);
+  });
+  bar.querySelector('.zpick').onclick = () => openStudio(active, opener, false);
+  bar.querySelector('.zclose').onclick = closeStudio;
+  reply.querySelector('.cancel').onclick = closeStudio;
+  document.addEventListener('keydown', (e) => {
+    if (active && e.key === 'Escape' && !e.defaultPrevented) closeStudio();
+  });
+  reply.querySelector('.reset').onclick = () => {
+    type.selectedIndex = palette.selectedIndex = base;
+    original.textContent = 'Original';
+    draft();
+    applyMix();
+  };
+  save.onclick = () => {
+    const source = active.querySelector('iframe').srcdoc.replace(/<!--sp-frame-start-->[\s\S]*?<!--sp-frame-end-->/,'');
+    const html = mixedSource(source, presets[type.selectedIndex], presets[palette.selectedIndex]);
+    const url = URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.download = 'showpiece-mix.html';
+    link.href = url;
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  };
   reply.querySelector('.copy').addEventListener('click', async () => {
     const text = message.value;
     try {

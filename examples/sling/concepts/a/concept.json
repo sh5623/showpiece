@@ -1,0 +1,39 @@
+{
+  "id": "a",
+  "name": "Studio",
+  "oneLiner": "Inspect the hardware, then choose a size.",
+  "axes": {
+    "layout": "split gallery",
+    "typeVoice": "tight grotesk",
+    "colorAnchor": "warm stone",
+    "wowType": "material",
+    "density": "airy",
+    "motionLevel": "M1"
+  },
+  "wow": "Switch from the full sling to a named close-up of its metal buckle or diagonal zip.",
+  "references": [],
+  "borrowed": "The brief singles out the metal buckle and diagonal zip.",
+  "invented": "Cut detail views from the same adjustable illustration.",
+  "tradeoff": {
+    "gain": "The buckle and zipper can fill the gallery.",
+    "cost": "Capacity is described in text only."
+  },
+  "fonts": {
+    "display": "Arial, sans-serif",
+    "body": "Arial, sans-serif"
+  },
+  "colors": {
+    "base": "#f3f2ed",
+    "support": "#1c1c19",
+    "accent": "#116bde"
+  },
+  "implementationRisk": {
+    "assets": [],
+    "approximations": [
+      "Illustrative proportions and finishes"
+    ]
+  },
+  "commonPatterns": [
+    "cream-terracotta"
+  ]
+}

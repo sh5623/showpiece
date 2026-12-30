@@ -8,9 +8,37 @@
 
 [![Three designs for Conelark show the same kiln firing as a live chart, bending numbers and a scroll story. Each shows what you gain and give up.](docs/images/concept-board.png)](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html)
 
+## Live mix and behavior replay
+
+Open the [Switch sling board](examples/sling/concepts/index.html) from this checkout or download the raw HTML. It works offline. The hosted demos below show the earlier reply workflow.
+
+[![B with A’s typography and colors. The 5 L Lake bag still costs $86 and remains sold out.](docs/images/live-mix.png)](examples/sling/concepts/index.html)
+
+1. In **B**, open the zipper with a click, Enter or Space. Try **5 L** to pack a camera. Choose **Lake** and look for **$86**, **Sold out** and an available alternative.
+2. Click **Pick B**. Choose **A** for type and colors. Switch between **Original** and the mix, then try **Mobile**. The bag selection stays put.
+3. **Save HTML** exports the design at its starting state. **Copy reply** includes the choices your agent can reproduce exactly. Confirm the result before implementation.
+
+Run this from the checkout with Playwright and Chromium installed. It records the sample selection, checks a separate implementation and repeats the check on a deliberately broken copy. Open the printed reports to see which step changed. The example runs in a temporary directory.
+
+```bash
+node scripts/demo-replay.mjs
+```
+
+[Author a mixable concept](skills/showpiece/references/live-mix.md) · [Choose interactions to replay](skills/showpiece/references/behavior.md) · [Example plan](examples/sling/behavior.json)
+
+Open **Compare states** from the command output. Switch to **390 px** and choose **Step 5**. Which design makes the sold-out choice and the way back obvious? Try **Step 13** to check the receipt and Undo. You can put a local reference image beside both designs. It stays in that tab.
+
+For your own job, run [the private comparison](skills/showpiece/references/compare-states.md) on trusted, self-contained concepts with sample data. Captures stay separate from the shareable board.
+
+Only declared typography and color roles travel between designs. Older boards can still draft requests. Replay covers the written scenarios on trusted local fixtures at two widths. Missing evidence leaves a check unverified.
+
+### What should someone remember?
+
+In the [Korean film festival study](examples/intermission/index.html), add **구름 우편국** and **스텝**. The poster changes to show the five minutes between them. Try **강이 잠든 뒤** to see where the timings conflict. Both this study and the sling use the product itself to shape the interaction. See [how to critique a direction](skills/showpiece/references/art-direction.md).
+
 ## Try the demo
 
-[Try it in your browser](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html) or [download the single HTML file](https://github.com/sh5623/showpiece/releases/latest/download/showpiece.html) and open it locally. No agent or server required. Web fonts need a connection. [View the demo source](examples/demo-job/concepts/index.html).
+[Try it in your browser](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html) or [download the single HTML file](https://github.com/sh5623/showpiece/releases/latest/download/showpiece.html) and open it locally. No agent or server required. Web fonts need a connection. [View the current source](examples/demo-job/concepts/index.html).
 
 1. In **A**, click **Stall** to see the kiln fall behind schedule.
 2. Enlarge **B** and drag the heat slider. Scroll inside **C** to follow the same firing overnight.

@@ -1,7 +1,7 @@
 {
   "id": "a",
   "name": "Chart recorder",
-  "oneLiner": "The first view is the app: tonight's firing curve against its schedule, with the three messages one tap away.",
+  "oneLiner": "Compare tonight's firing with its schedule and try three kiln alerts. On phones the chart follows the signup form.",
   "axes": {
     "layout": "split screen: headline left, working app panel right",
     "typeVoice": "narrow technical mono over a plain sans",

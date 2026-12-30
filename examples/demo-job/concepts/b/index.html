@@ -6,18 +6,33 @@
 <title>Conelark: cone pack</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@75..100,100..700&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&amp;display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@100..900&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,200..800&amp;display=swap">
+<style id="showpiece-theme">
+  :root {
+    --sp-heading: "Anton", "Arial Narrow", Impact, sans-serif;
+    --sp-body: "Work Sans", system-ui, sans-serif;
+    --sp-bg: oklch(0.34 0.15 263);
+    --sp-ink: oklch(0.94 0.018 85);
+    --sp-surface: oklch(0.28 0.13 263);
+    --sp-accent: oklch(0.8 0.16 65);
+    --sp-on-accent: #17120d;
+  }
+</style>
 <style>
   :root {
-    --cobalt: oklch(0.34 0.15 263);
-    --cobalt-deep: oklch(0.28 0.13 263);
-    --cobalt-line: oklch(0.5 0.13 263);
-    --bisque: oklch(0.94 0.018 85);
-    --bisque-2: oklch(0.83 0.045 262);
-    --glow: oklch(0.8 0.16 65);
-    --poster: "Anton", "Arial Narrow", Impact, sans-serif;
-    --sans: "Work Sans", system-ui, sans-serif;
+    --cobalt: var(--sp-bg);
+    --cobalt-deep: var(--sp-surface);
+    --cobalt-line: color-mix(in oklch, var(--bisque) 43%, var(--cobalt));
+    --bisque: var(--sp-ink);
+    --bisque-2: color-mix(in oklch, var(--bisque) 84%, var(--cobalt));
+    --glow: var(--sp-accent);
+    --poster: var(--sp-heading);
+    --sans: var(--sp-body);
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -32,7 +47,7 @@
   .ghost:hover { background: var(--bisque); color: var(--cobalt); }
 
   .intro { display: grid; grid-template-columns: auto minmax(0, 30em); justify-content: space-between; align-items: end; gap: 24px 48px; padding: 20px 40px 0; }
-  h1 { margin: 0; font: 400 clamp(44px, 6.4vw, 96px)/0.92 var(--poster); text-transform: uppercase; letter-spacing: 0.005em; }
+  h1 { overflow-wrap: anywhere; margin: 0; font: 400 clamp(44px, 6.4vw, 96px)/0.92 var(--poster); text-transform: uppercase; letter-spacing: 0.005em; }
   .intro p { margin: 0 0 6px; color: var(--bisque-2); font-size: 18px; }
   .intro p strong { color: var(--bisque); font-weight: 600; }
 
@@ -41,7 +56,7 @@
   .pack { --fs: min(44vh, 29vw); }
   /* line-height 0.848 puts Anton's baseline on the bottom of the box, so the numerals stand on the pat. */
   /* A cone stands at a slight lean; as it softens its tip sinks and slides over, like a numeral slumping onto the pat. */
-  .num { position: absolute; left: 4%; bottom: 0; display: block; font: 400 var(--fs)/0.848 var(--poster); transform-origin: 0 100%; transform: skewX(calc(-8deg - var(--bend, 0) * 50deg)) scaleY(calc(1 - var(--bend, 0) * 0.58)); color: var(--bisque); transition: color 200ms ease-out; }
+  .num { position: absolute; left: 4%; bottom: 0; display: block; font: 400 var(--fs)/0.848 "Anton", "Arial Narrow", Impact, sans-serif; transform-origin: 0 100%; transform: skewX(calc(-8deg - var(--bend, 0) * 50deg)) scaleY(calc(1 - var(--bend, 0) * 0.58)); color: var(--bisque); transition: color 200ms ease-out; }
   .cone.down.firing .num { color: var(--glow); }
   .pat { height: 3px; margin: 0 40px; background: var(--bisque); border-radius: 2px; }
   .labels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 10px 40px 0; }
@@ -80,10 +95,10 @@
   .join { margin-top: 36px; max-width: 32em; }
   .join label { display: block; margin-bottom: 8px; font-weight: 600; }
   .join .row { display: flex; gap: 8px; }
-  .join input { flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--cobalt); border-radius: 999px; background: oklch(0.98 0.008 85); color: var(--cobalt-deep); font: 16px var(--sans); }
+  .join input { flex: 1; min-width: 0; min-height: 48px; padding: 0 16px; border: 1.5px solid var(--cobalt); border-radius: 999px; background: var(--bisque); color: var(--cobalt-deep); font: 16px var(--sans); }
   .join input[aria-invalid="true"] { border-color: oklch(0.5 0.19 30); }
   .join button { min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: var(--cobalt); color: var(--bisque); font: 600 16px var(--sans); cursor: pointer; transition: background-color 150ms ease-out; }
-  .join button:hover { background: var(--cobalt-deep); }
+  .join button:hover { background: var(--glow); color: var(--sp-on-accent); }
   .join .hint { margin: 10px 0 0; font-size: 14.5px; }
   .join .hint.error { color: oklch(0.48 0.19 30); font-weight: 600; }
   .join .done { margin: 0; padding: 16px 18px; border-radius: 14px; background: var(--cobalt); color: var(--bisque); }
@@ -167,7 +182,7 @@
           <label for="email">Join the waitlist</label>
           <div class="row">
             <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="join-hint">
-            <button type="submit">Join</button>
+            <button type="submit" data-sp-primary>Join</button>
           </div>
           <p class="hint" id="join-hint">US$149 with probe and clip. One email when it ships in February 2027.</p>
         </form>
