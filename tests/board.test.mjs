@@ -83,6 +83,8 @@ test('the HTML file alone supports previews, mixing and a manual clipboard fallb
   assert.equal(await frames.first().evaluate((frame) => frame.offsetWidth), 390);
   await page.getByRole('button', { name: /Enlarge b/i }).click();
   const zoom = page.locator('.zoom iframe').contentFrame();
+  const signature = zoom.locator('.num').first();
+  const lettering = await signature.evaluate((el) => getComputedStyle(el).fontFamily);
   await zoom.locator('#heat').press('End');
   assert.match(await zoom.locator('#reading').innerText(), /1,260/);
   // A focused sandboxed document handles its own keystrokes.
@@ -107,6 +109,11 @@ test('the HTML file alone supports previews, mixing and a manual clipboard fallb
   assert.match(await reply.inputValue(), /Cone pack/);
   await page.getByLabel('Typography from').selectOption('0');
   await page.getByLabel('Colors from').selectOption('2');
+  await page.locator('.result[data-tone="ok"]').waitFor();
+  const mixed = frames.nth(1).contentFrame();
+  assert.match(await mixed.locator('#reading').innerText(), /1,260/);
+  assert.equal(await mixed.locator('.num').first().evaluate((el) => getComputedStyle(el).fontFamily), lettering);
+  assert.match(await mixed.locator('body').evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--sp-heading')), /Martian Mono/);
   assert.match(await page.locator('#type-note').textContent(), /Martian Mono/);
   assert.equal(await page.locator('.palette-note .strip').innerHTML(), await page.locator('article .strip').last().innerHTML());
   await page.locator('#notes').fill('신청 버튼은 첫 화면에 남겨줘.');

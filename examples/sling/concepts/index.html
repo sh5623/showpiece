@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en" data-view="desktop" data-mode="ready">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concepts: Switch sling</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: oklch(0.972 0.004 85);
+    --panel: oklch(0.995 0.002 85);
+    --sunk: oklch(0.945 0.004 85);
+    --ink: oklch(0.2 0.01 265);
+    --muted: oklch(0.46 0.012 265);
+    --faint: oklch(0.52 0.01 265);
+    --line: oklch(0.895 0.006 85);
+    --edge: oklch(0 0 0 / 0.12);
+    --accent: oklch(0.5 0.2 268);
+    --ok: oklch(0.47 0.11 155);
+    --warn-bg: oklch(0.95 0.05 85);
+    --warn-ink: oklch(0.42 0.1 65);
+    --sans: ui-sans-serif, system-ui, -apple-system, "Apple SD Gothic Neo", "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: oklch(0.185 0.006 265);
+      --panel: oklch(0.225 0.007 265);
+      --sunk: oklch(0.165 0.006 265);
+      --ink: oklch(0.95 0.004 85);
+      --muted: oklch(0.76 0.01 265);
+      --faint: oklch(0.7 0.01 265);
+      --line: oklch(0.32 0.008 265);
+      --edge: oklch(1 0 0 / 0.16);
+      --accent: oklch(0.8 0.11 268);
+      --ok: oklch(0.8 0.12 155);
+      --warn-bg: oklch(0.33 0.06 70);
+      --warn-ink: oklch(0.9 0.09 85);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); scrollbar-gutter: stable; }
+  html:has(.studio) { overflow: hidden; }
+  body { margin: 0; font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .page { max-width: 1680px; margin: 0 auto; padding: 24px clamp(16px, 3vw, 48px) 80px; }
+  .top, .tools, .mast { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+  .top, .mast { justify-content: space-between; margin-bottom: 20px; }
+  .mast { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 720; letter-spacing: -.04em; }
+  .brand svg { color: var(--accent); }
+  .jump { font-size: 14px; font-weight: 550; text-decoration: none; }
+  .jump:hover { text-decoration: underline; }
+  .top > div { min-width: 0; }
+  h1 { margin: 0; font-size: clamp(30px, 3.4vw, 46px); line-height: 1.04; letter-spacing: -0.028em; font-weight: 680; overflow-wrap: anywhere; }
+  .lead { margin: 8px 0 0; max-width: 64ch; color: var(--muted); }
+  .meta { margin: 10px 0 0; font: 12.5px/1.4 var(--mono); color: var(--faint); }
+  .id { text-transform: uppercase; }
+  .seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--sunk); }
+  .seg button { padding: 9px 14px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 500 13px/1 var(--sans); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px oklch(0 0 0 / 0.14); }
+  .seg small { margin-left: 3px; font: 11px var(--mono); color: var(--faint); }
+  html:not(.js) :is(.tools,.expand,.pick,.ready-only), [data-mode="draft"] .ready-only, [data-mode="ready"] .draft-only { display: none; }
+  .js.compact .sec[data-detail] { display: none; }
+  .details, .pick, .copy, .cancel { min-height: 38px; padding: 8px 14px; border-radius: 999px; font: 580 14px/1.25 var(--sans); cursor: pointer; }
+  .details, .cancel { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+  .details:hover, .cancel:hover { background: var(--sunk); }
+  .pick, .copy { color: var(--bg); border: 0; background: var(--ink); }
+  .pick:hover, .copy:hover { background: var(--accent); color: var(--panel); }
+  .pick { margin-left: auto; flex-shrink: 0; max-width: 45%; overflow-wrap: anywhere; }
+  [hidden] { display:none !important; }
+  .reply { --pad: 20px; display:grid; grid-template-rows:minmax(0,1fr) auto; background:var(--panel); border-left:1px solid var(--line); overflow-wrap:anywhere; min-height:0; min-width:0; }
+  .reply-main { padding: var(--pad) var(--pad) 10px; overflow: auto; overscroll-behavior: contain; }
+  .reply h2 { margin: 0; font-size: 22px; letter-spacing: -.025em; }
+  .reply p { margin: 8px 0; font-size: 14px; color: var(--muted); }
+  .reply label { display: block; margin: 16px 0 6px; font-size: 14px; font-weight: 600; }
+  .reply .type-note { font-size: 13px; margin-bottom: 0; }
+  .reply .strip { height: 10px; margin-top: 8px; border-radius: 4px; }
+  .mix[hidden] { display: none; }
+  .reply select, .reply textarea { display: block; width: 100%; padding: 10px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font: 16px/1.5 var(--sans); }
+  .reply textarea { resize: vertical; }
+  .reply .tools { padding: 12px var(--pad); border-top: 1px solid var(--line); justify-content: flex-end; gap: 8px; }
+  .reply .status { flex-basis: 100%; margin: 0; color: var(--accent); }
+  .reply .status:empty { display: none; }
+  @media (max-height: 780px) {
+    .reply { --pad: 16px; }
+    .reply label { margin-top: 10px; }
+    .reply textarea { padding: 6px 10px; }
+    .reply #message { height: 90px; }
+  }
+  /* Every column fills the same 12 rows (head, preview, ten sections), so one section lines up across columns. */
+  .cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(12, auto); gap: 0 20px; max-width: calc(var(--n) * 640px); }
+  .concept { grid-row: span 12; display: grid; grid-template-rows: subgrid; min-width: 0; padding: 18px 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+  @media (max-width: 960px) {
+    .cols { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 20px; }
+    .concept { grid-row: auto; grid-template-rows: none; }
+  }
+  .c-head { display: flex; align-items: center; gap: 12px; min-width: 0; margin-bottom: 14px; }
+  .c-id { font: 300 40px/0.8 var(--sans); letter-spacing: -0.04em; text-transform: uppercase; }
+  .c-id.long { font-size: 22px; line-height: 1; letter-spacing: 0; max-width: 25%; overflow-wrap: anywhere; }
+  .c-name { min-width: 0; margin: 0; font-size: 20px; font-weight: 660; letter-spacing: -0.012em; overflow-wrap: anywhere; }
+  .open { margin-left: auto; font-size: 13px; color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .open:hover { color: var(--ink); }
+  .preview { position: relative; aspect-ratio: 1440 / 900; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--sunk); }
+  [data-view="mobile"] .cols .preview { aspect-ratio: 4 / 5; }
+  .preview iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: #fff; transform-origin: 0 0; }
+  [data-view="mobile"] .preview iframe { border-radius: 22px; box-shadow: 0 0 0 1px var(--line), 0 10px 30px oklch(0 0 0 / 0.14); }
+  .expand { position: absolute; right: 8px; bottom: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--ink); font: 500 12px/1 var(--sans); cursor: pointer; box-shadow: 0 1px 3px oklch(0 0 0 / 0.12); }
+  .sec { min-width: 0; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .sec > p + p { margin-top: 8px; }
+  .lbl { margin: 0 0 10px; font: 500 11px/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+  .one { margin: 0; font-size: 16.5px; line-height: 1.5; font-weight: 560; text-wrap: pretty; overflow-wrap: anywhere; }
+  .body { margin: 0; font-size: 14.5px; line-height: 1.68; text-wrap: pretty; overflow-wrap: anywhere; }
+  .empty { color: var(--faint); }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .pills:last-child { margin-bottom: 0; }
+  .pill, .ref { border: 1px solid var(--line); background: var(--sunk); font: 500 12px/1 var(--mono); }
+  .pill { padding: 6px 9px; border-radius: 999px; }
+  .pill.acc { border-color: color-mix(in oklch, var(--accent) 45%, transparent); background: color-mix(in oklch, var(--accent) 8%, transparent); color: var(--accent); }
+  .pill.pat { border-color: transparent; background: var(--warn-bg); color: var(--warn-ink); }
+  .pat-none { margin: 0; color: var(--ok); font-size: 14px; font-weight: 560; }
+  .pat-none::before { content: "✓ "; }
+  .strip { display: flex; height: 48px; overflow: hidden; border-radius: 8px; outline: 1px solid var(--edge); outline-offset: -1px; }
+  .strip span + span { box-shadow: inset 1px 0 0 var(--edge); }
+  .unknown { background: repeating-linear-gradient(45deg, var(--sunk) 0 6px, var(--line) 6px 12px); }
+  .swatches { display: grid; gap: 5px; margin: 10px 0 0; padding: 0; list-style: none; }
+  .swatches li { display: grid; grid-template-columns: 14px 62px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 13px; }
+  .swatches i { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--edge); }
+  .swatches code { font: 12px/1.3 var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+  .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 9px 14px; margin: 0; }
+  .kv dt { font: 500 11px/1.9 var(--mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--faint); }
+  .kv dd { margin: 0; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
+  .note { display: block; font-size: 13px; color: var(--muted); }
+  .none { color: var(--muted); }
+  .plain { display: grid; gap: 4px; margin: 0; padding-left: 1.1em; }
+  /* Under the columns: who leads on each question, then the recommendation. Leads are shown, never added up. */
+  .compare { scroll-margin-top: 16px; max-width: calc(var(--n) * 640px); margin-top: 20px; padding: 22px 22px 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+  .cmp-title { margin: 0; font-size: 20px; font-weight: 660; letter-spacing: -0.012em; }
+  .compare .lead { margin-top: 6px; font-size: 14px; }
+  .cmp { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14.5px; line-height: 1.6; }
+  .cmp th, .cmp td { padding: 11px 16px 11px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+  .cmp thead th { padding-top: 0; border-top: 0; font: 500 11px/1 var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--faint); }
+  .cmp tbody th { width: 22%; font-weight: 600; }
+  .cmp .who { width: 14%; font: 500 13px/1.75 var(--mono); }
+  .tie { margin-right: 6px; color: var(--muted); }
+  .rec { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+  .rec .lbl { color: var(--accent); }
+  .rec-pick { margin: 0 0 6px; font-size: 18px; font-weight: 660; }
+  .rec-pick .id { margin-right: 4px; color: var(--accent); }
+  .switch { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 14.5px; color: var(--muted); }
+  @media (max-width: 640px) {
+    .tools { gap: 8px; }
+    .seg button { padding: 9px; }
+    .seg small { display: none; }
+    .page { padding-top: 14px; }
+    .concept { padding: 14px; }
+    .kv { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .kv dd + dt { margin-top: 6px; }
+    .cmp thead { display: none; }
+    .cmp, .cmp tbody, .cmp tr, .cmp th, .cmp td, .cmp tbody th, .cmp .who { display: block; width: auto; }
+    .cmp td { padding-top: 0; border-top: 0; }
+  }
+  .same { color: var(--muted); }
+  .same-tag { display: inline-block; margin-left: 6px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--sunk); color: var(--muted); font: 500 11px/1 var(--mono); white-space: nowrap; }
+  .refs { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .refs li { display: grid; gap: 5px; font-size: 14px; line-height: 1.62; text-wrap: pretty; overflow-wrap: anywhere; }
+  .ref { justify-self: start; padding: 5px 8px; border-radius: 6px; }
+  /* Expand the original frame in place, even on browsers where moving it resets the page. */
+  .concept.studio { position:fixed; inset:0; z-index:10; padding:0; border:0; border-radius:0; background:var(--sunk); grid-template-rows:auto minmax(0,1fr); grid-template-columns:minmax(0,1fr) clamp(340px,28vw,440px); }
+  .studio.zoom { grid-template-columns:minmax(0,1fr); }
+  .studio > .sec, .studio > .c-head, .studio .expand { display:none; }
+  .studio > .preview { grid-area:2/1; aspect-ratio:auto !important; min-height:0; height:100%; width:100%; border:0; border-radius:0; }
+  .studio > .reply { grid-area:2/2; }
+  .studio .preview iframe { box-shadow:0 0 0 1px var(--edge); }
+  .zbar { grid-area:1/1/2/-1; display:flex; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel); }
+  .ztitle { font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-right:auto; }
+  .zbar button,.reset,.save { border:1px solid var(--line); min-height:38px; padding:7px 12px; border-radius:999px; background:var(--panel); color:var(--ink); font:550 13px/1.2 var(--sans); cursor:pointer; }
+  .zbar button { flex:none; }
+  .zbar .zpick,.zbar [aria-pressed="true"] { color:var(--panel); background:var(--ink); }
+  .zbar .zsize { display:flex; gap:4px; }
+  .reply .result { border-left:3px solid var(--accent); padding:7px 10px; margin:14px 0; background:var(--sunk); font-size:13px; }
+  .reply .result[data-tone="ok"] { border-color:var(--ok); color:var(--ok); }
+  .reply .result[data-tone="warn"] { background:var(--warn-bg); color:var(--warn-ink); border-color:currentColor; }
+  .reply .reset { float:right; min-height:32px; }
+  .reply .behavior { padding:12px; border-radius:9px; background:var(--sunk); font-size:14px; }
+  .reply .behavior ul { margin:5px 0 0; padding-inline-start:18px; }
+  .reply .behavior:has(ul:empty) { display:none; }
+  .mix .result { grid-column:1/-1; }
+  .reply .palette-note { margin-bottom:12px; }
+  .reply .tools { padding:12px; gap:6px; }
+  .reply .tools button { padding-inline:12px; }
+  button:disabled { opacity:.55; cursor:default; }
+  .reply .save { margin-right:auto; }
+  @media(max-width:820px) {
+    .concept.studio:not(.zoom) { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) minmax(0,46dvh); }
+    .studio > .reply { grid-area:3/1; border:0; border-top:1px solid var(--line); --pad:14px; }
+    .studio:not(.zoom) .ztitle { display:none; }
+    .studio:not(.zoom) .zclose { margin-left:auto; }
+    .reply h2 { font-size:18px; }
+    .reply .base-note { margin-block:4px; }
+    .zbar { padding:7px 9px; gap:5px; }
+    .zbar button, .reply .tools button { padding:7px 9px; font-size:12px; }
+    .zbar .zsize { gap:2px; }
+    .reply .mix { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:12px; }
+    .mix label { grid-row:1; margin:6px 0; }
+    .mix select { grid-row:2; min-width:0; padding:8px 3px; }
+    .mix > :is(.type-note,.palette-note) { grid-row:3; }
+    .reply .tools { padding:8px; }
+    .reply .cost { font-size:13px; }
+    .ztitle { font-size:12px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+<div class="mast">
+<span class="brand"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 7 7 4v16l-6 3zM9 4l6-3v16l-6 3zM17 7l6-3v16l-6 3z"/></svg>showpiece</span>
+<a href="#comparison" class="jump">Comparison ↓</a>
+</div>
+<header class="top">
+<div>
+<h1>Switch sling</h1>
+<p class="lead ready-only">Pick a design. Try its controls, mix in type or colors, then share your choice.</p>
+<p class="lead draft-only">Draft preview. Run the final check with <code>--ready</code> before sharing.</p>
+<noscript>Enable JavaScript to try a design or draft a reply.</noscript>
+</div>
+<div class="tools">
+<button type="button" class="details" aria-pressed="false">Show details</button>
+<div class="seg" role="group" aria-label="Preview size"><button type="button" data-view="desktop" aria-pressed="true">Desktop<small>1440</small></button><button type="button" data-view="mobile" aria-pressed="false">Mobile<small>390</small></button></div>
+</div>
+</header>
+<section class="cols" aria-label="Concepts side by side" style="--n: 2">
+<article class="concept" aria-label="a: Studio"><header class="c-head"><span class="c-id">a</span><h2 class="c-name">Studio</h2><button class="pick" type="button" data-id="a" data-move="material" aria-haspopup="dialog">Pick <span class="id">a</span></button></header><div class="preview"><iframe srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;!--sp-frame-start--&gt;&lt;base href=&quot;about:srcdoc&quot;&gt;&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;form-action &#39;none&#39;&quot;&gt;&lt;script&gt;(function receiver(presets) {
+  const root = document.documentElement;
+  const send = (data) =&gt; parent.postMessage(data, &#39;*&#39;);
+  window.addEventListener(&#39;keydown&#39;, (e) =&gt; {
+    if (e.key === &#39;Escape&#39; &amp;&amp; !e.defaultPrevented &amp;&amp; !document.querySelector(&#39;dialog[open]&#39;)) send({ kind: &#39;sp-close&#39; });
+  });
+  let latest;
+  window.addEventListener(&#39;message&#39;, (event) =&gt; {
+    const m = event.data;
+    if (event.source !== parent || m?.kind !== &#39;sp-change&#39;) return;
+    if (![m.type, m.palette].every((i) =&gt; Number.isInteger(i) &amp;&amp; presets[i])) return;
+    const { heading, body } = presets[m.type];
+    const values = { ...presets[m.palette], heading, body };
+    for (const [role, value] of Object.entries(values)) {
+      root.style.setProperty(&#39;--sp-&#39; + role, value);
+    }
+    latest = m.seq;
+    requestAnimationFrame(() =&gt; {
+      if (latest !== m.seq) return;
+      const applied = Object.entries(values).every(([role, value]) =&gt;
+        getComputedStyle(root).getPropertyValue(&#39;--sp-&#39; + role).trim() === value &amp;&amp;
+        CSS.supports([&#39;heading&#39;, &#39;body&#39;].includes(role) ? &#39;font-family&#39; : &#39;color&#39;, value));
+      send({ kind: &#39;sp-preview&#39;, seq: m.seq, applied, overflow: root.scrollWidth &gt; root.clientWidth + 1 });
+    });
+  });
+  send({ kind: &#39;sp-ready&#39; });
+})([{&quot;heading&quot;:&quot;Arial, sans-serif&quot;,&quot;body&quot;:&quot;Arial, sans-serif&quot;,&quot;bg&quot;:&quot;#f3f2ed&quot;,&quot;ink&quot;:&quot;#1c1c19&quot;,&quot;surface&quot;:&quot;#ffffff&quot;,&quot;accent&quot;:&quot;#1c1c19&quot;,&quot;on-accent&quot;:&quot;#ffffff&quot;},{&quot;heading&quot;:&quot;Georgia, serif&quot;,&quot;body&quot;:&quot;system-ui, sans-serif&quot;,&quot;bg&quot;:&quot;#deefe3&quot;,&quot;ink&quot;:&quot;#113e33&quot;,&quot;surface&quot;:&quot;#fff9e8&quot;,&quot;accent&quot;:&quot;#ffdc61&quot;,&quot;on-accent&quot;:&quot;#113e33&quot;}])&lt;/script&gt;&lt;!--sp-frame-end--&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;Switch sling — Latch&lt;/title&gt;&lt;style id=&quot;showpiece-theme&quot;&gt;
+:root {
+  --sp-heading: Arial, sans-serif;
+  --sp-body: Arial, sans-serif;
+  --sp-bg: #f3f2ed;
+  --sp-ink: #1c1c19;
+  --sp-surface: #ffffff;
+  --sp-accent: #1c1c19;
+  --sp-on-accent: #ffffff;
+}
+&lt;/style&gt;
+&lt;style&gt;
+*{box-sizing:border-box}body{margin:0;font:16px var(--sp-body);--hi:#e3724f;--mid:#bc4727;--low:#99321c;--dark:#641d10;color:#1c1c19}body.lake{--hi:#4278ac;--mid:#1b4979;--low:#113361;--dark:#081d3f}h1,h2{margin:0}button{color:inherit;font:inherit;background:none;border:none;cursor:pointer;touch-action:manipulation;min-height:44px;display:flex;align-items:center;justify-content:center;gap:10px}button:disabled{cursor:default}button:focus-visible{outline:3px solid #009cf0;outline-offset:3px}button:not(:disabled):hover{filter:brightness(.93)}.logo{display:flex;align-items:center;font:bold italic 36px Arial;letter-spacing:-3px;gap:6px}.art{width:100%;height:100%;display:block}.object{transform:rotate(-9deg) scale(.91);transform-origin:450px 355px}.large .object{transform:rotate(-9deg) scale(1,1.04)}em{font-style:normal}.colors,.sizes{display:grid;gap:10px;grid-template-columns:1fr 1fr}h2{grid-column:1/-1;font-size:16px;letter-spacing:-.3px}i{display:block;width:25px;height:25px;border-radius:50%;background:#b84325}[data-color=lake] i{background:#174572}.summary,#receipt{display:flex;justify-content:space-between;align-items:center;font-size:15px;gap:8px}#stock:before{content:&#39;&#39;;display:inline-block;width:8px;height:8px;background:#458252;border-radius:50%;margin-right:7px}.sold #stock:before{background:#cb5435}[data-action=add]{width:100%;height:62px;font-size:18px;font-weight:bold;margin-top:16px}[data-action=add]:disabled{opacity:.67}[data-action=undo]{text-decoration:underline;font-weight:bold}#receipt[hidden]{display:none}.sold [data-color=lake],.large [data-color=lake],.lake [data-size=&quot;5&quot;] strong{text-decoration:line-through}.large [data-color=lake] i{background:linear-gradient(135deg,#174572 46%,white 46% 54%,#174572 54%)}
+header{position:absolute;left:3.4vw;top:38px;z-index:1}main{display:grid;grid-template-columns:58% 42%;align-items:center;min-height:100svh}section{position:relative;background:radial-gradient(ellipse at 40% 28%,#f8f7f3,#e7e5df);height:100%;min-height:700px;display:grid;place-items:center}.stage{position:absolute;inset:8% 1% 15%;display:grid;place-items:center}.stage svg{position:absolute}.detail svg{width:min(90%,58vh);height:auto;border-radius:14px}.object{transition:transform .25s}nav,#thumbs{display:flex;align-items:center;gap:14px}nav{position:absolute;bottom:5%}nav&gt;button{width:44px;border-radius:50%}nav&gt;button:hover{background:#fff8}#thumbs button{width:82px;height:72px;border-radius:9px;padding:0;background:#f9f8f4;overflow:hidden}#thumbs [aria-pressed=true]{box-shadow:0 0 0 2px #222,0 0 0 4px #fff}#thumbs svg{object-fit:cover;background:#f2f0eb}article{width:min(76%,450px);margin:auto;padding:46px 0}h1{font-size:clamp(40px,4.3vw,68px);letter-spacing:-.065em;line-height:1.06;padding-bottom:34px;border-bottom:1px solid #dadad6}.sizes,.colors,.buy{margin-top:34px}h2{margin-bottom:5px}.sizes button,.colors button{border:1px solid #cecec9;border-radius:10px;padding:16px;justify-content:start}.sizes button{grid-column:1/-1;display:grid;grid-template-columns:20px 1fr auto;text-align:left;gap:5px 14px}.sizes strong{font-size:19px}.sizes span{grid-column:2;color:#565650;font-size:15px}.sizes em{grid-area:1/3/3;font-weight:bold}.sizes button:before{content:&#39;&#39;;border:1px solid #aaa;border-radius:50%;height:17px;width:17px;grid-row:1/3}.sizes [aria-pressed=true]:before{background:#222;box-shadow:inset 0 0 0 4px white;border-color:#222}article [aria-pressed=true]{border-color:#222;box-shadow:inset 0 0 0 1px #222;background:#f8f8f5}.colors [aria-pressed=true]:after{content:&#39;✓&#39;;margin-left:auto;font-weight:bold}[data-action=add]{background:#1c1c19;color:white;border-radius:10px;padding:0 23px}[data-price]{margin-left:auto}
+@media(max-width:950px){article{width:88%}main{grid-template-columns:52% 48%}#thumbs button{width:62px;height:56px}nav{gap:4px}}
+@media(max-width:760px){main{display:block}header{top:14px;left:20px}.logo{font-size:27px}.logo svg{width:25px}section{height:40svh;min-height:302px}.stage{inset:3% 0 17%}.detail svg{width:auto;height:89%}nav{bottom:13px}#thumbs button{width:54px;height:44px}article{padding:22px 0;width:90%}h1{font-size:38px;padding:0;border:0}.sizes,.colors,.buy{margin-top:18px}h2{margin:0;font-size:15px}.sizes,.colors{gap:8px}.sizes button,.colors button{padding:11px 13px;column-gap:9px}.sizes span{font-size:14px}.sizes strong{font-size:17px}[data-action=add]{height:54px;margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.object{transition:none}}
+#thumbs svg{height:100%;width:100%}.shadow{opacity:.65}.detail svg{max-width:100%;max-height:100%}
+
+
+body { background: var(--sp-surface); color: var(--sp-ink); }
+section { background: var(--sp-bg); }
+h1, .logo, .sizes strong { font-family: var(--sp-heading); }
+.sizes span { color: var(--sp-ink); }
+article [aria-pressed=true] { color: var(--sp-ink); background: var(--sp-bg); border-color: var(--sp-ink); box-shadow: inset 0 0 0 1px var(--sp-ink); }
+[data-action=add] { background:var(--sp-accent); color:var(--sp-on-accent); }
+&lt;/style&gt;&lt;body&gt;&lt;header&gt;&lt;div class=&quot;logo&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; width=&quot;34&quot; height=&quot;34&quot; viewBox=&quot;0 0 24 24&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;0&quot; fill=&quot;currentColor&quot; stroke-linejoin=&quot;round&quot; stroke-linecap=&quot;round&quot;&gt;&lt;path d=&quot;M3 4h6l-5 13H1Zm10 0h5l-4 10h9l-2 6H7Z&quot;/&gt;&lt;/svg&gt;Latch&lt;/div&gt;&lt;/header&gt;&lt;main&gt;&lt;section&gt;&lt;div class=&quot;stage&quot;&gt;&lt;svg class=&quot;art&quot; viewBox=&quot;0 0 900 710&quot; role=&quot;img&quot; aria-label=&quot;Switch sling with wide adjustable strap, metal buckle and diagonal zipped pocket&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
+&lt;defs&gt;
+&lt;linearGradient id=&quot;strap&quot; x2=&quot;.15&quot; y2=&quot;1&quot;&gt;&lt;stop stop-color=&quot;#43423f&quot;/&gt;&lt;stop offset=&quot;.23&quot; stop-color=&quot;#141413&quot;/&gt;&lt;stop offset=&quot;.56&quot; stop-color=&quot;#393837&quot;/&gt;&lt;stop offset=&quot;1&quot; stop-color=&quot;#111110&quot;/&gt;&lt;/linearGradient&gt;
+&lt;linearGradient id=&quot;chrome&quot; x2=&quot;.28&quot; y2=&quot;1&quot;&gt;&lt;stop stop-color=&quot;#636260&quot;/&gt;&lt;stop offset=&quot;.14&quot; stop-color=&quot;#fffefa&quot;/&gt;&lt;stop offset=&quot;.3&quot; stop-color=&quot;#858682&quot;/&gt;&lt;stop offset=&quot;.59&quot; stop-color=&quot;#e6e5df&quot;/&gt;&lt;stop offset=&quot;.7&quot; stop-color=&quot;#a1a19d&quot;/&gt;&lt;stop offset=&quot;1&quot; stop-color=&quot;#555554&quot;/&gt;&lt;/linearGradient&gt;
+&lt;linearGradient id=&quot;panel&quot; x1=&quot;.25&quot; x2=&quot;.55&quot; y2=&quot;1&quot;&gt;&lt;stop stop-color=&quot;var(--hi)&quot;/&gt;&lt;stop offset=&quot;.44&quot; stop-color=&quot;var(--mid)&quot;/&gt;&lt;stop offset=&quot;.87&quot; stop-color=&quot;var(--low)&quot;/&gt;&lt;stop offset=&quot;1&quot; stop-color=&quot;var(--dark)&quot;/&gt;&lt;/linearGradient&gt;
+&lt;radialGradient id=&quot;shade&quot; cx=&quot;.48&quot; cy=&quot;.42&quot; r=&quot;.58&quot;&gt;&lt;stop offset=&quot;.65&quot; stop-opacity=&quot;0&quot;/&gt;&lt;stop offset=&quot;.93&quot; stop-opacity=&quot;.16&quot;/&gt;&lt;stop offset=&quot;1&quot; stop-opacity=&quot;.53&quot;/&gt;&lt;/radialGradient&gt;
+&lt;pattern id=&quot;rib&quot; width=&quot;4&quot; height=&quot;4&quot; patternUnits=&quot;userSpaceOnUse&quot; patternTransform=&quot;rotate(29)&quot;&gt;&lt;path d=&quot;M1 0v4&quot; stroke=&quot;white&quot; opacity=&quot;.13&quot;/&gt;&lt;path d=&quot;M3 0v4&quot; stroke=&quot;black&quot; opacity=&quot;.45&quot;/&gt;&lt;/pattern&gt;
+&lt;pattern id=&quot;cloth&quot; width=&quot;4&quot; height=&quot;4&quot; patternUnits=&quot;userSpaceOnUse&quot;&gt;&lt;path d=&quot;M0 1h4M1 0v4&quot; stroke=&quot;black&quot; opacity=&quot;.15&quot;/&gt;&lt;path d=&quot;M2 3h2&quot; stroke=&quot;white&quot; opacity=&quot;.2&quot;/&gt;&lt;/pattern&gt;
+&lt;filter id=&quot;blur&quot; x=&quot;-50%&quot; y=&quot;-200%&quot; width=&quot;200%&quot; height=&quot;500%&quot;&gt;&lt;feGaussianBlur stdDeviation=&quot;17&quot;/&gt;&lt;/filter&gt;
+&lt;filter id=&quot;grain&quot;&gt;&lt;feTurbulence baseFrequency=&quot;.56&quot; numOctaves=&quot;3&quot; stitchTiles=&quot;stitch&quot;/&gt;&lt;/filter&gt;
+&lt;path id=&quot;belt&quot; d=&quot;M151 423C48 335 151 192 285 116S545 62 635 163S763 335 756 443&quot;/&gt;
+&lt;path id=&quot;face&quot; d=&quot;M171 379Q172 316 244 304Q473 271 677 302Q746 311 748 371L736 495Q727 579 650 593Q478 623 284 599Q203 591 190 531Z&quot;/&gt;
+&lt;path id=&quot;zip&quot; d=&quot;M192 503Q459 449 737 353&quot;/&gt;
+&lt;clipPath id=&quot;cut&quot;&gt;&lt;use href=&quot;#face&quot;/&gt;&lt;/clipPath&gt;
+&lt;/defs&gt;
+&lt;g class=&quot;shadow&quot; filter=&quot;url(#blur)&quot; fill=&quot;#391d11&quot;&gt;&lt;ellipse cx=&quot;458&quot; cy=&quot;648&quot; rx=&quot;275&quot; ry=&quot;18&quot; opacity=&quot;.22&quot;/&gt;&lt;ellipse cx=&quot;399&quot; cy=&quot;643&quot; rx=&quot;146&quot; ry=&quot;9&quot; opacity=&quot;.29&quot;/&gt;&lt;/g&gt;
+&lt;g class=&quot;object&quot;&gt;
+&lt;g fill=&quot;none&quot;&gt;&lt;use href=&quot;#belt&quot; stroke=&quot;#111&quot; stroke-width=&quot;80&quot;/&gt;&lt;use href=&quot;#belt&quot; stroke=&quot;url(#strap)&quot; stroke-width=&quot;76&quot;/&gt;&lt;use href=&quot;#belt&quot; stroke=&quot;url(#rib)&quot; stroke-width=&quot;76&quot;/&gt;&lt;use href=&quot;#belt&quot; stroke=&quot;#111&quot; stroke-width=&quot;65&quot; stroke-dasharray=&quot;2 6&quot; opacity=&quot;.16&quot;/&gt;&lt;/g&gt;
+&lt;g transform=&quot;translate(213 167) rotate(-37)&quot;&gt;
+&lt;rect x=&quot;-54&quot; y=&quot;-48&quot; width=&quot;112&quot; height=&quot;100&quot; rx=&quot;10&quot; fill=&quot;#101010&quot;/&gt;
+&lt;rect x=&quot;-55&quot; y=&quot;-51&quot; width=&quot;110&quot; height=&quot;98&quot; rx=&quot;10&quot; fill=&quot;url(#chrome)&quot; stroke=&quot;#484845&quot; stroke-width=&quot;2&quot;/&gt;
+&lt;rect x=&quot;-45&quot; y=&quot;-40&quot; width=&quot;90&quot; height=&quot;76&quot; rx=&quot;5&quot; fill=&quot;#131313&quot;/&gt;
+&lt;path d=&quot;M-75 -36H-21Q-15 -36 -15 -30V30H-75M75 -36H18V32H75&quot; fill=&quot;#302f2d&quot;/&gt;
+&lt;path d=&quot;M-75 -36H-16V30H-75M75 -36H18V32H75&quot; fill=&quot;url(#rib)&quot;/&gt;
+&lt;rect x=&quot;-17&quot; y=&quot;-42&quot; width=&quot;35&quot; height=&quot;81&quot; rx=&quot;5&quot; fill=&quot;url(#chrome)&quot;/&gt;&lt;path d=&quot;M-10 4H9M-10 -2H9&quot; stroke=&quot;#666&quot;/&gt;
+&lt;/g&gt;
+&lt;g transform=&quot;translate(654 182) rotate(50)&quot;&gt;&lt;rect x=&quot;-19&quot; y=&quot;-49&quot; width=&quot;48&quot; height=&quot;98&quot; rx=&quot;6&quot; fill=&quot;#111&quot;/&gt;&lt;rect x=&quot;-22&quot; y=&quot;-50&quot; width=&quot;45&quot; height=&quot;97&quot; rx=&quot;6&quot; fill=&quot;#323230&quot; stroke=&quot;#080808&quot; stroke-width=&quot;4&quot;/&gt;&lt;path d=&quot;M-34 -36H10V37H-34&quot; fill=&quot;url(#rib)&quot;/&gt;&lt;/g&gt;
+&lt;path d=&quot;M224 335L104 311Q83 314 90 344L128 440Q148 473 212 489M663 331L769 294Q796 281 800 315L801 392Q793 449 694 478&quot; fill=&quot;var(--low)&quot; stroke=&quot;var(--dark)&quot; stroke-width=&quot;5&quot;/&gt;
+&lt;path d=&quot;M104 323L141 431L187 465M782 305L776 396L741 432&quot; fill=&quot;none&quot; stroke=&quot;#ffdfbd&quot; opacity=&quot;.5&quot; stroke-dasharray=&quot;5 4&quot; stroke-width=&quot;2&quot;/&gt;
+&lt;path d=&quot;M148 364Q144 275 233 251Q436 213 658 252Q740 262 758 333L750 479Q740 594 650 608Q402 650 237 595Q166 571 159 473Z&quot; fill=&quot;url(#panel)&quot; stroke=&quot;var(--dark)&quot; stroke-width=&quot;5&quot;/&gt;
+&lt;path d=&quot;M153 371Q155 288 243 271Q473 230 669 273Q742 287 750 351&quot; stroke=&quot;#231c19&quot; stroke-width=&quot;17&quot; fill=&quot;none&quot;/&gt;
+&lt;path d=&quot;M153 371Q155 288 243 271Q473 230 669 273Q742 287 750 351&quot; stroke=&quot;#726b64&quot; stroke-width=&quot;5&quot; stroke-dasharray=&quot;2 3&quot; fill=&quot;none&quot;/&gt;
+&lt;use href=&quot;#face&quot; fill=&quot;url(#panel)&quot; stroke=&quot;var(--dark)&quot; stroke-width=&quot;6&quot;/&gt;
+&lt;g clip-path=&quot;url(#cut)&quot;&gt;
+&lt;use href=&quot;#face&quot; fill=&quot;url(#shade)&quot;/&gt;
+&lt;path d=&quot;M191 366L350 316L209 368L235 375ZM710 535L571 580L681 556ZM220 575L284 546L263 574L385 591Z&quot; opacity=&quot;.14&quot; fill=&quot;var(--hi)&quot;/&gt;
+&lt;use href=&quot;#face&quot; fill=&quot;url(#cloth)&quot; opacity=&quot;.61&quot;/&gt;
+&lt;use href=&quot;#face&quot; filter=&quot;url(#grain)&quot; opacity=&quot;.19&quot; style=&quot;mix-blend-mode:soft-light&quot;/&gt;
+&lt;use href=&quot;#face&quot; fill=&quot;none&quot; stroke=&quot;#ffd3af&quot; stroke-width=&quot;19&quot; stroke-dasharray=&quot;4 4&quot; opacity=&quot;.38&quot; style=&quot;stroke-width:2;transform:translate(12px,9px) scale(.974,.98);transform-origin:0 0&quot;/&gt;
+&lt;g fill=&quot;none&quot;&gt;&lt;use href=&quot;#zip&quot; stroke=&quot;var(--dark)&quot; stroke-width=&quot;40&quot; opacity=&quot;.48&quot;/&gt;&lt;use href=&quot;#zip&quot; stroke=&quot;#171514&quot; stroke-width=&quot;29&quot;/&gt;&lt;use href=&quot;#zip&quot; stroke=&quot;#353331&quot; stroke-width=&quot;12&quot;/&gt;&lt;use href=&quot;#zip&quot; stroke=&quot;#0b0a09&quot; stroke-dasharray=&quot;2 2&quot; stroke-width=&quot;12&quot;/&gt;&lt;use href=&quot;#zip&quot; stroke=&quot;#ddd&quot; opacity=&quot;.4&quot; stroke-dasharray=&quot;2 2&quot; stroke-width=&quot;2&quot;/&gt;&lt;/g&gt;
+&lt;/g&gt;
+&lt;g transform=&quot;translate(667 376) rotate(-19)&quot;&gt;&lt;rect width=&quot;39&quot; height=&quot;26&quot; y=&quot;-13&quot; rx=&quot;7&quot; fill=&quot;#111&quot; stroke=&quot;#57534e&quot; stroke-width=&quot;3&quot;/&gt;&lt;path d=&quot;M17 0L1 45H-13L10 0Z&quot; fill=&quot;#302f2d&quot; stroke=&quot;#111&quot; stroke-width=&quot;4&quot;/&gt;&lt;path d=&quot;M-5 39Q-36 90 -21 113Q-10 117 -5 39&quot; fill=&quot;none&quot; stroke=&quot;#181715&quot; stroke-width=&quot;9&quot;/&gt;&lt;rect x=&quot;-29&quot; y=&quot;92&quot; width=&quot;23&quot; height=&quot;31&quot; rx=&quot;5&quot; fill=&quot;#242321&quot;/&gt;&lt;/g&gt;
+&lt;g transform=&quot;translate(160 320) rotate(14)&quot;&gt;&lt;rect x=&quot;-10&quot; y=&quot;-12&quot; width=&quot;21&quot; height=&quot;35&quot; rx=&quot;5&quot; fill=&quot;#111&quot;/&gt;&lt;path d=&quot;M0 0Q-18 108 0 109Q10 109 0 0&quot; fill=&quot;none&quot; stroke=&quot;#242321&quot; stroke-width=&quot;8&quot;/&gt;&lt;rect x=&quot;-12&quot; y=&quot;89&quot; width=&quot;20&quot; height=&quot;31&quot; rx=&quot;4&quot; fill=&quot;#171717&quot;/&gt;&lt;/g&gt;
+&lt;g transform=&quot;translate(570 501) rotate(-5)&quot;&gt;&lt;rect width=&quot;110&quot; height=&quot;48&quot; rx=&quot;2&quot; fill=&quot;#1a1917&quot;/&gt;&lt;rect x=&quot;4&quot; y=&quot;4&quot; width=&quot;102&quot; height=&quot;40&quot; fill=&quot;none&quot; stroke=&quot;#595753&quot; stroke-dasharray=&quot;3 2&quot;/&gt;&lt;text x=&quot;55&quot; y=&quot;34&quot; text-anchor=&quot;middle&quot; font-family=&quot;Arial&quot; font-size=&quot;29&quot; font-weight=&quot;900&quot; font-style=&quot;italic&quot; letter-spacing=&quot;-2&quot; fill=&quot;#fffbe9&quot;&gt;Latch&lt;/text&gt;&lt;/g&gt;
+&lt;/g&gt;&lt;/svg&gt;
+&lt;/div&gt;&lt;nav aria-label=&quot;Product views&quot;&gt;&lt;button aria-label=&quot;Previous view&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; fill=&quot;none&quot; stroke-linejoin=&quot;round&quot; stroke-linecap=&quot;round&quot;&gt;&lt;path d=&quot;M14 6l-6 6 6 6&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;div id=&quot;thumbs&quot;&gt;&lt;/div&gt;&lt;button aria-label=&quot;Next view&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; fill=&quot;none&quot; stroke-linejoin=&quot;round&quot; stroke-linecap=&quot;round&quot;&gt;&lt;path d=&quot;M10 6l6 6-6 6&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;&lt;/nav&gt;&lt;/section&gt;&lt;article&gt;&lt;h1&gt;Switch sling&lt;/h1&gt;&lt;div class=&quot;sizes&quot; role=&quot;group&quot; aria-label=&quot;Size&quot;&gt;&lt;h2&gt;Size&lt;/h2&gt;&lt;button data-size=&quot;2&quot;&gt;&lt;strong&gt;2 L&lt;/strong&gt;&lt;span&gt;Phone, wallet &amp;amp; keys&lt;/span&gt;&lt;em&gt;$64&lt;/em&gt;&lt;/button&gt;&lt;button data-size=&quot;5&quot;&gt;&lt;strong&gt;5 L&lt;/strong&gt;&lt;span&gt;Also fits a compact camera&lt;/span&gt;&lt;em&gt;$86&lt;/em&gt;&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;colors&quot; role=&quot;group&quot; aria-label=&quot;Color&quot;&gt;&lt;h2&gt;Color&lt;/h2&gt;&lt;button data-color=&quot;clay&quot;&gt;&lt;i&gt;&lt;/i&gt;Clay&lt;/button&gt;&lt;button data-color=&quot;lake&quot;&gt;&lt;i&gt;&lt;/i&gt;Lake&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;buy&quot; aria-live=&quot;polite&quot;&gt;&lt;div class=&quot;summary&quot;&gt;&lt;span id=&quot;choice&quot;&gt;&lt;/span&gt;&lt;span id=&quot;stock&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;button data-action=&quot;add&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; fill=&quot;none&quot; stroke-linejoin=&quot;round&quot; stroke-linecap=&quot;round&quot;&gt;&lt;path d=&quot;M4 7H20L21 21H3ZM8 9V6a4 4 0 0 1 8 0V9&quot;/&gt;&lt;/svg&gt;&lt;b&gt;Add to bag&lt;/b&gt; &lt;span data-price&gt;$64&lt;/span&gt;&lt;/button&gt;&lt;div id=&quot;receipt&quot; hidden&gt;&lt;span&gt;&lt;/span&gt;&lt;button data-action=&quot;undo&quot;&gt;Undo&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/article&gt;&lt;/main&gt;
+&lt;script&gt;
+const $=s=&gt;document.querySelector(s),all=s=&gt;[...document.querySelectorAll(s)],add=$(&#39;[data-action=add]&#39;),undo=$(&#39;[data-action=undo]&#39;),receipt=$(&#39;#receipt&#39;)
+let size=&#39;2&#39;,color=&#39;clay&#39;,item=&#39;&#39;,view=0
+function draw(){
+ const large=size===&#39;5&#39;,lake=color===&#39;lake&#39;,sold=large&amp;&amp;lake,label=size+&#39; L · &#39;+(lake?&#39;Lake&#39;:&#39;Clay&#39;),price=large?&#39;$86&#39;:&#39;$64&#39;
+ document.body.className=[large?&#39;large&#39;:&#39;&#39;,lake?&#39;lake&#39;:&#39;&#39;,sold?&#39;sold&#39;:&#39;&#39;].join(&#39; &#39;)
+ for(let b of all(&#39;[data-color],[data-size]&#39;)) b.setAttribute(&#39;aria-pressed&#39;,b.dataset.color===color||b.dataset.size===size)
+ $(&#39;[data-color=lake]&#39;).ariaLabel=large?&#39;Lake, sold out&#39;:&#39;Lake&#39;
+ $(&#39;[data-size=&quot;5&quot;]&#39;).ariaLabel=&#39;5 L, also fits a compact camera, $86&#39;+(lake?&#39;, sold out&#39;:&#39;&#39;)
+ $(&#39;#choice&#39;).textContent=label
+ $(&#39;#stock&#39;).textContent=sold?&#39;Sold out&#39;:&#39;In stock&#39;
+ $(&#39;[data-price]&#39;).textContent=price
+ add.disabled=sold||!!item
+ add.querySelector(&#39;b&#39;).textContent=sold?&#39;Sold out&#39;:item?(item===label?&#39;Added to bag&#39;:&#39;Undo to change&#39;):&#39;Add to bag&#39;
+ receipt.hidden=!item
+ receipt.firstElementChild.textContent=item+&#39; added to bag&#39;
+ $(&#39;.stage svg&#39;).setAttribute(&#39;aria-label&#39;,label+&#39; Switch sling, &#39;+([&#39;wide adjustable strap, metal buckle and diagonal zipped pocket&#39;,&#39;metal buckle&#39;,&#39;diagonal zipped pocket&#39;][view]))
+ if($(&#39;#fits&#39;))$(&#39;#fits&#39;).textContent=large?&#39;Phone, wallet, keys and a compact camera&#39;:&#39;Phone, wallet and keys&#39;
+}
+for(let b of all(&#39;[data-color],[data-size]&#39;))b.onclick=()=&gt;{size=b.dataset.size||size;color=b.dataset.color||color;draw()}
+add.onclick=()=&gt;{if(item||size===&#39;5&#39;&amp;&amp;color===&#39;lake&#39;)return;item=$(&#39;#choice&#39;).textContent;draw();undo.focus()}
+undo.onclick=()=&gt;{item=&#39;&#39;;draw();(add.disabled?$(&#39;[data-size=&quot;2&quot;]&#39;):add).focus()}
+if($(&#39;#thumbs&#39;)){
+const boxes=[&#39;0 0 900 710&#39;,&#39;36 78 290 290&#39;,&#39;528 231 300 300&#39;]
+function show(n){view=(n+3)%3;$(&#39;.stage svg&#39;).setAttribute(&#39;viewBox&#39;,boxes[view]);$(&#39;.stage&#39;).classList.toggle(&#39;detail&#39;,view&gt;0);all(&#39;#thumbs button&#39;).forEach((b,i)=&gt;b.setAttribute(&#39;aria-pressed&#39;,i===view));draw()}
+boxes.forEach((box,i)=&gt;{let b=document.createElement(&#39;button&#39;);b.ariaLabel=[&#39;Full sling&#39;,&#39;Metal buckle&#39;,&#39;Diagonal zipped pocket&#39;][i];b.innerHTML=$(&#39;.stage&#39;).innerHTML.replaceAll(&#39;id=&quot;&#39;,&#39;id=&quot;t&#39;+i).replaceAll(&#39;url(#&#39;,&#39;url(#t&#39;+i).replaceAll(&#39;href=&quot;#&#39;,&#39;href=&quot;#t&#39;+i);b.querySelector(&#39;svg&#39;).setAttribute(&#39;viewBox&#39;,box);b.onclick=()=&gt;show(i);$(&#39;#thumbs&#39;).append(b)})
+$(&#39;nav&gt;button&#39;).onclick=()=&gt;show(view-1);$(&#39;nav&gt;button:last-child&#39;).onclick=()=&gt;show(view+1);show(0)
+}
+draw()
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+" sandbox="allow-scripts allow-forms" title="a: Studio" loading="lazy"></iframe><button class="expand" type="button" aria-label="Enlarge a: Studio">Enlarge</button></div><section class="sec"><p class="one">Inspect the hardware, then choose a size.</p></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>The buckle and zipper can fill the gallery.</dd><dt>Gives up</dt><dd>Capacity is described in text only.</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">material</span><span class="pill">M1 · state changes only</span></div><p class="body">Select the buckle or pocket thumbnail to inspect the webbing and zipper.</p></section><section class="sec" data-detail=""><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: #f3f2ed"></span><span style="flex: 3; background: #1c1c19"></span><span style="flex: 1; background: #1c1c19"></span></div><ul class="swatches"><li><i style="background: #f3f2ed"></i><span>Base</span><code>#f3f2ed</code></li><li><i style="background: #1c1c19"></i><span>Support</span><code>#1c1c19</code></li><li><i style="background: #1c1c19"></i><span>Accent</span><code>#1c1c19</code></li></ul></section><section class="sec" data-detail=""><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Arial, sans-serif</strong></dd><dt>body</dt><dd><strong>Arial, sans-serif</strong></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>split gallery</dd><dt>Type voice</dt><dd>tight grotesk</dd><dt>Color anchor</dt><dd>warm stone</dd><dt>Move type</dt><dd>material</dd><dt>Density</dt><dd>airy</dd><dt>Motion</dt><dd>M1</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">What is new</h3><p class="body">Cut detail views from the same adjustable illustration.</p></section><section class="sec" data-detail=""><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">The brief singles out the metal buckle and diagonal zip.</p></section><section class="sec" data-detail=""><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><ul class="plain"><li>Illustrative proportions and finishes</li></ul></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Common patterns</h3><div class="pills"><span class="pill pat">cream-terracotta</span></div></section></article>
+<article class="concept" aria-label="b: Packing list"><header class="c-head"><span class="c-id">b</span><h2 class="c-name">Packing list</h2><button class="pick" type="button" data-id="b" data-move="product-demo" aria-haspopup="dialog">Pick <span class="id">b</span></button></header><div class="preview"><iframe srcdoc="&lt;!doctype html&gt;&lt;html lang=&quot;en&quot;&gt;&lt;!--sp-frame-start--&gt;&lt;base href=&quot;about:srcdoc&quot;&gt;&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;form-action &#39;none&#39;&quot;&gt;&lt;script&gt;(function receiver(presets) {
+  const root = document.documentElement;
+  const send = (data) =&gt; parent.postMessage(data, &#39;*&#39;);
+  window.addEventListener(&#39;keydown&#39;, (e) =&gt; {
+    if (e.key === &#39;Escape&#39; &amp;&amp; !e.defaultPrevented &amp;&amp; !document.querySelector(&#39;dialog[open]&#39;)) send({ kind: &#39;sp-close&#39; });
+  });
+  let latest;
+  window.addEventListener(&#39;message&#39;, (event) =&gt; {
+    const m = event.data;
+    if (event.source !== parent || m?.kind !== &#39;sp-change&#39;) return;
+    if (![m.type, m.palette].every((i) =&gt; Number.isInteger(i) &amp;&amp; presets[i])) return;
+    const { heading, body } = presets[m.type];
+    const values = { ...presets[m.palette], heading, body };
+    for (const [role, value] of Object.entries(values)) {
+      root.style.setProperty(&#39;--sp-&#39; + role, value);
+    }
+    latest = m.seq;
+    requestAnimationFrame(() =&gt; {
+      if (latest !== m.seq) return;
+      const applied = Object.entries(values).every(([role, value]) =&gt;
+        getComputedStyle(root).getPropertyValue(&#39;--sp-&#39; + role).trim() === value &amp;&amp;
+        CSS.supports([&#39;heading&#39;, &#39;body&#39;].includes(role) ? &#39;font-family&#39; : &#39;color&#39;, value));
+      send({ kind: &#39;sp-preview&#39;, seq: m.seq, applied, overflow: root.scrollWidth &gt; root.clientWidth + 1 });
+    });
+  });
+  send({ kind: &#39;sp-ready&#39; });
+})([{&quot;heading&quot;:&quot;Arial, sans-serif&quot;,&quot;body&quot;:&quot;Arial, sans-serif&quot;,&quot;bg&quot;:&quot;#f3f2ed&quot;,&quot;ink&quot;:&quot;#1c1c19&quot;,&quot;surface&quot;:&quot;#ffffff&quot;,&quot;accent&quot;:&quot;#1c1c19&quot;,&quot;on-accent&quot;:&quot;#ffffff&quot;},{&quot;heading&quot;:&quot;Georgia, serif&quot;,&quot;body&quot;:&quot;system-ui, sans-serif&quot;,&quot;bg&quot;:&quot;#deefe3&quot;,&quot;ink&quot;:&quot;#113e33&quot;,&quot;surface&quot;:&quot;#fff9e8&quot;,&quot;accent&quot;:&quot;#ffdc61&quot;,&quot;on-accent&quot;:&quot;#113e33&quot;}])&lt;/script&gt;&lt;!--sp-frame-end--&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;&lt;title&gt;Switch sling — Latch&lt;/title&gt;&lt;style id=&quot;showpiece-theme&quot;&gt;
+:root {
+  --sp-heading: Georgia, serif;
+  --sp-body: system-ui, sans-serif;
+  --sp-bg: #deefe3;
+  --sp-ink: #113e33;
+  --sp-surface: #fff9e8;
+  --sp-accent: #ffdc61;
+  --sp-on-accent: #113e33;
+}
+&lt;/style&gt;
+&lt;style&gt;
+*{box-sizing:border-box}body{margin:0;font:16px var(--sp-body);--hi:#e3724f;--mid:#bc4727;--low:#99321c;--dark:#641d10;color:#1c1c19}body.lake{--hi:#4278ac;--mid:#1b4979;--low:#113361;--dark:#081d3f}h1,h2{margin:0}button{color:inherit;font:inherit;background:none;border:none;cursor:pointer;touch-action:manipulation;min-height:44px;display:flex;align-items:center;justify-content:center;gap:10px}button:disabled{cursor:default}button:focus-visible{outline:3px solid #009cf0;outline-offset:3px}button:not(:disabled):hover{filter:brightness(.93)}.logo{display:flex;align-items:center;font:bold italic 36px Arial;letter-spacing:-3px;gap:6px}.art{width:100%;height:100%;display:block}.object{transform:rotate(-9deg) scale(.91);transform-origin:450px 355px}.large .object{transform:rotate(-9deg) scale(1,1.04)}em{font-style:normal}.colors,.sizes{display:grid;gap:10px;grid-template-columns:1fr 1fr}h2{grid-column:1/-1;font-size:16px;letter-spacing:-.3px}i{display:block;width:25px;height:25px;border-radius:50%;background:#b84325}[data-color=lake] i{background:#174572}.summary,#receipt{display:flex;justify-content:space-between;align-items:center;font-size:15px;gap:8px}#stock:before{content:&#39;&#39;;display:inline-block;width:8px;height:8px;background:#458252;border-radius:50%;margin-right:7px}.sold #stock:before{background:#cb5435}[data-action=add]{width:100%;height:62px;font-size:18px;font-weight:bold;margin-top:16px}[data-action=add]:disabled{opacity:.67}[data-action=undo]{text-decoration:underline;font-weight:bold}#receipt[hidden]{display:none}.sold [data-color=lake],.large [data-color=lake],.lake [data-size=&quot;5&quot;] strong{text-decoration:line-through}.large [data-color=lake] i{background:linear-gradient(135deg,#174572 46%,white 46% 54%,#174572 54%)}
+body{background:#deefe3;color:#113e33}header{position:absolute;left:5%;top:4%;z-index:1}.logo{font: bold 38px Georgia;letter-spacing:-2px}.logo svg{display:none}
+main{min-height:100svh;display:flex;flex-direction:column}section{position:relative;display:flex;flex:1;min-height:560px;align-items:center;justify-content:space-between;padding:0 5%}h1{font:normal 10.5vw/.82 Georgia,serif;letter-spacing:-.08em;z-index:1}h1 em{font-style:italic;margin-left:5vw}.stage{position:absolute;left:26%;width:54%;height:96%}.object{transform:rotate(13deg) scale(.88);filter:drop-shadow(7px 10px 0 #103c33)}.large .object{transform:rotate(13deg) scale(.99,1.02)}.shadow,.art [filter]{display:none}.art #panel stop{stop-color:var(--mid)}.art #strap stop{stop-color:#183d33}.art #shade{opacity:0}.art use[href=&quot;#face&quot;]{stroke:#12372b;stroke-width:5}.art use[fill=&quot;url(#shade)&quot;]{display:none}aside{width:17%;text-align:center;transform:rotate(-4deg)}aside h2{font:italic 32px Georgia;letter-spacing:-1px}.items{display:block;width:88%;margin:18px auto 0}.camera{display:none}.large .camera{display:block}#fits{font:19px/1.25 Georgia;max-width:190px;margin:auto}
+article{background:#113e33;color:#fff9e8;display:grid;grid-template-columns:1.65fr 1fr 1fr;gap:4vw;padding:46px 5% 55px;align-items:end}article h2{text-transform:uppercase;letter-spacing:2px;font-size:13px;margin-bottom:8px}.sizes button,.colors button{border:1px solid #93aea2;border-radius:3px;height:100px}.sizes button{display:grid;grid-template-columns:1fr auto;padding:14px;gap:4px;text-align:left}.sizes strong{font:30px Georgia}.sizes span{grid-area:2/1/3/3;font-size:14px}.sizes em{grid-area:1/2}.colors button{flex-direction:column}i{width:32px;height:32px;box-shadow:0 0 0 1px #fff7}article [aria-pressed=true]{background:#fff9e8;color:#113e33}[data-action=add]{background:#ffdc61;color:#113e33;border-radius:40px;height:64px;margin-top:18px}[data-price]:before{content:&#39;· &#39;;margin-right:5px}#stock:before{background:#bcec96}#receipt{position:absolute}
+@media(max-width:1100px){article{gap:2vw;padding:36px 3% 50px;grid-template-columns:1.45fr 1fr 1fr}.sizes button{padding:9px}.summary{font-size:14px}section{min-height:450px}}
+@media(max-width:800px){header{left:auto;right:6%;top:20px}.logo{font-size:26px}section{display:block;padding:20px 5%;min-height:370px}h1{font-size:13vw;line-height:.95}h1 em{margin-left:2vw}br{display:none}.stage{left:-2%;width:76%;top:19%;height:78%}aside{position:absolute;width:25%;right:4%;top:30%}aside h2{font-size:20px}.items{margin:10px auto 0;width:94%}#fits{font-size:14px}article{display:block;padding:24px 5%}.sizes,.colors{gap:8px}article h2{margin:0;font-size:12px}.sizes button{height:95px;padding:10px}.sizes strong{font-size:25px}.colors,.buy{margin-top:20px}.colors button{height:52px;flex-direction:row}i{height:26px;width:26px}[data-action=add]{height:55px;margin-top:12px}#receipt{position:static}}
+.object,.large .object{rotate:-17deg;transform-origin:450px 355px}
+.object{transform:rotate(-4deg) scale(.88);rotate:none;filter:none}
+.large .object{transform:rotate(-4deg) scale(.98,1.04);rotate:none}
+.stage{left:28%}
+@media(max-width:800px){.stage{left:-4%;width:81%;top:20%}aside{top:32%}h1{font-size:15vw;letter-spacing:-.075em}.logo{font-size:23px}header{top:32px}}
+
+
+body { background:var(--sp-bg); color:var(--sp-ink); }
+h1, aside h2, .logo, .sizes strong { font-family:var(--sp-heading); }
+#fits { font-family:var(--sp-body); }
+article { background: var(--sp-ink); color: var(--sp-surface); }
+article [aria-pressed=true] { background:var(--sp-surface); color:var(--sp-ink); }
+[data-action=add] { background:var(--sp-accent); color:var(--sp-on-accent); border:1px solid currentColor; }
+@media(max-width:800px){h1{font-size:12vw}}
+&lt;/style&gt;&lt;body&gt;&lt;header&gt;&lt;div class=&quot;logo&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; width=&quot;34&quot; height=&quot;34&quot; viewBox=&quot;0 0 24 24&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;0&quot; fill=&quot;currentColor&quot; stroke-linejoin=&quot;round&quot; stroke-linecap=&quot;round&quot;&gt;&lt;path d=&quot;M3 4h6l-5 13H1Zm10 0h5l-4 10h9l-2 6H7Z&quot;/&gt;&lt;/svg&gt;Latch&lt;/div&gt;&lt;/header&gt;&lt;main&gt;&lt;section&gt;&lt;h1&gt;Switch&lt;br&gt;&lt;em&gt;sling&lt;/em&gt;&lt;/h1&gt;&lt;div class=&quot;stage&quot;&gt;&lt;svg class=&quot;art&quot; viewBox=&quot;0 0 900 710&quot; role=&quot;img&quot; aria-label=&quot;Switch sling with wide adjustable strap, metal buckle and diagonal zipped pocket&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;
+&lt;defs&gt;
+&lt;linearGradient id=&quot;strap&quot; x2=&quot;.15&quot; y2=&quot;1&quot;&gt;&lt;stop stop-color=&quot;#43423f&quot;/&gt;&lt;stop offset=&quot;.23&quot; stop-color=&quot;#141413&quot;/&gt;&lt;stop offset=&quot;.56&quot; stop-color=&quot;#393837&quot;/&gt;&lt;stop offset=&quot;1&quot; stop-color=&quot;#111110&quot;/&gt;&lt;/linearGradient&gt;
+&lt;linearGradient id=&quot;chrome&quot; x2=&quot;.28&quot; y2=&quot;1&quot;&gt;&lt;stop stop-color=&quot;#636260&quot;/&gt;&lt;stop offset=&quot;.14&quot; stop-color=&quot;#fffefa&quot;/&gt;&lt;stop offset=&quot;.3&quot; stop-color=&quot;#858682&quot;/&gt;&lt;stop offset=&quot;.59&quot; stop-color=&quot;#e6e5df&quot;/&gt;&lt;stop offset=&quot;.7&quot; stop-color=&quot;#a1a19d&quot;/&gt;&lt;stop offset=&quot;1&quot; stop-color=&quot;#555554&quot;/&gt;&lt;/linearGradient&gt;
+&lt;linearGradient id=&quot;panel&quot; x1=&quot;.25&quot; x2=&quot;.55&quot; y2=&quot;1&quot;&gt;&lt;stop stop-color=&quot;var(--hi)&quot;/&gt;&lt;stop offset=&quot;.44&quot; stop-color=&quot;var(--mid)&quot;/&gt;&lt;stop offset=&quot;.87&quot; stop-color=&quot;var(--low)&quot;/&gt;&lt;stop offset=&quot;1&quot; stop-color=&quot;var(--dark)&quot;/&gt;&lt;/linearGradient&gt;
+&lt;radialGradient id=&quot;shade&quot; cx=&quot;.48&quot; cy=&quot;.42&quot; r=&quot;.58&quot;&gt;&lt;stop offset=&quot;.65&quot; stop-opacity=&quot;0&quot;/&gt;&lt;stop offset=&quot;.93&quot; stop-opacity=&quot;.16&quot;/&gt;&lt;stop offset=&quot;1&quot; stop-opacity=&quot;.53&quot;/&gt;&lt;/radialGradient&gt;
+&lt;pattern id=&quot;rib&quot; width=&quot;4&quot; height=&quot;4&quot; patternUnits=&quot;userSpaceOnUse&quot; patternTransform=&quot;rotate(29)&quot;&gt;&lt;path d=&quot;M1 0v4&quot; stroke=&quot;white&quot; opacity=&quot;.13&quot;/&gt;&lt;path d=&quot;M3 0v4&quot; stroke=&quot;black&quot; opacity=&quot;.45&quot;/&gt;&lt;/pattern&gt;
+&lt;pattern id=&quot;cloth&quot; width=&quot;4&quot; height=&quot;4&quot; patternUnits=&quot;userSpaceOnUse&quot;&gt;&lt;path d=&quot;M0 1h4M1 0v4&quot; stroke=&quot;black&quot; opacity=&quot;.15&quot;/&gt;&lt;path d=&quot;M2 3h2&quot; stroke=&quot;white&quot; opacity=&quot;.2&quot;/&gt;&lt;/pattern&gt;
+&lt;filter id=&quot;blur&quot; x=&quot;-50%&quot; y=&quot;-200%&quot; width=&quot;200%&quot; height=&quot;500%&quot;&gt;&lt;feGaussianBlur stdDeviation=&quot;17&quot;/&gt;&lt;/filter&gt;
+&lt;filter id=&quot;grain&quot;&gt;&lt;feTurbulence baseFrequency=&quot;.56&quot; numOctaves=&quot;3&quot; stitchTiles=&quot;stitch&quot;/&gt;&lt;/filter&gt;
+&lt;path id=&quot;belt&quot; d=&quot;M151 423C48 335 151 192 285 116S545 62 635 163S763 335 756 443&quot;/&gt;
+&lt;path id=&quot;face&quot; d=&quot;M171 379Q172 316 244 304Q473 271 677 302Q746 311 748 371L736 495Q727 579 650 593Q478 623 284 599Q203 591 190 531Z&quot;/&gt;
+&lt;path id=&quot;zip&quot; d=&quot;M192 503Q459 449 737 353&quot;/&gt;
+&lt;clipPath id=&quot;cut&quot;&gt;&lt;use href=&quot;#face&quot;/&gt;&lt;/clipPath&gt;
+&lt;/defs&gt;
+&lt;g class=&quot;shadow&quot; filter=&quot;url(#blur)&quot; fill=&quot;#391d11&quot;&gt;&lt;ellipse cx=&quot;458&quot; cy=&quot;648&quot; rx=&quot;275&quot; ry=&quot;18&quot; opacity=&quot;.22&quot;/&gt;&lt;ellipse cx=&quot;399&quot; cy=&quot;643&quot; rx=&quot;146&quot; ry=&quot;9&quot; opacity=&quot;.29&quot;/&gt;&lt;/g&gt;
+&lt;g class=&quot;object&quot;&gt;
+&lt;g fill=&quot;none&quot;&gt;&lt;use href=&quot;#belt&quot; stroke=&quot;#111&quot; stroke-width=&quot;80&quot;/&gt;&lt;use href=&quot;#belt&quot; stroke=&quot;url(#strap)&quot; stroke-width=&quot;76&quot;/&gt;&lt;use href=&quot;#belt&quot; stroke=&quot;url(#rib)&quot; stroke-width=&quot;76&quot;/&gt;&lt;use href=&quot;#belt&quot; stroke=&quot;#111&quot; stroke-width=&quot;65&quot; stroke-dasharray=&quot;2 6&quot; opacity=&quot;.16&quot;/&gt;&lt;/g&gt;
+&lt;g transform=&quot;translate(213 167) rotate(-37)&quot;&gt;
+&lt;rect x=&quot;-54&quot; y=&quot;-48&quot; width=&quot;112&quot; height=&quot;100&quot; rx=&quot;10&quot; fill=&quot;#101010&quot;/&gt;
+&lt;rect x=&quot;-55&quot; y=&quot;-51&quot; width=&quot;110&quot; height=&quot;98&quot; rx=&quot;10&quot; fill=&quot;url(#chrome)&quot; stroke=&quot;#484845&quot; stroke-width=&quot;2&quot;/&gt;
+&lt;rect x=&quot;-45&quot; y=&quot;-40&quot; width=&quot;90&quot; height=&quot;76&quot; rx=&quot;5&quot; fill=&quot;#131313&quot;/&gt;
+&lt;path d=&quot;M-75 -36H-21Q-15 -36 -15 -30V30H-75M75 -36H18V32H75&quot; fill=&quot;#302f2d&quot;/&gt;
+&lt;path d=&quot;M-75 -36H-16V30H-75M75 -36H18V32H75&quot; fill=&quot;url(#rib)&quot;/&gt;
+&lt;rect x=&quot;-17&quot; y=&quot;-42&quot; width=&quot;35&quot; height=&quot;81&quot; rx=&quot;5&quot; fill=&quot;url(#chrome)&quot;/&gt;&lt;path d=&quot;M-10 4H9M-10 -2H9&quot; stroke=&quot;#666&quot;/&gt;
+&lt;/g&gt;
+&lt;g transform=&quot;translate(654 182) rotate(50)&quot;&gt;&lt;rect x=&quot;-19&quot; y=&quot;-49&quot; width=&quot;48&quot; height=&quot;98&quot; rx=&quot;6&quot; fill=&quot;#111&quot;/&gt;&lt;rect x=&quot;-22&quot; y=&quot;-50&quot; width=&quot;45&quot; height=&quot;97&quot; rx=&quot;6&quot; fill=&quot;#323230&quot; stroke=&quot;#080808&quot; stroke-width=&quot;4&quot;/&gt;&lt;path d=&quot;M-34 -36H10V37H-34&quot; fill=&quot;url(#rib)&quot;/&gt;&lt;/g&gt;
+&lt;path d=&quot;M224 335L104 311Q83 314 90 344L128 440Q148 473 212 489M663 331L769 294Q796 281 800 315L801 392Q793 449 694 478&quot; fill=&quot;var(--low)&quot; stroke=&quot;var(--dark)&quot; stroke-width=&quot;5&quot;/&gt;
+&lt;path d=&quot;M104 323L141 431L187 465M782 305L776 396L741 432&quot; fill=&quot;none&quot; stroke=&quot;#ffdfbd&quot; opacity=&quot;.5&quot; stroke-dasharray=&quot;5 4&quot; stroke-width=&quot;2&quot;/&gt;
+&lt;path d=&quot;M148 364Q144 275 233 251Q436 213 658 252Q740 262 758 333L750 479Q740 594 650 608Q402 650 237 595Q166 571 159 473Z&quot; fill=&quot;url(#panel)&quot; stroke=&quot;var(--dark)&quot; stroke-width=&quot;5&quot;/&gt;
+&lt;path d=&quot;M153 371Q155 288 243 271Q473 230 669 273Q742 287 750 351&quot; stroke=&quot;#231c19&quot; stroke-width=&quot;17&quot; fill=&quot;none&quot;/&gt;
+&lt;path d=&quot;M153 371Q155 288 243 271Q473 230 669 273Q742 287 750 351&quot; stroke=&quot;#726b64&quot; stroke-width=&quot;5&quot; stroke-dasharray=&quot;2 3&quot; fill=&quot;none&quot;/&gt;
+&lt;use href=&quot;#face&quot; fill=&quot;url(#panel)&quot; stroke=&quot;var(--dark)&quot; stroke-width=&quot;6&quot;/&gt;
+&lt;g clip-path=&quot;url(#cut)&quot;&gt;
+&lt;use href=&quot;#face&quot; fill=&quot;url(#shade)&quot;/&gt;
+&lt;path d=&quot;M191 366L350 316L209 368L235 375ZM710 535L571 580L681 556ZM220 575L284 546L263 574L385 591Z&quot; opacity=&quot;.14&quot; fill=&quot;var(--hi)&quot;/&gt;
+&lt;use href=&quot;#face&quot; fill=&quot;url(#cloth)&quot; opacity=&quot;.61&quot;/&gt;
+&lt;use href=&quot;#face&quot; filter=&quot;url(#grain)&quot; opacity=&quot;.19&quot; style=&quot;mix-blend-mode:soft-light&quot;/&gt;
+&lt;use href=&quot;#face&quot; fill=&quot;none&quot; stroke=&quot;#ffd3af&quot; stroke-width=&quot;19&quot; stroke-dasharray=&quot;4 4&quot; opacity=&quot;.38&quot; style=&quot;stroke-width:2;transform:translate(12px,9px) scale(.974,.98);transform-origin:0 0&quot;/&gt;
+&lt;g fill=&quot;none&quot;&gt;&lt;use href=&quot;#zip&quot; stroke=&quot;var(--dark)&quot; stroke-width=&quot;40&quot; opacity=&quot;.48&quot;/&gt;&lt;use href=&quot;#zip&quot; stroke=&quot;#171514&quot; stroke-width=&quot;29&quot;/&gt;&lt;use href=&quot;#zip&quot; stroke=&quot;#353331&quot; stroke-width=&quot;12&quot;/&gt;&lt;use href=&quot;#zip&quot; stroke=&quot;#0b0a09&quot; stroke-dasharray=&quot;2 2&quot; stroke-width=&quot;12&quot;/&gt;&lt;use href=&quot;#zip&quot; stroke=&quot;#ddd&quot; opacity=&quot;.4&quot; stroke-dasharray=&quot;2 2&quot; stroke-width=&quot;2&quot;/&gt;&lt;/g&gt;
+&lt;/g&gt;
+&lt;g transform=&quot;translate(667 376) rotate(-19)&quot;&gt;&lt;rect width=&quot;39&quot; height=&quot;26&quot; y=&quot;-13&quot; rx=&quot;7&quot; fill=&quot;#111&quot; stroke=&quot;#57534e&quot; stroke-width=&quot;3&quot;/&gt;&lt;path d=&quot;M17 0L1 45H-13L10 0Z&quot; fill=&quot;#302f2d&quot; stroke=&quot;#111&quot; stroke-width=&quot;4&quot;/&gt;&lt;path d=&quot;M-5 39Q-36 90 -21 113Q-10 117 -5 39&quot; fill=&quot;none&quot; stroke=&quot;#181715&quot; stroke-width=&quot;9&quot;/&gt;&lt;rect x=&quot;-29&quot; y=&quot;92&quot; width=&quot;23&quot; height=&quot;31&quot; rx=&quot;5&quot; fill=&quot;#242321&quot;/&gt;&lt;/g&gt;
+&lt;g transform=&quot;translate(160 320) rotate(14)&quot;&gt;&lt;rect x=&quot;-10&quot; y=&quot;-12&quot; width=&quot;21&quot; height=&quot;35&quot; rx=&quot;5&quot; fill=&quot;#111&quot;/&gt;&lt;path d=&quot;M0 0Q-18 108 0 109Q10 109 0 0&quot; fill=&quot;none&quot; stroke=&quot;#242321&quot; stroke-width=&quot;8&quot;/&gt;&lt;rect x=&quot;-12&quot; y=&quot;89&quot; width=&quot;20&quot; height=&quot;31&quot; rx=&quot;4&quot; fill=&quot;#171717&quot;/&gt;&lt;/g&gt;
+&lt;g transform=&quot;translate(570 501) rotate(-5)&quot;&gt;&lt;rect width=&quot;110&quot; height=&quot;48&quot; rx=&quot;2&quot; fill=&quot;#1a1917&quot;/&gt;&lt;rect x=&quot;4&quot; y=&quot;4&quot; width=&quot;102&quot; height=&quot;40&quot; fill=&quot;none&quot; stroke=&quot;#595753&quot; stroke-dasharray=&quot;3 2&quot;/&gt;&lt;text x=&quot;55&quot; y=&quot;34&quot; text-anchor=&quot;middle&quot; font-family=&quot;Arial&quot; font-size=&quot;29&quot; font-weight=&quot;900&quot; font-style=&quot;italic&quot; letter-spacing=&quot;-2&quot; fill=&quot;#fffbe9&quot;&gt;Latch&lt;/text&gt;&lt;/g&gt;
+&lt;/g&gt;&lt;/svg&gt;
+&lt;/div&gt;&lt;aside&gt;&lt;h2&gt;What fits&lt;/h2&gt;&lt;svg class=&quot;items&quot; viewBox=&quot;0 0 240 300&quot; fill=&quot;#fff8dd&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;4&quot; stroke-linejoin=&quot;round&quot; stroke-linecap=&quot;round&quot; aria-label=&quot;Items that fit&quot; role=&quot;img&quot;&gt;
+&lt;g transform=&quot;translate(32 15) rotate(12)&quot;&gt;&lt;rect width=&quot;66&quot; height=&quot;116&quot; rx=&quot;10&quot; fill=&quot;currentColor&quot;/&gt;&lt;rect width=&quot;66&quot; height=&quot;116&quot; x=&quot;-4&quot; y=&quot;-4&quot; rx=&quot;10&quot;/&gt;&lt;path d=&quot;M18 5H40M18 102H40M9 54L35 28M19 58L31 46&quot; fill=&quot;none&quot;/&gt;&lt;/g&gt;
+&lt;g transform=&quot;translate(111 83) rotate(-12)&quot;&gt;&lt;rect width=&quot;103&quot; height=&quot;71&quot; rx=&quot;8&quot; fill=&quot;currentColor&quot;/&gt;&lt;rect width=&quot;103&quot; height=&quot;71&quot; x=&quot;-3&quot; y=&quot;-5&quot; rx=&quot;8&quot; fill=&quot;#f5cd62&quot;/&gt;&lt;path d=&quot;M8 7H91V55H8Z&quot; fill=&quot;none&quot; stroke-dasharray=&quot;4 6&quot; stroke-width=&quot;2&quot;/&gt;&lt;rect x=&quot;69&quot; y=&quot;18&quot; width=&quot;34&quot; height=&quot;24&quot; rx=&quot;6&quot;/&gt;&lt;circle cx=&quot;80&quot; cy=&quot;30&quot; r=&quot;2&quot;/&gt;&lt;/g&gt;
+&lt;g transform=&quot;translate(58 181)&quot;&gt;&lt;circle r=&quot;24&quot; fill=&quot;none&quot;/&gt;&lt;g transform=&quot;translate(-14 21) rotate(20)&quot;&gt;&lt;path d=&quot;M-7 14a16 16 0 1 1 14 0V37L1 42L7 49V62H-7Z&quot;/&gt;&lt;circle cy=&quot;-5&quot; r=&quot;4&quot;/&gt;&lt;/g&gt;&lt;g transform=&quot;translate(14 21) rotate(-21)&quot;&gt;&lt;path d=&quot;M-7 14a16 16 0 1 1 14 0V33L2 39L7 44V55H-7Z&quot; fill=&quot;#f5cd62&quot;/&gt;&lt;circle cy=&quot;-5&quot; r=&quot;4&quot;/&gt;&lt;/g&gt;&lt;/g&gt;
+&lt;g class=&quot;camera&quot; transform=&quot;translate(107 185) rotate(-7)&quot;&gt;&lt;rect width=&quot;120&quot; height=&quot;81&quot; rx=&quot;9&quot;/&gt;&lt;path d=&quot;M0 20H120V67H0Z&quot; fill=&quot;#f5cd62&quot;/&gt;&lt;circle cx=&quot;66&quot; cy=&quot;42&quot; r=&quot;34&quot;/&gt;&lt;circle cx=&quot;66&quot; cy=&quot;42&quot; r=&quot;23&quot; fill=&quot;currentColor&quot;/&gt;&lt;path d=&quot;M54 39Q56 31 64 30&quot; stroke=&quot;white&quot;/&gt;&lt;path d=&quot;M10 0V-7H33V0M91 10H108&quot;/&gt;&lt;/g&gt;&lt;/svg&gt;&lt;div id=&quot;fits&quot;&gt;&lt;/div&gt;&lt;/aside&gt;&lt;/section&gt;&lt;article&gt;&lt;div class=&quot;sizes&quot; role=&quot;group&quot; aria-label=&quot;Size&quot;&gt;&lt;h2&gt;Size&lt;/h2&gt;&lt;button data-size=&quot;2&quot;&gt;&lt;strong&gt;2 L&lt;/strong&gt;&lt;span&gt;Phone, wallet &amp;amp; keys&lt;/span&gt;&lt;em&gt;$64&lt;/em&gt;&lt;/button&gt;&lt;button data-size=&quot;5&quot;&gt;&lt;strong&gt;5 L&lt;/strong&gt;&lt;span&gt;Also fits a compact camera&lt;/span&gt;&lt;em&gt;$86&lt;/em&gt;&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;colors&quot; role=&quot;group&quot; aria-label=&quot;Color&quot;&gt;&lt;h2&gt;Color&lt;/h2&gt;&lt;button data-color=&quot;clay&quot;&gt;&lt;i&gt;&lt;/i&gt;Clay&lt;/button&gt;&lt;button data-color=&quot;lake&quot;&gt;&lt;i&gt;&lt;/i&gt;Lake&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;buy&quot; aria-live=&quot;polite&quot;&gt;&lt;div class=&quot;summary&quot;&gt;&lt;span id=&quot;choice&quot;&gt;&lt;/span&gt;&lt;span id=&quot;stock&quot;&gt;&lt;/span&gt;&lt;/div&gt;&lt;button data-action=&quot;add&quot;&gt;&lt;svg aria-hidden=&quot;true&quot; width=&quot;22&quot; height=&quot;22&quot; viewBox=&quot;0 0 24 24&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;1.7&quot; fill=&quot;none&quot; stroke-linejoin=&quot;round&quot; stroke-linecap=&quot;round&quot;&gt;&lt;path d=&quot;M4 7H20L21 21H3ZM8 9V6a4 4 0 0 1 8 0V9&quot;/&gt;&lt;/svg&gt;&lt;b&gt;Add to bag&lt;/b&gt; &lt;span data-price&gt;$64&lt;/span&gt;&lt;/button&gt;&lt;div id=&quot;receipt&quot; hidden&gt;&lt;span&gt;&lt;/span&gt;&lt;button data-action=&quot;undo&quot;&gt;Undo&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;&lt;/article&gt;&lt;/main&gt;
+&lt;script&gt;
+const $=s=&gt;document.querySelector(s),all=s=&gt;[...document.querySelectorAll(s)],add=$(&#39;[data-action=add]&#39;),undo=$(&#39;[data-action=undo]&#39;),receipt=$(&#39;#receipt&#39;)
+let size=&#39;2&#39;,color=&#39;clay&#39;,item=&#39;&#39;,view=0
+function draw(){
+ const large=size===&#39;5&#39;,lake=color===&#39;lake&#39;,sold=large&amp;&amp;lake,label=size+&#39; L · &#39;+(lake?&#39;Lake&#39;:&#39;Clay&#39;),price=large?&#39;$86&#39;:&#39;$64&#39;
+ document.body.className=[large?&#39;large&#39;:&#39;&#39;,lake?&#39;lake&#39;:&#39;&#39;,sold?&#39;sold&#39;:&#39;&#39;].join(&#39; &#39;)
+ for(let b of all(&#39;[data-color],[data-size]&#39;)) b.setAttribute(&#39;aria-pressed&#39;,b.dataset.color===color||b.dataset.size===size)
+ $(&#39;[data-color=lake]&#39;).ariaLabel=large?&#39;Lake, sold out&#39;:&#39;Lake&#39;
+ $(&#39;[data-size=&quot;5&quot;]&#39;).ariaLabel=&#39;5 L, also fits a compact camera, $86&#39;+(lake?&#39;, sold out&#39;:&#39;&#39;)
+ $(&#39;#choice&#39;).textContent=label
+ $(&#39;#stock&#39;).textContent=sold?&#39;Sold out&#39;:&#39;In stock&#39;
+ $(&#39;[data-price]&#39;).textContent=price
+ add.disabled=sold||!!item
+ add.querySelector(&#39;b&#39;).textContent=sold?&#39;Sold out&#39;:item?(item===label?&#39;Added to bag&#39;:&#39;Undo to change&#39;):&#39;Add to bag&#39;
+ receipt.hidden=!item
+ receipt.firstElementChild.textContent=item+&#39; added to bag&#39;
+ $(&#39;.stage svg&#39;).setAttribute(&#39;aria-label&#39;,label+&#39; Switch sling, &#39;+([&#39;wide adjustable strap, metal buckle and diagonal zipped pocket&#39;,&#39;metal buckle&#39;,&#39;diagonal zipped pocket&#39;][view]))
+ if($(&#39;#fits&#39;))$(&#39;#fits&#39;).textContent=large?&#39;Phone, wallet, keys and a compact camera&#39;:&#39;Phone, wallet and keys&#39;
+}
+for(let b of all(&#39;[data-color],[data-size]&#39;))b.onclick=()=&gt;{size=b.dataset.size||size;color=b.dataset.color||color;draw()}
+add.onclick=()=&gt;{if(item||size===&#39;5&#39;&amp;&amp;color===&#39;lake&#39;)return;item=$(&#39;#choice&#39;).textContent;draw();undo.focus()}
+undo.onclick=()=&gt;{item=&#39;&#39;;draw();(add.disabled?$(&#39;[data-size=&quot;2&quot;]&#39;):add).focus()}
+if($(&#39;#thumbs&#39;)){
+const boxes=[&#39;0 0 900 710&#39;,&#39;36 78 290 290&#39;,&#39;528 231 300 300&#39;]
+function show(n){view=(n+3)%3;$(&#39;.stage svg&#39;).setAttribute(&#39;viewBox&#39;,boxes[view]);$(&#39;.stage&#39;).classList.toggle(&#39;detail&#39;,view&gt;0);all(&#39;#thumbs button&#39;).forEach((b,i)=&gt;b.setAttribute(&#39;aria-pressed&#39;,i===view));draw()}
+boxes.forEach((box,i)=&gt;{let b=document.createElement(&#39;button&#39;);b.ariaLabel=[&#39;Full sling&#39;,&#39;Metal buckle&#39;,&#39;Diagonal zipped pocket&#39;][i];b.innerHTML=$(&#39;.stage&#39;).innerHTML.replaceAll(&#39;id=&quot;&#39;,&#39;id=&quot;t&#39;+i).replaceAll(&#39;url(#&#39;,&#39;url(#t&#39;+i).replaceAll(&#39;href=&quot;#&#39;,&#39;href=&quot;#t&#39;+i);b.querySelector(&#39;svg&#39;).setAttribute(&#39;viewBox&#39;,box);b.onclick=()=&gt;show(i);$(&#39;#thumbs&#39;).append(b)})
+$(&#39;nav&gt;button&#39;).onclick=()=&gt;show(view-1);$(&#39;nav&gt;button:last-child&#39;).onclick=()=&gt;show(view+1);show(0)
+}
+draw()
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
+" sandbox="allow-scripts allow-forms" title="b: Packing list" loading="lazy"></iframe><button class="expand" type="button" aria-label="Enlarge b: Packing list">Enlarge</button></div><section class="sec"><p class="one">See what the extra three liters carry.</p></section><section class="sec"><h3 class="lbl">Trade-off</h3><dl class="kv"><dt>Gains</dt><dd>The camera appears beside the other items as capacity increases.</dd><dt>Gives up</dt><dd>The hardware has no enlarged view.</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Signature move</h3><div class="pills"><span class="pill acc">product-demo</span><span class="pill">M0 · no motion</span></div><p class="body">Selecting 5 L adds the compact camera beside the larger sling.</p></section><section class="sec" data-detail=""><h3 class="lbl">Color</h3><div class="strip" aria-hidden="true"><span style="flex: 6; background: #deefe3"></span><span style="flex: 3; background: #113e33"></span><span style="flex: 1; background: #ffdc61"></span></div><ul class="swatches"><li><i style="background: #deefe3"></i><span>Base</span><code>#deefe3</code></li><li><i style="background: #113e33"></i><span>Support</span><code>#113e33</code></li><li><i style="background: #ffdc61"></i><span>Accent</span><code>#ffdc61</code></li></ul></section><section class="sec" data-detail=""><h3 class="lbl">Type</h3><dl class="kv"><dt>display</dt><dd><strong>Georgia, serif</strong></dd><dt>body</dt><dd><strong>system-ui, sans-serif</strong></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Six axes</h3><dl class="kv"><dt>Layout</dt><dd>poster over order strip</dd><dt>Type voice</dt><dd>italic serif</dd><dt>Color anchor</dt><dd>mint and evergreen</dd><dt>Move type</dt><dd>product-demo</dd><dt>Density</dt><dd>medium</dd><dt>Motion</dt><dd>M0</dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">What is new</h3><p class="body">Illustrate a changing packing list alongside the sling.</p></section><section class="sec" data-detail=""><h3 class="lbl">Borrowed from</h3><p class="body empty">No starting references</p><p class="body">The camera is the difference between sizes in the brief.</p></section><section class="sec" data-detail=""><h3 class="lbl">Build risk</h3><dl class="kv"><dt>Assets needed</dt><dd><span class="none">None</span></dd><dt>Approximated</dt><dd><ul class="plain"><li>Illustrative proportions and finishes</li></ul></dd></dl></section><section class="sec" data-detail=""><h3 class="lbl">Common patterns</h3><div class="pills"><span class="pill pat">cream-terracotta</span></div></section></article>
+</section>
+<p class="meta">Axes that differ · <span class="id">a</span>–<span class="id">b</span> 6/6</p>
+<section class="compare" id="comparison" aria-label="Comparison" style="--n: 2"><div class="rec"><h2 class="lbl">Recommendation</h2><p class="rec-pick"><span class="id">a</span> Studio</p><p class="body">Inspecting the sling and comparing both loads take place together.</p><ul class="switch"><li>Pick <span class="id">b</span> instead when Seeing the camera appear matters more than hardware close-ups.</li></ul></div><h2 class="cmp-title">Comparison</h2><p class="lead">The recommendation follows the priority in the brief. Each row answers a different question.</p><table class="cmp"><thead><tr><th scope="col">Question</th><th scope="col">Leads</th><th scope="col">Why</th></tr></thead><tbody><tr><th scope="row">Serves the screen&#39;s purpose</th><td class="who"><span class="id">a</span></td><td>The gallery lets a rider inspect the strap and zip while both capacity descriptions remain available.</td></tr><tr><th scope="row">Clearest hierarchy</th><td class="who"><span class="id">a</span></td><td>On desktop the full configuration sits alongside the sling. On phones full-width size rows keep each description on one line.</td></tr><tr><th scope="row">Most this brand</th><td class="who"><span class="id">b</span></td><td>The drawn packing list and italic title give the Switch a distinctive silhouette on the page.</td></tr><tr><th scope="row">Lowest build risk</th><td class="who"><span class="tie">Equal</span><span class="id">a</span>, <span class="id">b</span></td><td>Both use inline illustrations with estimated proportions. Neither requires external assets.</td></tr></tbody></table></section>
+</main>
+<aside class="reply" hidden aria-labelledby="reply-title">
+<div class="reply-main">
+<button class="reset" type="button">Reset mix</button>
+<h2 id="reply-title">Mix this design</h2>
+<p class="base-note"></p>
+<div class="mix">
+<label for="type">Typography from</label><select id="type" aria-describedby="type-note"></select>
+<p class="type-note" id="type-note"></p>
+<label for="palette">Colors from</label><select id="palette"></select>
+<div class="palette-note"></div>
+<div class="result" aria-live="polite"></div>
+</div>
+<p class="cost"></p>
+<div class="behavior"><strong>Behaviors to verify after the build</strong><ul><li>Sold-out combination and recovery</li><li>Two-liter Lake remains available by keyboard</li></ul></div>
+<label for="notes">Changes or comments (optional)</label>
+<textarea id="notes" rows="2" placeholder="What should still work after the build?"></textarea>
+<label for="message">Reply preview</label>
+<textarea id="message" rows="5" readonly></textarea>
+<p>Send this reply in your chat to share your choice. A saved design starts in its initial state. Linked fonts need a connection.</p>
+</div>
+<div class="tools"><p class="status" role="status"></p><button type="button" class="save">Save HTML</button><button class="cancel" type="button">Close</button><button class="copy" type="button">Copy reply</button></div>
+</aside>
+<div class="zbar" hidden>
+<span class="ztitle" id="zoom-title"></span>
+<div class="zsize" role="group" aria-label="Design width"><button data-size="desktop" type="button">Desktop</button><button data-size="mobile" type="button">Mobile</button></div>
+<button type="button" class="original" aria-pressed="false">Original</button>
+<button type="button" class="focus-view" aria-pressed="false">Expand</button>
+<button class="zpick" type="button">Pick</button><button type="button" class="zclose" aria-label="Close preview">✕</button>
+</div>
+<script>
+(() => {
+  const root = document.documentElement;
+  root.classList.add('js', 'compact');
+  const details = document.querySelector('.details');
+  details.addEventListener('click', () => {
+    const compact = root.classList.toggle('compact');
+    details.setAttribute('aria-pressed', String(!compact));
+    details.textContent = compact ? 'Show details' : 'Hide details';
+  });
+  // Each concept is drawn at a real window size, then scaled to fit its box: [width, height, top margin].
+  const sizes = { desktop: [1440, 900, 0], mobile: [390, 844, 14] };
+  const fit = (box) => {
+    const frame = box.querySelector('iframe');
+    if (!frame) return;
+    const [w, h, pad] = sizes[box.closest('.studio')?.dataset.size ?? root.dataset.view] ?? sizes.desktop;
+    const scale = Math.min(box.clientWidth / w, (box.clientHeight - 2 * pad) / h);
+    if (!(scale > 0)) return;
+    frame.style.width = w + 'px';
+    frame.style.height = h + 'px';
+    frame.style.transform = 'scale(' + scale + ')';
+    frame.style.left = Math.max(0, (box.clientWidth - w * scale) / 2) + 'px';
+    frame.style.top = Math.max(pad, (box.clientHeight - h * scale) / 2) + 'px';
+  };
+  const watch = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
+  document.querySelectorAll('.preview').forEach((box) => watch.observe(box));
+  const switches = document.querySelectorAll('.seg button');
+  switches.forEach((button) => button.addEventListener('click', () => {
+    root.dataset.view = button.dataset.view;
+    switches.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+    document.querySelectorAll('.preview').forEach(fit);
+  }));
+  const presets = [{"heading":"Arial, sans-serif","body":"Arial, sans-serif","bg":"#f3f2ed","ink":"#1c1c19","surface":"#ffffff","accent":"#1c1c19","on-accent":"#ffffff"},{"heading":"Georgia, serif","body":"system-ui, sans-serif","bg":"#deefe3","ink":"#113e33","surface":"#fff9e8","accent":"#ffdc61","on-accent":"#113e33"}];
+  function mixedSource(html, type, palette) {
+  const values = { ...palette, heading: type.heading, body: type.body };
+  return html.replace(/(<style\s+id=["']showpiece-theme["']\s*>\s*:root\s*\{)([^{}]*)(\}\s*<\/style>)/i,
+    (_, start, block, end) => start + block.replace(/(--sp-([a-z-]+)\s*:\s*)[^;}]+/g, (decl, prefix, key) => prefix + values[key]) + end);
+}
+  const bar = document.querySelector('.zbar');
+  const reply = document.querySelector('.reply');
+  const type = reply.querySelector('#type');
+  const palette = reply.querySelector('#palette');
+  const notes = reply.querySelector('#notes');
+  const message = reply.querySelector('#message');
+  const status = reply.querySelector('.status');
+  const picks = [...document.querySelectorAll('.pick')];
+  type.disabled = false;
+  palette.disabled = false;
+  if (type.disabled) reply.querySelector('[for=type]').textContent = 'Typography · locked';
+  if (palette.disabled) reply.querySelector('[for=palette]').textContent = 'Colors · locked';
+  if (picks.length === 1) document.querySelector('.lead.ready-only').textContent = 'Try this design and send your agent a confirmation or a change request.';
+  const cards = picks.map((button) => button.closest('article'));
+  const labels = picks.map((button, i) => {
+    const id = button.dataset.id;
+    return (/^[a-z]$/.test(id) ? id.toUpperCase() : id) + ' (' + cards[i].querySelector('h2').textContent + ')';
+  });
+  reply.querySelector('.mix').hidden = picks.length < 2;
+  for (const field of [type, palette]) {
+    labels.forEach((label, i) => field.add(new Option(label, i)));
+    field.addEventListener('change', () => {
+      original.setAttribute('aria-pressed', 'false');
+      draft();
+      applyMix();
+    });
+  }
+  let base, active, opener, seq = 0, timer;
+  const original = bar.querySelector('.original');
+  const focusView = bar.querySelector('.focus-view');
+  const result = reply.querySelector('.result');
+  if (picks.length < 2) reply.querySelector('.mix').after(result);
+  const save = reply.querySelector('.save');
+  const drafts = new Map();
+  function draft() {
+    const fonts = [...cards[type.selectedIndex].querySelectorAll('dd strong')];
+    reply.querySelector('.type-note').textContent = fonts.map((el) => el.textContent).join(' / ');
+    reply.querySelector('.palette-note').replaceChildren(cards[palette.selectedIndex].querySelector('.strip').cloneNode(true));
+    const changes = [];
+    const lettering = picks[base].dataset.move === 'type-led' && type.selectedIndex !== base;
+    reply.querySelector('.base-note').textContent = 'Keep the layout and signature move from ' + labels[base] + '.'
+      + (lettering ? ' The lettering in the signature move keeps its original font.' : '');
+    if (type.selectedIndex !== base) changes.push('heading and body fonts from ' + labels[type.selectedIndex]);
+    if (palette.selectedIndex !== base) changes.push('colors from ' + labels[palette.selectedIndex]);
+    const choice = changes.length
+      ? 'Keep the layout and signature move from ' + labels[base] + '. Use ' + changes.join(' and ') + '.'
+        + (lettering ? ' Keep the original font in the signature move.' : '')
+        + ' Show me this mix for confirmation before building.'
+      : 'I pick ' + labels[base] + '.';
+    const live = [base, type.selectedIndex, palette.selectedIndex].every(i => presets[i]);
+    const recipe = { base: picks[base].dataset.id, type: picks[type.selectedIndex].dataset.id,
+      palette: picks[palette.selectedIndex].dataset.id, fixedAxes: [], revision: 'bb4b35f8c9b3afe92f9e539ee14a425a137e3772d2ce381863b1ff53f6adcefa' };
+    const checks = [...reply.querySelectorAll('.behavior li')].map(el => el.textContent);
+    message.value = choice + (notes.value.trim() ? '\n' + notes.value.trim() : '')
+      + (checks.length ? '\nPreserve and replay: ' + checks.join(' / ') : '')
+      + (live ? '\n\nShowpiece ' + JSON.stringify(recipe) : '');
+    drafts.set(base, { type: type.selectedIndex, palette: palette.selectedIndex, notes: notes.value });
+    status.textContent = '';
+  }
+  notes.addEventListener('input', draft);
+  function progress(text, tone) {
+    result.textContent = text;
+    result.dataset.tone = tone;
+    save.disabled = tone !== 'ok' || comparing();
+  }
+  const comparing = () => original.getAttribute('aria-pressed') === 'true';
+  function applyMix() {
+    if (!active || focusView.hidden) return;
+    clearTimeout(timer);
+    const id = ++seq;
+    const hasMix = type.selectedIndex !== base || palette.selectedIndex !== base;
+    original.disabled = !hasMix;
+    if (!hasMix) original.setAttribute('aria-pressed', 'false');
+    original.textContent = comparing() ? 'Show mix' : 'Original';
+    if (![base, type.selectedIndex, palette.selectedIndex].every((i) => presets[i])) {
+      progress('Request only. This pair has no shared live theme. Ask the agent to redraw it.', 'warn');
+      original.disabled = true;
+      if (presets[base]) active.querySelector('iframe').contentWindow.postMessage({kind:'sp-change', type:base, palette:base, seq:-1}, '*');
+      return;
+    }
+    progress('Applying preview…', 'waiting');
+    const frame = active.querySelector('iframe');
+    frame.contentWindow.postMessage({kind:'sp-change', seq:id,
+      type: comparing() ? base : type.selectedIndex,
+      palette: comparing() ? base : palette.selectedIndex}, '*');
+    timer = setTimeout(() => {
+      if (seq === id) progress('Preview could not be confirmed. Check the concept or request a redraw.', 'warn');
+    }, 2500);
+  }
+  window.addEventListener('message', (e) => {
+    if (!active || e.source !== active.querySelector('iframe').contentWindow) return;
+    const event = e.data;
+    if (event?.kind === 'sp-close') return closeStudio();
+    if (event?.kind === 'sp-ready') applyMix();
+    if (event?.kind !== 'sp-preview' || focusView.hidden || event.seq !== seq) return;
+    clearTimeout(timer);
+    if (!event.applied) progress('These styles could not be applied. Request a redraw.', 'warn');
+    else if (event.overflow) progress('Horizontal overflow. Check this width before using the mix.', 'warn');
+    else progress(comparing() ? 'Showing the original. Switch back to save the mix.' : 'Live preview · Check the controls before deciding.', 'ok');
+  });
+  function setSize(size) {
+    active.dataset.size = size;
+    for (const b of bar.querySelectorAll('[data-size]')) b.setAttribute('aria-pressed', String(b.dataset.size === size));
+    fit(active.querySelector('.preview'));
+    applyMix();
+  }
+  for (const b of bar.querySelectorAll('[data-size]')) b.onclick = () => setSize(b.dataset.size);
+  original.onclick = () => {
+    original.setAttribute('aria-pressed', String(!comparing()));
+    original.textContent = comparing() ? 'Show mix' : 'Original';
+    applyMix();
+  };
+  focusView.onclick = () => {
+    const full = active.classList.toggle('zoom');
+    reply.hidden = full;
+    focusView.textContent = full ? 'Edit mix' : 'Expand';
+    focusView.setAttribute('aria-pressed', String(full));
+    fit(active.querySelector('.preview'));
+    applyMix();
+  };
+  function closeStudio() {
+    if (!active) return;
+    clearTimeout(timer);
+    seq++;
+    if (presets[base]) active.querySelector('iframe').contentWindow.postMessage({kind:'sp-change',type:base,palette:base,seq:-1}, '*');
+    bar.hidden = reply.hidden = true;
+    document.body.append(bar,reply);
+    active.classList.remove('studio','zoom');
+    active.removeAttribute('role');
+    active.removeAttribute('aria-modal');
+    active.removeAttribute('aria-labelledby');
+    delete active.dataset.size;
+    document.querySelectorAll('[data-studio-inert]').forEach(el => {el.inert=false; delete el.dataset.studioInert;});
+    fit(active.querySelector('.preview'));
+    active = null;
+    opener.focus({preventScroll:true});
+  }
+  function openStudio(card, button, enlarge) {
+    if (!active) {
+      opener = button;
+      active = card;
+      base = cards.indexOf(card);
+      card.prepend(bar);
+      card.append(reply);
+      card.setAttribute('role','dialog');
+      card.setAttribute('aria-modal','true');
+      card.setAttribute('aria-labelledby','zoom-title');
+      card.classList.add('studio');
+      document.querySelectorAll('.page > :not(.cols), .cols > :not(.studio)').forEach(el => {
+        if (!el.inert) { el.inert = true; el.dataset.studioInert = ''; }
+      });
+      card.dataset.size = innerWidth <= 820 ? 'mobile' : root.dataset.view;
+    }
+    card.classList.toggle('zoom', enlarge);
+    bar.hidden = false;
+    reply.hidden = enlarge;
+    const pick = bar.querySelector('.zpick');
+    pick.hidden = !enlarge || base < 0;
+    if (!pick.hidden) pick.textContent = 'Pick ' + picks[base].dataset.id.toUpperCase();
+    bar.querySelector('.ztitle').textContent = labels[base] ?? card.querySelector('iframe').title;
+    original.hidden = enlarge || picks.length < 2;
+    focusView.hidden = enlarge;
+    focusView.textContent = 'Expand';
+    focusView.setAttribute('aria-pressed','false');
+    original.textContent = 'Original';
+    original.setAttribute('aria-pressed','false');
+    if (!enlarge) {
+      const saved = drafts.get(base);
+      type.selectedIndex = saved?.type ?? base;
+      palette.selectedIndex = saved?.palette ?? base;
+      notes.value = saved?.notes ?? '';
+      const cost = card.querySelector('.sec:not([data-detail]) dd:last-child');
+      reply.querySelector('.cost').textContent = cost && !cost.querySelector('.empty') ? 'Base design trade-off · ' + cost.textContent : '';
+      draft();
+      reply.querySelector('.reset').hidden = picks.length < 2;
+      reply.querySelector('.reply-main').scrollTop = 0;
+    }
+    setSize(card.dataset.size);
+    (enlarge || picks.length < 2 || type.disabled ? bar.querySelector('.zclose') : type).focus({preventScroll:true});
+  }
+  document.querySelectorAll('.concept').forEach((card) => {
+    const expand = card.querySelector('.expand');
+    expand.onclick = () => openStudio(card, expand, true);
+    const pick = card.querySelector('.pick');
+    if (pick) pick.onclick = () => openStudio(card, pick, false);
+  });
+  bar.querySelector('.zpick').onclick = () => openStudio(active, opener, false);
+  bar.querySelector('.zclose').onclick = closeStudio;
+  reply.querySelector('.cancel').onclick = closeStudio;
+  document.addEventListener('keydown', (e) => {
+    if (active && e.key === 'Escape' && !e.defaultPrevented) closeStudio();
+  });
+  reply.querySelector('.reset').onclick = () => {
+    type.selectedIndex = palette.selectedIndex = base;
+    original.textContent = 'Original';
+    draft();
+    applyMix();
+  };
+  save.onclick = () => {
+    const source = active.querySelector('iframe').srcdoc.replace(/<!--sp-frame-start-->[\s\S]*?<!--sp-frame-end-->/,'');
+    const html = mixedSource(source, presets[type.selectedIndex], presets[palette.selectedIndex]);
+    const url = URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.download = 'showpiece-mix.html';
+    link.href = url;
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  };
+  reply.querySelector('.copy').addEventListener('click', async () => {
+    const text = message.value;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (text === message.value) status.textContent = 'Copied. Paste this reply into your chat.';
+    } catch {
+      message.focus();
+      message.select();
+      status.textContent = 'Copy the selected reply with your keyboard or device menu.';
+    }
+  });
+})();
+</script>
+</body>
+</html>

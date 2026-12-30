@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "name": "Sold-out combination and recovery",
+      "steps": [
+        {
+          "expect": "[data-price]",
+          "text": "$64"
+        },
+        {
+          "click": "[data-size=\"5\"]"
+        },
+        {
+          "expect": "[data-price]",
+          "text": "$86"
+        },
+        {
+          "click": "[data-color=\"lake\"]"
+        },
+        {
+          "expect": "#choice",
+          "text": "5 L · Lake"
+        },
+        {
+          "expect": "#stock",
+          "text": "Sold out"
+        },
+        {
+          "expect": "[data-action=\"add\"]",
+          "disabled": true
+        },
+        {
+          "expect": "#receipt",
+          "hidden": true
+        },
+        {
+          "click": "[data-color=\"clay\"]"
+        },
+        {
+          "expect": "#stock",
+          "text": "In stock"
+        },
+        {
+          "expect": "[data-action=\"add\"]",
+          "disabled": false
+        },
+        {
+          "click": "[data-action=\"add\"]"
+        },
+        {
+          "expect": "#receipt",
+          "contains": "5 L · Clay added to bag"
+        },
+        {
+          "click": "[data-action=\"undo\"]"
+        },
+        {
+          "expect": "[data-action=\"add\"]",
+          "disabled": false
+        },
+        {
+          "expect": "#receipt",
+          "hidden": true
+        }
+      ]
+    },
+    {
+      "name": "Two-liter Lake remains available by keyboard",
+      "steps": [
+        {
+          "press": "[data-color=\"lake\"]",
+          "key": "Enter"
+        },
+        {
+          "expect": "#choice",
+          "text": "2 L · Lake"
+        },
+        {
+          "expect": "[data-price]",
+          "text": "$64"
+        },
+        {
+          "expect": "[data-action=\"add\"]",
+          "disabled": false
+        }
+      ]
+    }
+  ]
+}

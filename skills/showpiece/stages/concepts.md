@@ -98,6 +98,8 @@ The [type atlas](../library/type-atlas.json) lists free fonts by mood. Each entr
 
 ## Draw the concepts
 
+Read [live mixing](../references/live-mix.md) before drawing. Put the shared roles in every new concept, keeping signature lettering and functional colors separate. For interactive jobs, write [the behavior plan](../references/behavior.md) from the brief's required states in the job folder before drawing. Give each concept the same stable targets. The board shows the scenario names. Its live indicator describes style application only.
+
 1. Give each concept a short id such as `a`, `b` and `c`, and draw it as `concepts/<id>/index.html` in the job folder. Design from the brief and the references. The pattern scan comes after the concepts exist, not while you draw.
 2. Copy the [concept.json template](../templates/concept.json) to `concepts/<id>/concept.json` and fill it:
 
@@ -199,15 +201,16 @@ Do this after the scan and before the user sees anything. The distance rule made
 ## Show the board
 
 - Open the generated file for the user if possible, or link the file directly. It includes the job title, visible notes, reference names and the contents of each concept page. Check for sensitive content before sharing. Keep it local unless the user requests distribution.
-- Explain how to try each concept, what it gives up and any common patterns. The board starts with the trade-offs. **Show details** reveals the signature moves, colors, type, six axes, references, risks and scan findings. **Mobile** switches all previews to 390 px. **Enlarge** opens a larger instance.
-- Recommend one concept and say when you would change your mind. Wait for the user's own reply. They can type it directly or use **Pick** to draft a message, optionally mixing another concept's typography or colors, then paste it into chat. A click or a copied draft alone never counts as a decision.
+- Explain how to try each concept, what it gives up and any common patterns. The board starts with the trade-offs. **Show details** reveals the signature moves, colors, type, six axes, references, risks and scan findings. **Mobile** switches all previews to 390 px. **Enlarge** expands the same running preview.
+- Recommend one concept and say when you would change your mind. Explain how to try a state, use **Pick** to change typography or colors in place and compare with **Original**. If the board labels a selection request-only, explain that a redraw is required. Wait for the user's own reply. A click or a copied draft alone never counts as a decision.
 - If the user asked only for a board, stop here. A request to revise or mix concepts stays in this stage until the user confirms and asks to build.
 
 ## The user picks
 
 - The user picks in their own words. Keep their exact words: they go into `DIRECTION.md`.
 - For a mix such as "B with A's type", keep B's layout and signature move. By default, take A's display and body fonts for headings and body text. If B's signature uses lettering as the picture, keep its original typeface there. Follow the user's explicit changes over these defaults.
-- Redraw the mix once, straight into `chosen/` as `chosen/index.html` with a `chosen/concept.json` that describes the mix, with a `tradeoff` and an `implementationRisk` of its own. A mix can carry common patterns that neither concept's scan showed, so scan it the same way:
+- If the reply includes a live recipe, use [mix.mjs](../references/live-mix.md) to materialize the exact preview. Show it and get confirmation. Preserve the generated `chosen/index.html`. Recheck the fonts, cost, risks and pattern findings against the actual combination.
+- If no recipe is available or the request goes beyond the supported roles, redraw the mix once into `chosen/` as `chosen/index.html` with a `chosen/concept.json` that describes the mix, with a `tradeoff` and an `implementationRisk` of its own. A mix can carry common patterns that neither concept's scan showed, so scan it the same way:
 
   ```
   node <skill dir>/scripts/slop-scan.mjs "<job dir>/chosen/" --json
@@ -236,7 +239,7 @@ Use this when the job follows a direction that already exists: the Extend path, 
 
 Once the user has picked:
 
-1. Copy the chosen concept folder to `chosen/` in the job folder, so that it holds `chosen/index.html` and `chosen/concept.json`. For a mix, `chosen/` already holds the redrawn mix and its scanned `commonPatterns`.
+1. If the user picked a single design without a recipe, copy its folder to `chosen/` so it holds `chosen/index.html` and `chosen/concept.json`. Preserve an existing confirmed mix. When the job has `behavior.json`, [record the baseline](../references/behavior.md) against this approved copy before writing implementation code.
 2. Measure the heading ratio of the chosen concept, from the project's root folder:
 
    ```

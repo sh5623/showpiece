@@ -22,6 +22,8 @@ Then read, in the job folder:
 
 ## Capture
 
+For a job with a recorded selection, run [behavior replay](../references/behavior.md) against the current local implementation before taking the final captures. Repeat after fixes. A recorded baseline is only the reference. Only a fresh `preserved` report verifies covered behavior. Treat `different` as a defect and `unverified` as an open check. A review without a behavior plan must not claim behavior preservation.
+
 Start the project's dev server. Check that the project's `.gitignore` has `.showpiece/*/captures/`, and add it if not. Then capture every screen listed under `Screens` in `BRIEF.md`, and each state from `Required states` that has its own address, such as a route or a query parameter that loads sample data for it. Run the script once per screen from the project's root folder, so that it uses the project's Playwright, with the round number in the folder name:
 
 ```
@@ -141,6 +143,7 @@ When the job folder has no `REVIEW.md` yet, copy the [REVIEW template](../templa
 | Section | What to write |
 |---|---|
 | Summary | In a few lines: how to open the result, the signature move, the pass check count, and what is still open. After a reduced review, start with "Browser review was not done." |
+| Behavior replay | Report the selected revision, both viewports, unmatched or unverified steps and the current report path. If there is no recorded baseline, say so. |
 | Measurements | The last round's result for each screen: every check that is not `pass`, with its value, its threshold and its reason. Name the report files. |
 | Pattern scan | The command with its `--accepted` list, then each finding with its file and line, and whether it was removed or why it stays. |
 | Pass check | Each question with its answer and evidence, the extra question under 9, and the count, for example "9 Yes of 10 answered, 2 N/A". |

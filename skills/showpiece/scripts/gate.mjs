@@ -4,6 +4,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { isMain } from './lib/is-main.mjs';
 import { parseSections, isFilled, stripComments } from './lib/md.mjs';
+import { baselineIssue } from './lib/behavior-plan.mjs';
 
 export const BRIEF_HEADINGS = ["Product verb","Users and frequency","Screen purpose","Functions and content","Screens","Mood words","Dislikes","Loved references","Assets","Required states","Languages","Stack and constraints","Failure conditions"];
 export const DIRECTION_HEADINGS = ["User's choice","Chosen concept","Signature move","Type","Color roles","Scale and spacing","Motion budget","Layout principles","Accepted patterns","Not doing"];
@@ -73,6 +74,16 @@ function checkDirection(jobDir) {
   }
   if (!ok) out.push({ item: 'direction.json', goBack: 'concepts' });
   if (!existsSync(path.join(jobDir, 'chosen', 'index.html'))) out.push({ item: 'chosen/index.html', goBack: 'concepts' });
+  const recipe = readText(jobDir, 'chosen/mix.json');
+  let expectsPlan = false;
+  if (recipe !== null) {
+    try { expectsPlan = !!JSON.parse(recipe).behavior; }
+    catch { out.push({ item: 'chosen/mix.json', goBack: 'concepts' }); }
+  }
+  if (expectsPlan || ['behavior.json', 'behavior.lock.json'].some((name) => existsSync(path.join(jobDir, name)))) {
+    const issue = baselineIssue(jobDir);
+    if (issue) out.push({ item: 'behavior.lock.json (' + issue + ')', goBack: 'concepts' });
+  }
   return out;
 }
 

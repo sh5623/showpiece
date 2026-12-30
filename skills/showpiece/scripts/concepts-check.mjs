@@ -4,11 +4,13 @@
 //   exit 0 pass (prints the board path), 1 problems (prints them, writes no board), 2 usage or no job folder
 import { existsSync, lstatSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { fingerprint, planFor } from './lib/behavior-plan.mjs';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './lib/is-main.mjs';
 import { parseSections, isFilled, stripComments } from './lib/md.mjs';
 import { checkGate } from './gate.mjs';
 import { MAX_BYTES, scan } from './slop-scan.mjs';
+import { bridge, mixedSource, readTheme } from './lib/mix.mjs';
 
 export const AXES = ['layout', 'typeVoice', 'colorAnchor', 'wowType', 'density', 'motionLevel'];
 export const WOW_TYPES = ['product-demo', 'scroll-narrative', 'object-3d', 'type-led', 'material', 'frame-break'];
@@ -148,6 +150,7 @@ function conceptProblems(jobDir, c, minReferences) {
 // Drafts can be incomplete. Before a board leaves the job folder, check the evidence behind its labels.
 function readyProblems(jobDir, concepts, extend, plan) {
   const out = checkGate('concepts', jobDir).missing.map((item) => 'MISSING ' + item);
+  try { planFor(jobDir); } catch (e) { out.push('behavior.json: ' + e.message); }
   if (!extend && !existsSync(path.join(jobDir, 'concepts', 'comparison.json'))) out.push('concepts/comparison.json is missing');
   const { cards, noRefs, limited } = plan;
   if (cards.size && noRefs) out.push('REFERENCES.md: use Adopted or No references, not both');
@@ -174,7 +177,9 @@ function readyProblems(jobDir, concepts, extend, plan) {
       out.push(`${label}: index.html exceeds the pattern scan limit of ${MAX_BYTES} bytes`);
       continue;
     }
-    if (!readFileSync(file, 'utf8').trim()) out.push(`${label}: index.html must be a non-empty regular file`);
+    const source = readFileSync(file, 'utf8');
+    if (!source.trim()) out.push(`${label}: index.html must be a non-empty regular file`);
+    try { readTheme(source); } catch (err) { out.push(`${label}: ${err.message}`); }
     if (extend) continue;
     for (const key of ['tradeoff.gain', 'tradeoff.cost', 'invented', 'borrowed']) {
       if (!isText(get(data, key))) out.push(`${label}: ${key} is missing`);
@@ -475,17 +480,32 @@ function comparisonBlock(jobDir, concepts) {
 }
 
 // A srcdoc frame inherits the board URL. Keep #fragment links inside the concept instead.
-function embedConcept(jobDir, dir) {
-  const html = readFileSync(path.join(jobDir, 'concepts', dir, 'index.html'), 'utf8');
+function embedConcept(html, prelude) {
   // Let local submit handlers run while preventing native form posts outside the preview.
-  const base = `<base href="about:srcdoc"><meta http-equiv="Content-Security-Policy" content="form-action 'none'">`;
+  const base = `<!--sp-frame-start--><base href="about:srcdoc"><meta http-equiv="Content-Security-Policy" content="form-action 'none'">${prelude}<!--sp-frame-end-->`;
   const head = /<head(?:\s[^>]*)?>/i;
   if (head.test(html)) return html.replace(head, (tag) => tag + base);
   return html.replace(/^(?:\s*<!doctype[^>]*>)?(?:\s*<html(?:\s[^>]*)?>)?/i, (start) => start + base);
 }
 
-export function buildBoard(jobDir, { ready = false } = {}) {
+export function boardInputs(jobDir, ready = true, fixedAxes) {
   const concepts = loadConcepts(jobDir).filter((c) => !c.error);
+  // HTML attribute parsing normalizes line endings in srcdoc. Use the same bytes for mix.mjs.
+  const sources = ready ? concepts.map((c) =>
+    readFileSync(path.join(jobDir, 'concepts', c.dir, 'index.html'), 'utf8').replace(/\r\n?/g, '\n')) : [];
+  const presets = sources.map(readTheme);
+  const direction = fixedAxesFromDirection(jobDir);
+  if (direction.problem && fixedAxes === undefined) throw new Error(direction.problem);
+  const fixed = fixedAxes ?? direction.fixedAxes;
+  if (!Array.isArray(fixed) || !fixed.every((axis) => AXES.includes(axis))) throw new Error('Invalid fixed axes');
+  const behavior = ready ? planFor(jobDir) : null;
+  const revision = fingerprint(JSON.stringify([concepts, sources, fixed, direction, behavior, loadComparison(jobDir)]));
+  return { concepts, sources, presets, fixed, revision, behavior };
+}
+
+export function buildBoard(jobDir, { ready = false, fixedAxes } = {}) {
+  const { concepts, sources, presets, fixed, revision, behavior } = boardInputs(jobDir, ready, fixedAxes);
+  const prelude = bridge(presets);
   const brief = path.join(jobDir, 'BRIEF.md');
   const heading = existsSync(brief) && readFileSync(brief, 'utf8').match(/^# +(.+)$/m)?.[1].trim();
   const slots = {
@@ -494,11 +514,18 @@ export function buildBoard(jobDir, { ready = false } = {}) {
     mode: ready ? 'ready' : 'draft',
     jump: concepts.length > 1 ? el('a', { href: '#comparison', class: 'jump' }, 'Comparison ↓') : '',
     meta: distances(concepts),
-    concepts: concepts.map((c) => column(c, concepts, ready && embedConcept(jobDir, c.dir))).join('\n'),
+    concepts: concepts.map((c, i) => column(c, concepts, ready && embedConcept(sources[i], prelude))).join('\n'),
+    presets: JSON.stringify(presets).replace(/</g, '\\u003c'),
+    mixedSource: mixedSource.toString(),
+    revision,
+    behaviors: behavior ? behavior.scenarios.map(({ name }) => el('li', {}, escapeHtml(name))).join('') : '',
+    axes: JSON.stringify(fixed).replace(/</g, '\\u003c'),
+    lockType: String(fixed.includes('typeVoice')),
+    lockPalette: String(fixed.includes('colorAnchor')),
     comparison: comparisonBlock(jobDir, concepts),
   };
   // One pass over the template only, so a slot marker inside a concept's own text is never filled.
-  const html = readFileSync(BOARD_TEMPLATE, 'utf8').replace(/\{\{(title|count|mode|jump|meta|concepts|comparison)\}\}/g, (_, key) => slots[key]);
+  const html = readFileSync(BOARD_TEMPLATE, 'utf8').replace(/\{\{(\w+)\}\}/g, (slot, key) => Object.hasOwn(slots, key) ? slots[key] : slot);
   const out = path.join(jobDir, 'concepts', 'index.html');
   writeFileSync(out, html);
   return out;
@@ -562,7 +589,7 @@ function main(argv) {
     process.stdout.write(r.problems.map((p) => `${p}\n`).join(''));
     return 1;
   }
-  process.stdout.write(`${buildBoard(jobDir, { ready: args.ready })}\n`);
+  process.stdout.write(`${buildBoard(jobDir, { ready: args.ready, fixedAxes })}\n`);
   return 0;
 }
 

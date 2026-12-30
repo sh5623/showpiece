@@ -9,6 +9,8 @@ Start from what the user wants visitors to do. Make the design decision tangible
 
 **If the user asks for concepts only**, deliver the checked comparison board and stop there. A later choice can refine that board. Start implementation only when the user requests it.
 
+New concepts share [live design roles](references/live-mix.md) so the user can try type and color changes without restarting the screen. For interactive work, describe key outcomes in [a behavior plan](references/behavior.md) before the pick. Record the confirmed concept, then replay the same plan against the implementation.
+
 ## Pick a path
 
 Read the request and look at the project, then pick one path.
@@ -44,6 +46,9 @@ A job is a set of screens whose direction is decided together: one landing page,
   DIRECTION.md     concepts  the chosen direction, with the user's own words
   direction.json   concepts  the numbers the review measures against
   chosen/          concepts  a copy of the chosen concept
+  selection.json   concepts  recipe from the user's reply, when supplied
+  behavior.json    concepts  actions and expected outcomes for an interactive job
+  behavior.lock.json  pick   results bound to the approved page and plan
   ASSET-ORDER.md   build     assets the user must supply (only when some are missing)
   REVIEW.md        review    results and what is left
   captures/        review    screenshots of the built screens, and of existing ones from brief (never commit)
@@ -107,7 +112,7 @@ Agents differ. Check what you have and follow this table. Whatever you cannot do
 | Missing | What to do |
 |---|---|
 | No sub-agents | Run the review as a separate pass: reread only the captures, `BRIEF.md`, `DIRECTION.md` and the chosen concept, and judge against the checklist before you look at the code. |
-| No browser | Do the reduced review and list the checks that could not run. Never mark them passed. |
+| No browser | Do the reduced review and list the checks that could not run. Never mark them passed. A planned replay needs Chromium to record the approved baseline before build. If unavailable, keep the board and report the blocked step. |
 | No web search or limited access | In [scout](stages/scout.md), use the available material and record the gap. Keep a partial set of real cards. With none, derive alternatives from the task itself. |
 
 Install commands, the way to ask the user, the way to open a local page and Playwright setup for each agent are in [references/agents/](references/agents/): [claude-code.md](references/agents/claude-code.md), [codex.md](references/agents/codex.md), [other-agents.md](references/agents/other-agents.md).

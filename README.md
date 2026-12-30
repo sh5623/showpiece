@@ -8,9 +8,29 @@
 
 [![Three designs for Conelark show the same kiln firing as a live chart, bending numbers and a scroll story. Each shows what you gain and give up.](docs/images/concept-board.png)](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html)
 
+## Live mix and behavior replay
+
+Open the [Switch sling board](examples/sling/concepts/index.html) from this checkout or download the raw HTML. It works offline. The hosted demos below show the earlier reply workflow.
+
+[![B with A’s typography and colors. The 5 L Lake bag still costs $86 and remains sold out.](docs/images/live-mix.png)](examples/sling/concepts/index.html)
+
+1. In **B**, choose **5 L** and **Lake**. Look for **$86**, **Sold out** and a disabled bag button.
+2. Click **Pick B**. Choose **A** for type and colors. Switch between **Original** and the mix, then try **Mobile**. The bag selection stays put.
+3. **Save HTML** exports the design at its starting state. **Copy reply** includes the choices your agent can reproduce exactly. Confirm the result before implementation.
+
+Run this from the checkout with Playwright and Chromium installed. It records the sample selection, checks a separate implementation and repeats the check on a deliberately broken copy. Open the printed reports to see which step changed. The example runs in a temporary directory.
+
+```bash
+node scripts/demo-replay.mjs
+```
+
+[Author a mixable concept](skills/showpiece/references/live-mix.md) · [Choose interactions to replay](skills/showpiece/references/behavior.md) · [Example plan](examples/sling/behavior.json)
+
+Only declared typography and color roles travel between designs. Older boards can still draft requests. Replay covers the written scenarios on trusted local fixtures at two widths. Missing evidence leaves a check unverified.
+
 ## Try the demo
 
-[Try it in your browser](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html) or [download the single HTML file](https://github.com/sh5623/showpiece/releases/latest/download/showpiece.html) and open it locally. No agent or server required. Web fonts need a connection. [View the demo source](examples/demo-job/concepts/index.html).
+[Try it in your browser](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html) or [download the single HTML file](https://github.com/sh5623/showpiece/releases/latest/download/showpiece.html) and open it locally. No agent or server required. Web fonts need a connection. [View the current source](examples/demo-job/concepts/index.html).
 
 1. In **A**, click **Stall** to see the kiln fall behind schedule.
 2. Enlarge **B** and drag the heat slider. Scroll inside **C** to follow the same firing overnight.

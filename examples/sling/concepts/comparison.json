@@ -1,0 +1,33 @@
+{
+  "criteria": {
+    "purpose": {
+      "lead": "a",
+      "why": "The gallery lets a rider inspect the strap and zip while both capacity descriptions remain available."
+    },
+    "hierarchy": {
+      "lead": "a",
+      "why": "On desktop the full configuration sits alongside the sling. On phones full-width size rows keep each description on one line."
+    },
+    "brand": {
+      "lead": "b",
+      "why": "The drawn packing list and italic title give the Switch a distinctive silhouette on the page."
+    },
+    "buildRisk": {
+      "lead": [
+        "a",
+        "b"
+      ],
+      "why": "Both use inline illustrations with estimated proportions. Neither requires external assets."
+    }
+  },
+  "recommendation": {
+    "concept": "a",
+    "because": "Inspecting the sling and comparing both loads take place together.",
+    "switchTo": [
+      {
+        "concept": "b",
+        "when": "Seeing the camera appear matters more than hardware close-ups."
+      }
+    ]
+  }
+}

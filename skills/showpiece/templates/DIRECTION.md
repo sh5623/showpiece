@@ -5,7 +5,7 @@
 _TODO_
 
 ## Chosen concept
-<!-- Which concept was chosen and its one-line description. Then "Accepted cost:" with what the concept gives up, as the user saw it. -->
+<!-- Which concept was chosen and its one-line description. For a live mix, include the base, type and palette IDs and revision. Then "Accepted cost:" with what the concept gives up, as the user saw it. -->
 _TODO_
 
 ## Signature move

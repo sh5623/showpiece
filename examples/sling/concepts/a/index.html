@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Switch sling — Latch</title><style id="showpiece-theme">
+:root {
+  --sp-heading: Arial, sans-serif;
+  --sp-body: Arial, sans-serif;
+  --sp-bg: #f3f2ed;
+  --sp-ink: #1c1c19;
+  --sp-surface: #ffffff;
+  --sp-accent: #1c1c19;
+  --sp-on-accent: #ffffff;
+}
+</style>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px var(--sp-body);--hi:#e3724f;--mid:#bc4727;--low:#99321c;--dark:#641d10;color:#1c1c19}body.lake{--hi:#4278ac;--mid:#1b4979;--low:#113361;--dark:#081d3f}h1,h2{margin:0}button{color:inherit;font:inherit;background:none;border:none;cursor:pointer;touch-action:manipulation;min-height:44px;display:flex;align-items:center;justify-content:center;gap:10px}button:disabled{cursor:default}button:focus-visible{outline:3px solid #009cf0;outline-offset:3px}button:not(:disabled):hover{filter:brightness(.93)}.logo{display:flex;align-items:center;font:bold italic 36px Arial;letter-spacing:-3px;gap:6px}.art{width:100%;height:100%;display:block}.object{transform:rotate(-9deg) scale(.91);transform-origin:450px 355px}.large .object{transform:rotate(-9deg) scale(1,1.04)}em{font-style:normal}.colors,.sizes{display:grid;gap:10px;grid-template-columns:1fr 1fr}h2{grid-column:1/-1;font-size:16px;letter-spacing:-.3px}i{display:block;width:25px;height:25px;border-radius:50%;background:#b84325}[data-color=lake] i{background:#174572}.summary,#receipt{display:flex;justify-content:space-between;align-items:center;font-size:15px;gap:8px}#stock:before{content:'';display:inline-block;width:8px;height:8px;background:#458252;border-radius:50%;margin-right:7px}.sold #stock:before{background:#cb5435}[data-action=add]{width:100%;height:62px;font-size:18px;font-weight:bold;margin-top:16px}[data-action=add]:disabled{opacity:.67}[data-action=undo]{text-decoration:underline;font-weight:bold}#receipt[hidden]{display:none}.sold [data-color=lake],.large [data-color=lake],.lake [data-size="5"] strong{text-decoration:line-through}.large [data-color=lake] i{background:linear-gradient(135deg,#174572 46%,white 46% 54%,#174572 54%)}
+header{position:absolute;left:3.4vw;top:38px;z-index:1}main{display:grid;grid-template-columns:58% 42%;align-items:center;min-height:100svh}section{position:relative;background:radial-gradient(ellipse at 40% 28%,#f8f7f3,#e7e5df);height:100%;min-height:700px;display:grid;place-items:center}.stage{position:absolute;inset:8% 1% 15%;display:grid;place-items:center}.stage svg{position:absolute}.detail svg{width:min(90%,58vh);height:auto;border-radius:14px}.object{transition:transform .25s}nav,#thumbs{display:flex;align-items:center;gap:14px}nav{position:absolute;bottom:5%}nav>button{width:44px;border-radius:50%}nav>button:hover{background:#fff8}#thumbs button{width:82px;height:72px;border-radius:9px;padding:0;background:#f9f8f4;overflow:hidden}#thumbs [aria-pressed=true]{box-shadow:0 0 0 2px #222,0 0 0 4px #fff}#thumbs svg{object-fit:cover;background:#f2f0eb}article{width:min(76%,450px);margin:auto;padding:46px 0}h1{font-size:clamp(40px,4.3vw,68px);letter-spacing:-.065em;line-height:1.06;padding-bottom:34px;border-bottom:1px solid #dadad6}.sizes,.colors,.buy{margin-top:34px}h2{margin-bottom:5px}.sizes button,.colors button{border:1px solid #cecec9;border-radius:10px;padding:16px;justify-content:start}.sizes button{grid-column:1/-1;display:grid;grid-template-columns:20px 1fr auto;text-align:left;gap:5px 14px}.sizes strong{font-size:19px}.sizes span{grid-column:2;color:#565650;font-size:15px}.sizes em{grid-area:1/3/3;font-weight:bold}.sizes button:before{content:'';border:1px solid #aaa;border-radius:50%;height:17px;width:17px;grid-row:1/3}.sizes [aria-pressed=true]:before{background:#222;box-shadow:inset 0 0 0 4px white;border-color:#222}article [aria-pressed=true]{border-color:#222;box-shadow:inset 0 0 0 1px #222;background:#f8f8f5}.colors [aria-pressed=true]:after{content:'✓';margin-left:auto;font-weight:bold}[data-action=add]{background:#1c1c19;color:white;border-radius:10px;padding:0 23px}[data-price]{margin-left:auto}
+@media(max-width:950px){article{width:88%}main{grid-template-columns:52% 48%}#thumbs button{width:62px;height:56px}nav{gap:4px}}
+@media(max-width:760px){main{display:block}header{top:14px;left:20px}.logo{font-size:27px}.logo svg{width:25px}section{height:40svh;min-height:302px}.stage{inset:3% 0 17%}.detail svg{width:auto;height:89%}nav{bottom:13px}#thumbs button{width:54px;height:44px}article{padding:22px 0;width:90%}h1{font-size:38px;padding:0;border:0}.sizes,.colors,.buy{margin-top:18px}h2{margin:0;font-size:15px}.sizes,.colors{gap:8px}.sizes button,.colors button{padding:11px 13px;column-gap:9px}.sizes span{font-size:14px}.sizes strong{font-size:17px}[data-action=add]{height:54px;margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.object{transition:none}}
+#thumbs svg{height:100%;width:100%}.shadow{opacity:.65}.detail svg{max-width:100%;max-height:100%}
+
+
+body { background: var(--sp-surface); color: var(--sp-ink); }
+section { background: var(--sp-bg); }
+h1, .logo, .sizes strong { font-family: var(--sp-heading); }
+.sizes span { color: var(--sp-ink); }
+article [aria-pressed=true] { color: var(--sp-ink); background: var(--sp-bg); border-color: var(--sp-ink); box-shadow: inset 0 0 0 1px var(--sp-ink); }
+[data-action=add] { background:var(--sp-accent); color:var(--sp-on-accent); }
+</style><body><header><div class="logo"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" stroke="currentColor" stroke-width="0" fill="currentColor" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h6l-5 13H1Zm10 0h5l-4 10h9l-2 6H7Z"/></svg>Latch</div></header><main><section><div class="stage"><svg class="art" viewBox="0 0 900 710" role="img" aria-label="Switch sling with wide adjustable strap, metal buckle and diagonal zipped pocket" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="strap" x2=".15" y2="1"><stop stop-color="#43423f"/><stop offset=".23" stop-color="#141413"/><stop offset=".56" stop-color="#393837"/><stop offset="1" stop-color="#111110"/></linearGradient>
+<linearGradient id="chrome" x2=".28" y2="1"><stop stop-color="#636260"/><stop offset=".14" stop-color="#fffefa"/><stop offset=".3" stop-color="#858682"/><stop offset=".59" stop-color="#e6e5df"/><stop offset=".7" stop-color="#a1a19d"/><stop offset="1" stop-color="#555554"/></linearGradient>
+<linearGradient id="panel" x1=".25" x2=".55" y2="1"><stop stop-color="var(--hi)"/><stop offset=".44" stop-color="var(--mid)"/><stop offset=".87" stop-color="var(--low)"/><stop offset="1" stop-color="var(--dark)"/></linearGradient>
+<radialGradient id="shade" cx=".48" cy=".42" r=".58"><stop offset=".65" stop-opacity="0"/><stop offset=".93" stop-opacity=".16"/><stop offset="1" stop-opacity=".53"/></radialGradient>
+<pattern id="rib" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(29)"><path d="M1 0v4" stroke="white" opacity=".13"/><path d="M3 0v4" stroke="black" opacity=".45"/></pattern>
+<pattern id="cloth" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1h4M1 0v4" stroke="black" opacity=".15"/><path d="M2 3h2" stroke="white" opacity=".2"/></pattern>
+<filter id="blur" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="17"/></filter>
+<filter id="grain"><feTurbulence baseFrequency=".56" numOctaves="3" stitchTiles="stitch"/></filter>
+<path id="belt" d="M151 423C48 335 151 192 285 116S545 62 635 163S763 335 756 443"/>
+<path id="face" d="M171 379Q172 316 244 304Q473 271 677 302Q746 311 748 371L736 495Q727 579 650 593Q478 623 284 599Q203 591 190 531Z"/>
+<path id="zip" d="M192 503Q459 449 737 353"/>
+<clipPath id="cut"><use href="#face"/></clipPath>
+</defs>
+<g class="shadow" filter="url(#blur)" fill="#391d11"><ellipse cx="458" cy="648" rx="275" ry="18" opacity=".22"/><ellipse cx="399" cy="643" rx="146" ry="9" opacity=".29"/></g>
+<g class="object">
+<g fill="none"><use href="#belt" stroke="#111" stroke-width="80"/><use href="#belt" stroke="url(#strap)" stroke-width="76"/><use href="#belt" stroke="url(#rib)" stroke-width="76"/><use href="#belt" stroke="#111" stroke-width="65" stroke-dasharray="2 6" opacity=".16"/></g>
+<g transform="translate(213 167) rotate(-37)">
+<rect x="-54" y="-48" width="112" height="100" rx="10" fill="#101010"/>
+<rect x="-55" y="-51" width="110" height="98" rx="10" fill="url(#chrome)" stroke="#484845" stroke-width="2"/>
+<rect x="-45" y="-40" width="90" height="76" rx="5" fill="#131313"/>
+<path d="M-75 -36H-21Q-15 -36 -15 -30V30H-75M75 -36H18V32H75" fill="#302f2d"/>
+<path d="M-75 -36H-16V30H-75M75 -36H18V32H75" fill="url(#rib)"/>
+<rect x="-17" y="-42" width="35" height="81" rx="5" fill="url(#chrome)"/><path d="M-10 4H9M-10 -2H9" stroke="#666"/>
+</g>
+<g transform="translate(654 182) rotate(50)"><rect x="-19" y="-49" width="48" height="98" rx="6" fill="#111"/><rect x="-22" y="-50" width="45" height="97" rx="6" fill="#323230" stroke="#080808" stroke-width="4"/><path d="M-34 -36H10V37H-34" fill="url(#rib)"/></g>
+<path d="M224 335L104 311Q83 314 90 344L128 440Q148 473 212 489M663 331L769 294Q796 281 800 315L801 392Q793 449 694 478" fill="var(--low)" stroke="var(--dark)" stroke-width="5"/>
+<path d="M104 323L141 431L187 465M782 305L776 396L741 432" fill="none" stroke="#ffdfbd" opacity=".5" stroke-dasharray="5 4" stroke-width="2"/>
+<path d="M148 364Q144 275 233 251Q436 213 658 252Q740 262 758 333L750 479Q740 594 650 608Q402 650 237 595Q166 571 159 473Z" fill="url(#panel)" stroke="var(--dark)" stroke-width="5"/>
+<path d="M153 371Q155 288 243 271Q473 230 669 273Q742 287 750 351" stroke="#231c19" stroke-width="17" fill="none"/>
+<path d="M153 371Q155 288 243 271Q473 230 669 273Q742 287 750 351" stroke="#726b64" stroke-width="5" stroke-dasharray="2 3" fill="none"/>
+<use href="#face" fill="url(#panel)" stroke="var(--dark)" stroke-width="6"/>
+<g clip-path="url(#cut)">
+<use href="#face" fill="url(#shade)"/>
+<path d="M191 366L350 316L209 368L235 375ZM710 535L571 580L681 556ZM220 575L284 546L263 574L385 591Z" opacity=".14" fill="var(--hi)"/>
+<use href="#face" fill="url(#cloth)" opacity=".61"/>
+<use href="#face" filter="url(#grain)" opacity=".19" style="mix-blend-mode:soft-light"/>
+<use href="#face" fill="none" stroke="#ffd3af" stroke-width="19" stroke-dasharray="4 4" opacity=".38" style="stroke-width:2;transform:translate(12px,9px) scale(.974,.98);transform-origin:0 0"/>
+<g fill="none"><use href="#zip" stroke="var(--dark)" stroke-width="40" opacity=".48"/><use href="#zip" stroke="#171514" stroke-width="29"/><use href="#zip" stroke="#353331" stroke-width="12"/><use href="#zip" stroke="#0b0a09" stroke-dasharray="2 2" stroke-width="12"/><use href="#zip" stroke="#ddd" opacity=".4" stroke-dasharray="2 2" stroke-width="2"/></g>
+</g>
+<g transform="translate(667 376) rotate(-19)"><rect width="39" height="26" y="-13" rx="7" fill="#111" stroke="#57534e" stroke-width="3"/><path d="M17 0L1 45H-13L10 0Z" fill="#302f2d" stroke="#111" stroke-width="4"/><path d="M-5 39Q-36 90 -21 113Q-10 117 -5 39" fill="none" stroke="#181715" stroke-width="9"/><rect x="-29" y="92" width="23" height="31" rx="5" fill="#242321"/></g>
+<g transform="translate(160 320) rotate(14)"><rect x="-10" y="-12" width="21" height="35" rx="5" fill="#111"/><path d="M0 0Q-18 108 0 109Q10 109 0 0" fill="none" stroke="#242321" stroke-width="8"/><rect x="-12" y="89" width="20" height="31" rx="4" fill="#171717"/></g>
+<g transform="translate(570 501) rotate(-5)"><rect width="110" height="48" rx="2" fill="#1a1917"/><rect x="4" y="4" width="102" height="40" fill="none" stroke="#595753" stroke-dasharray="3 2"/><text x="55" y="34" text-anchor="middle" font-family="Arial" font-size="29" font-weight="900" font-style="italic" letter-spacing="-2" fill="#fffbe9">Latch</text></g>
+</g></svg>
+</div><nav aria-label="Product views"><button aria-label="Previous view"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M14 6l-6 6 6 6"/></svg></button><div id="thumbs"></div><button aria-label="Next view"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M10 6l6 6-6 6"/></svg></button></nav></section><article><h1>Switch sling</h1><div class="sizes" role="group" aria-label="Size"><h2>Size</h2><button data-size="2"><strong>2 L</strong><span>Phone, wallet &amp; keys</span><em>$64</em></button><button data-size="5"><strong>5 L</strong><span>Also fits a compact camera</span><em>$86</em></button></div><div class="colors" role="group" aria-label="Color"><h2>Color</h2><button data-color="clay"><i></i>Clay</button><button data-color="lake"><i></i>Lake</button></div><div class="buy" aria-live="polite"><div class="summary"><span id="choice"></span><span id="stock"></span></div><button data-action="add"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7H20L21 21H3ZM8 9V6a4 4 0 0 1 8 0V9"/></svg><b>Add to bag</b> <span data-price>$64</span></button><div id="receipt" hidden><span></span><button data-action="undo">Undo</button></div></div></article></main>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],add=$('[data-action=add]'),undo=$('[data-action=undo]'),receipt=$('#receipt')
+let size='2',color='clay',item='',view=0
+function draw(){
+ const large=size==='5',lake=color==='lake',sold=large&&lake,label=size+' L · '+(lake?'Lake':'Clay'),price=large?'$86':'$64'
+ document.body.className=[large?'large':'',lake?'lake':'',sold?'sold':''].join(' ')
+ for(let b of all('[data-color],[data-size]')) b.setAttribute('aria-pressed',b.dataset.color===color||b.dataset.size===size)
+ $('[data-color=lake]').ariaLabel=large?'Lake, sold out':'Lake'
+ $('[data-size="5"]').ariaLabel='5 L, also fits a compact camera, $86'+(lake?', sold out':'')
+ $('#choice').textContent=label
+ $('#stock').textContent=sold?'Sold out':'In stock'
+ $('[data-price]').textContent=price
+ add.disabled=sold||!!item
+ add.querySelector('b').textContent=sold?'Sold out':item?(item===label?'Added to bag':'Undo to change'):'Add to bag'
+ receipt.hidden=!item
+ receipt.firstElementChild.textContent=item+' added to bag'
+ $('.stage svg').setAttribute('aria-label',label+' Switch sling, '+(['wide adjustable strap, metal buckle and diagonal zipped pocket','metal buckle','diagonal zipped pocket'][view]))
+ if($('#fits'))$('#fits').textContent=large?'Phone, wallet, keys and a compact camera':'Phone, wallet and keys'
+}
+for(let b of all('[data-color],[data-size]'))b.onclick=()=>{size=b.dataset.size||size;color=b.dataset.color||color;draw()}
+add.onclick=()=>{if(item||size==='5'&&color==='lake')return;item=$('#choice').textContent;draw();undo.focus()}
+undo.onclick=()=>{item='';draw();(add.disabled?$('[data-size="2"]'):add).focus()}
+if($('#thumbs')){
+const boxes=['0 0 900 710','36 78 290 290','528 231 300 300']
+function show(n){view=(n+3)%3;$('.stage svg').setAttribute('viewBox',boxes[view]);$('.stage').classList.toggle('detail',view>0);all('#thumbs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===view));draw()}
+boxes.forEach((box,i)=>{let b=document.createElement('button');b.ariaLabel=['Full sling','Metal buckle','Diagonal zipped pocket'][i];b.innerHTML=$('.stage').innerHTML.replaceAll('id="','id="t'+i).replaceAll('url(#','url(#t'+i).replaceAll('href="#','href="#t'+i);b.querySelector('svg').setAttribute('viewBox',box);b.onclick=()=>show(i);$('#thumbs').append(b)})
+$('nav>button').onclick=()=>show(view-1);$('nav>button:last-child').onclick=()=>show(view+1);show(0)
+}
+draw()
+</script></body></html>
