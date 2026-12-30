@@ -56,7 +56,32 @@ function inspectGraphics() {
   return findings;
 }
 
-export async function preview(job) {
+// Check short, verbatim facts chosen from the brief. Offscreen text, alternate labels and
+// hidden explanations do not help someone looking at the opening view. This is a cue for
+// inspection, not a claim about occlusion, contrast or the meaning of a paraphrase.
+function missingFacts(expected) {
+  const norm = (s) => s.normalize('NFC').replace(/\s+/g, '').toLowerCase();
+  const missing = new Set(expected);
+  const nodes = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  while (missing.size && nodes.nextNode()) {
+    const node = nodes.currentNode;
+    const parent = node.parentElement;
+    if (!parent || parent.closest('script,style,template,svg title,svg desc')) continue;
+    const value = norm(node.data);
+    if (!value || ![...missing].some((s) => value.includes(norm(s)))) continue;
+    if (!parent.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+    range.selectNodeContents(node);
+    const onScreen = [...range.getClientRects()].some((r) =>
+      r.width > 1 && r.height > 1 && r.top < innerHeight && r.bottom > 0 && r.left < innerWidth && r.right > 0);
+    if (onScreen) {
+      for (const fact of missing) if (value.includes(norm(fact))) missing.delete(fact);
+    }
+  }
+  return [...missing].map((text) => ({ issue: 'check-first-view', text }));
+}
+
+export async function preview(job, { offline = false, expected = [] } = {}) {
   const root = join(job, 'concepts');
   const dirs = (await readdir(root, { withFileTypes: true }))
     .filter((e) => e.isDirectory() && !e.name.startsWith('.')).map((e) => e.name).sort();
@@ -66,9 +91,21 @@ export async function preview(job) {
   try {
     for (const id of dirs) {
       for (const [width, height] of [[1440, 900], [390, 844]]) {
-        const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+        const page = await browser.newPage({
+          viewport: { width, height }, reducedMotion: 'reduce',
+          ...(offline ? { offline: true, serviceWorkers: 'block' } : {}),
+        });
         try {
           const errors = [];
+          const external = new Map();
+          if (offline) {
+            // Keep credentials, hostnames, paths and query strings out of the report.
+            await page.context().route(/^https?:/i, (route) => {
+              const kind = route.request().resourceType();
+              external.set(kind, (external.get(kind) ?? 0) + 1);
+              return route.abort();
+            });
+          }
           page.on('pageerror', (e) => errors.push(e.message.slice(0, 180)));
           await page.goto(pathToFileURL(join(root, id, 'index.html')).href, { waitUntil: 'load', timeout: 15000 });
           await page.evaluate(() => document.fonts.ready);
@@ -76,7 +113,10 @@ export async function preview(job) {
           await mkdir(dir, { recursive: true });
           const file = join(dir, width + '.png');
           await page.screenshot({ path: file, animations: 'disabled', timeout: 10000 });
-          results.push({ id, width, height, file, findings: await page.evaluate(inspectGraphics), errors });
+          const findings = await page.evaluate(inspectGraphics);
+          if (expected.length) findings.push(...await page.evaluate(missingFacts, expected));
+          if (external.size) findings.push({ issue: 'offline-request', counts: Object.fromEntries(external) });
+          results.push({ id, width, height, file, findings, errors });
         } finally {
           await page.close();
         }
@@ -89,12 +129,22 @@ export async function preview(job) {
 }
 
 if (isMain(import.meta.url)) {
-  if (process.argv.length !== 3) {
-    process.stderr.write('usage: node preview.mjs <jobDir>\n');
+  const args = process.argv.slice(2);
+  const expected = [];
+  let job, offline = false, invalid = false;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === '--offline' && !offline) offline = true;
+    else if (arg === '--expect' && args[i + 1]?.trim() && !args[i + 1].startsWith('--')) expected.push(args[++i]);
+    else if (arg.startsWith('--') || job) invalid = true;
+    else job = arg;
+  }
+  if (!job || invalid) {
+    process.stderr.write('usage: node preview.mjs <jobDir> [--offline] [--expect <text> ...]\n');
     process.exitCode = 2;
   } else {
     try {
-      const results = await preview(resolve(process.argv[2]));
+      const results = await preview(resolve(job), { offline, expected });
       process.stdout.write(JSON.stringify(results, null, 2) + '\n');
     } catch (err) {
       process.stderr.write(explain(err) + '\n');

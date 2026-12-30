@@ -49,9 +49,16 @@ function loadConcepts(jobDir) {
   });
 }
 
-function hasNoReferences(jobDir) {
+function referencePlan(jobDir, count) {
   const file = path.join(jobDir, 'REFERENCES.md');
-  return existsSync(file) && isFilled(parseSections(readFileSync(file, 'utf8')).get('No references'));
+  const sections = parseSections(existsSync(file) ? readFileSync(file, 'utf8') : '');
+  const adopted = stripComments(sections.get('Adopted') ?? '');
+  const cards = new Set([...adopted.matchAll(/^### +(.+)$/gm)].map((m) => norm(m[1])).filter(Boolean));
+  const noRefs = isFilled(sections.get('No references'));
+  // A documented shortage changes the minimum, never the membership or overlap checks.
+  const limited = isFilled(sections.get('Limited access')) && cards.size > 0 && cards.size < 2 * count;
+  const minimum = limited ? Math.floor(cards.size / count) : 2;
+  return { cards, noRefs, limited, minimum };
 }
 
 function referencesOf(data) {
@@ -121,7 +128,7 @@ function comparisonProblems(jobDir, labels) {
   return out;
 }
 
-function conceptProblems(jobDir, c, checkReferences) {
+function conceptProblems(jobDir, c, minReferences) {
   const out = [];
   const { data, label } = c;
   for (const field of REQUIRED) if (!isText(get(data, field))) out.push(`${label}: ${field} is missing`);
@@ -131,23 +138,25 @@ function conceptProblems(jobDir, c, checkReferences) {
   if (isText(motion) && !MOTION_LEVELS.includes(motion)) out.push(`${label}: unknown motionLevel "${motion}" (use one of: ${MOTION_LEVELS.join(', ')})`);
   if (!isText(data.wow)) out.push(`${label}: wow is empty`);
   if (!existsSync(path.join(jobDir, 'concepts', c.dir, 'index.html'))) out.push(`${label}: concepts/${c.dir}/index.html is missing`);
-  if (checkReferences) {
+  if (minReferences) {
     const n = referenceCount(data);
-    if (n < 2) out.push(`${label}: needs at least 2 references, has ${n}`);
+    if (n < minReferences) out.push(`${label}: needs at least ${minReferences} reference${minReferences === 1 ? '' : 's'}, has ${n}`);
   }
   return out;
 }
 
 // Drafts can be incomplete. Before a board leaves the job folder, check the evidence behind its labels.
-function readyProblems(jobDir, concepts, extend) {
+function readyProblems(jobDir, concepts, extend, plan) {
   const out = checkGate('concepts', jobDir).missing.map((item) => 'MISSING ' + item);
   if (!extend && !existsSync(path.join(jobDir, 'concepts', 'comparison.json'))) out.push('concepts/comparison.json is missing');
-  const file = path.join(jobDir, 'REFERENCES.md');
-  const sections = parseSections(existsSync(file) ? readFileSync(file, 'utf8') : '');
-  const adopted = stripComments(sections.get('Adopted') ?? '');
-  const cards = new Set([...adopted.matchAll(/^### +(.+)$/gm)].map((m) => norm(m[1])).filter(Boolean));
-  const noRefs = isFilled(sections.get('No references'));
+  const { cards, noRefs, limited } = plan;
   if (cards.size && noRefs) out.push('REFERENCES.md: use Adopted or No references, not both');
+  if (limited && !extend) {
+    const used = new Set(concepts.flatMap((c) => referencesOf(c.data).map(norm)));
+    for (const card of cards) {
+      if (!used.has(card)) out.push(`REFERENCES.md: adopted card "${card}" is unused. Cite it or remove it from Adopted.`);
+    }
+  }
 
   const seen = new Set();
   for (const { label, dir, data } of concepts) {
@@ -200,12 +209,13 @@ export function checkConcepts(jobDir, opts = {}) {
   }
   for (const a of fixed.filter((x) => !AXES.includes(x))) problems.push(`unknown fixed axis "${a}" (use one of: ${AXES.join(', ')})`);
 
-  const checkReferences = !extend && !hasNoReferences(jobDir);
+  const plan = referencePlan(jobDir, all.length);
+  const checkReferences = !extend && !plan.noRefs;
   const loaded = [];
   for (const c of all) {
     if (c.error) problems.push(c.error);
     else {
-      problems.push(...conceptProblems(jobDir, c, checkReferences));
+      problems.push(...conceptProblems(jobDir, c, checkReferences ? plan.minimum : 0));
       loaded.push(c);
     }
   }
@@ -234,7 +244,7 @@ export function checkConcepts(jobDir, opts = {}) {
     // A single concept on the extend path has nothing to be compared with.
     problems.push(...comparisonProblems(jobDir, loaded.map((c) => c.label)));
   }
-  if (opts.ready) problems.push(...readyProblems(jobDir, loaded, extend));
+  if (opts.ready) problems.push(...readyProblems(jobDir, loaded, extend, plan));
   return { ok: problems.length === 0, problems, pairs };
 }
 

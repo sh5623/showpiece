@@ -60,11 +60,57 @@ test('preview distinguishes missing browser, bad arguments and missing input', (
     encoding: 'utf8', env: { ...process.env, SHOWPIECE_FORCE_NO_PLAYWRIGHT: '1' },
   });
   assert.equal(run().status, 2);
+  assert.equal(run('--offline').status, 2);
+  assert.equal(run(root, '--unknown').status, 2);
+  assert.equal(run(root, '--expect').status, 2);
+  assert.equal(run(root, '--expect', '--offline').status, 2);
+  assert.equal(run(root, '--expect', '  ').status, 2);
   const result = run(root);
   assert.equal(result.status, 3);
   assert.match(result.stderr, /Playwright/);
   assert.equal(result.stdout, '');
   assert.equal(run(join(root, 'missing')).status, 4);
+});
+
+test('preview can check decision facts in both opening views without counting hidden copies', async (t) => {
+  try { await loadPlaywright(); } catch (err) {
+    if (err.code === 'NO_PLAYWRIGHT') return t.skip('playwright not installed');
+    throw err;
+  }
+  const root = fixture(t);
+  writeFileSync(join(root, 'concepts', '한 장', 'index.html'), `<!doctype html>
+    <style>@media(max-width:500px){header{display:none}}</style>
+    <header>보낸 사람 강민</header><button aria-label="숨은 이름">신청   마감</button>
+    <p style="opacity:0">투명</p><p style="margin-top:1200px">다음 화면</p>
+    <script>const name = '숨은 이름'</script>`);
+  const args = ['강민', '신청 마감', '숨은 이름', '투명', '다음 화면'].flatMap((v) => ['--expect', v]);
+  const run = spawnSync(process.execPath, [cli, root, '--offline', ...args], { encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  const [desktop, phone] = JSON.parse(run.stdout);
+  const missing = (v) => v.findings.filter((f) => f.issue === 'check-first-view').map((f) => f.text);
+  assert.deepEqual(missing(desktop), ['숨은 이름', '투명', '다음 화면']);
+  assert.deepEqual(missing(phone), ['강민', '숨은 이름', '투명', '다음 화면']);
+});
+
+test('offline preview renders local content and reports blocked requests without copying URLs', async (t) => {
+  try { await loadPlaywright(); } catch (err) {
+    if (err.code === 'NO_PLAYWRIGHT') return t.skip('playwright not installed');
+    throw err;
+  }
+  const root = fixture(t);
+  writeFileSync(join(root, 'concepts', '한 장', 'index.html'), `<!doctype html>
+    <main>Local offer</main>
+    <link rel="stylesheet" href="https://example.invalid/private.css?demo=1">
+    <img src="https://example.invalid/cover.png">
+    <script>if (navigator.onLine) throw new Error('still online')</script>`);
+  const result = await preview(root, { offline: true });
+  assert.equal(result.length, 2);
+  for (const v of result) {
+    assert.deepEqual(v.findings, [{ issue: 'offline-request', counts: { stylesheet: 1, image: 1 } }]);
+    assert.deepEqual(v.errors, []);
+    assert.ok(readFileSync(v.file).length > 100);
+  }
+  assert.doesNotMatch(JSON.stringify(result), /example\.invalid|private\.css|demo=1/);
 });
 
 test('a blind packet separates the assignment key, includes every concept and protects existing results', async (t) => {

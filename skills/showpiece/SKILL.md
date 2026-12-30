@@ -108,6 +108,6 @@ Agents differ. Check what you have and follow this table. Whatever you cannot do
 |---|---|
 | No sub-agents | Run the review as a separate pass: reread only the captures, `BRIEF.md`, `DIRECTION.md` and the chosen concept, and judge against the checklist before you look at the code. |
 | No browser | Do the reduced review and list the checks that could not run. Never mark them passed. |
-| No web search | Scout with the references the user gives you, and say that no search was done. |
+| No web search or limited access | In [scout](stages/scout.md), use the available material and record the gap. Keep a partial set of real cards. With none, derive alternatives from the task itself. |
 
 Install commands, the way to ask the user, the way to open a local page and Playwright setup for each agent are in [references/agents/](references/agents/): [claude-code.md](references/agents/claude-code.md), [codex.md](references/agents/codex.md), [other-agents.md](references/agents/other-agents.md).

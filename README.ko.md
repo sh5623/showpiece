@@ -51,7 +51,7 @@ showpiece로 동네 도예 공방 예약 페이지를 디자인해 줘.
 
 [Claude Code 설정](skills/showpiece/references/agents/claude-code.md) · [Codex 설정](skills/showpiece/references/agents/codex.md)
 
-같은 요청으로 만든 시안을 비교하려면 [블라인드 평가 방법](evals/blind/README.md)을 참고하세요. 평가자는 어떤 스킬로 만들었는지 모른 채 첫 화면을 채점하고, 조작은 별도로 검사합니다.
+같은 요청으로 만든 시안을 비교하려면 [블라인드 평가 방법](evals/blind/README.md)을 참고하세요. [오프라인 평가 과제](evals/blind/README.md#offline-product-suite)에는 배차 관제, 쇼핑, 영화제, 대중교통, 시각 학습이 있습니다. 평가자는 어떤 스킬로 만들었는지 모른 채 첫 화면을 채점하고, 조작은 별도로 검사합니다.
 
 ## 흐름
 
@@ -60,7 +60,7 @@ showpiece로 동네 도예 공방 예약 페이지를 디자인해 줘.
 | 단계 | 하는 일 | 남는 것 |
 |---|---|---|
 | 1. `brief` | 프로젝트를 먼저 읽고, 한 번에 최대 5개를 추천 답과 함께 묻습니다 | `BRIEF.md` |
-| 2. `scout` | 실제 사이트 6~8개를 가져올 아이디어 하나씩과 함께 카드로 남깁니다 | `REFERENCES.md` |
+| 2. `scout` | 웹 접근이 가능하면 실제 사이트 6~8개를 살핍니다. 접근이 제한되면 직접 확인한 자료와 제한 사유를 기록합니다 | `REFERENCES.md` |
 | 3. `concepts` | 6개 축 중 4개 이상이 다른 HTML 시안 2~3개를 그리고 비교합니다. 시안마다 포기한 것, 질문마다 앞선 시안, 다른 시안을 골라야 하는 조건을 적습니다 | `concepts/` |
 | 4. 고르기 | 사용자가 자기 말로 고릅니다. 섞어도 됩니다 | `DIRECTION.md` |
 | 5. `build` | 프로젝트 스택으로, 한 방부터, 모든 상태를 가짜 데이터와 함께 구현합니다 | 프로젝트 코드 |
@@ -82,7 +82,15 @@ https://github.com/user-attachments/assets/33b6a860-7873-4859-8b6a-c066a8953782
 
 - **Node 20 이상.** 스크립트는 Node 표준 라이브러리만 씁니다.
 - **Playwright 와 Chromium**, 브라우저 검사용: `npm i -D playwright && npx playwright install chromium`. `@playwright/test` 가 있는 프로젝트는 Playwright 를 이미 갖췄습니다. 설치 전에 먼저 묻습니다. 없으면 축소 검수가 되며 결과를 통과라고 부르지 않습니다.
-- **웹 접근**이 있으면 scout 에 도움이 됩니다. 없으면 사용자가 준 레퍼런스로 진행합니다.
+- **웹 접근**이 어려울 때는 로컬 예시나 사용자가 준 스크린샷을 활용합니다. 자료가 없으면 그 이유를 기록하고 제품의 기능과 내용에서 시안 방향을 찾습니다.
+
+인터넷이 제한된 환경이라면 “기기 기본 글꼴을 쓰고 외부 요청 없이 시안까지만 만들어 줘”라고 요청하세요. Chromium을 쓸 수 있으면 외부 리소스를 불러오지 않고도 첫 화면을 비교할 수 있습니다. 직접 검사할 때는 아래 경로와 문구를 바꾸세요. 선택 전에 보여야 할 짧은 문구마다 `--expect`를 붙일 수 있습니다.
+
+```bash
+node skills/showpiece/scripts/preview.mjs ".showpiece/my-job" --offline --expect "5월"
+```
+
+검사 결과에는 외부 요청 시도와 첫 화면에서 찾지 못한 문구가 표시됩니다. 문구가 여러 요소로 나뉘면 놓칠 수 있고, 문구를 찾았더라도 다른 요소에 가려지거나 읽기 어려울 수 있으니 캡처도 확인하세요.
 
 ## 프로젝트에 남는 것
 

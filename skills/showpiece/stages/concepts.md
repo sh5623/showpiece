@@ -21,17 +21,24 @@ Then read `BRIEF.md` and `REFERENCES.md` in the job folder. On the Extend path, 
 - **Real content.** Fill each concept with the real content from `Functions and content` in `BRIEF.md`. No placeholder text.
 - **Scope.** The first view of the primary screen, one core section, and the states listed under `Required states` in `BRIEF.md`. The user should see the main screen and its states before choosing.
 - **The signature move works.** In its minimal form, one interaction or one scroll section really runs. The rest may be still. For heavy types such as 3D or an image sequence, show a simplified approximation, say on the page that it is one, and list what the final version needs under `implementationRisk` in its `concept.json`.
-- **Each concept states** at least two starting references from `REFERENCES.md`, never shared with another concept; the principles it borrows from them; what it invents that no reference has; one signature move and its type; a font pairing; the three color roles; a motion level. Take one idea from each reference, never the reference whole.
+- **Each concept states** its starting references and borrowed principles, what it invents, one signature move and its type, a font pairing, three color roles and a motion level. Normally take one idea each from at least two distinct references per concept, without reusing them across concepts.
+- With a documented `Limited access` shortage, distribute the available cards once across the concepts. Give each at least one if there are enough. Remove unused cards. With `No references`, use none. Wherever there is no source, write `references: []` and explain in `borrowed` that the idea comes from a specific fact in the brief. Never invent a citation.
 
 ## Design the decision
 
-For each concept, start with a different way to help the visitor decide. Identify the next action and the facts someone needs **before** taking it. Compose those facts and controls as one group at desktop and phone sizes.
+First, complete one sentence for yourself: “I am about to ___ this ___ for/to ___, with this consequence ___.” Keep the necessary facts visible beside the action in **every** proposed direction at desktop and phone sizes. A name or value inside a confirmation dialog arrives too late to inform the first click.
+
+When the choice changes a material term, put the **difference beside each option before selection**. Compare the consequences side by side rather than making people toggle back and forth to remember a number. Make an unavailable combination distinguishable from an unselected one. Keep the active summary, controls and visual in sync, including after undo.
+
+For each concept, start with a different way to reach that decision. What can a person tell from the arrangement, size, or position of the content before reading individual labels? When references are scarce, use the relationships under `Looking for`. If the difference disappears when you take away the color and the decorative image, change the way the content works.
 
 For a task with repeated choices, design the working area first. Cover the global header and any artwork. Can a first-time visitor tell what the choices apply to, including the current date or scope, from that area alone? If a fact is missing, put it in the group heading or beside the options. Show a unit price with the offer. Reserve the total in the confirmation area for an actual selection, and distinguish empty, selected and committed states.
 
-Make the signature move earn its space. A visual that looks like a control should work as one. If a diagram repeats choices, show the same available, unavailable and selected states in both places, or simplify it to an unmistakable readout. A picture of the subject should reveal something the visitor can use.
+Make the signature move earn its space. In an operational screen, spend the largest visual area on the difference someone must spot or the result of their action. A picture of the industry or a repeated logo cannot do that job. A visual that looks like a control should work as one. If a diagram repeats choices, show the same available, unavailable and selected states in both places, or simplify it to an unmistakable readout.
 
 For a product launch, distinguish what is being offered from what it depicts. Show the product itself in use in at least one direction when the brief allows. Let a sample demonstrate the real format or interaction and a specific, verifiable detail. In every direction, make the offer clear before asking for commitment. Keep the decision terms and action together. If art breaks the frame, let it cross empty space without obscuring letters or controls.
+
+For physical products, show scale or context without hiding the construction detail that helps someone choose. Label close-ups by the part they reveal. Check that annotations still point at the right feature when the image resizes.
 
 Sketch the narrow layout independently. Preserve the meaning of the graphic, not every detail. Reframe the important subject, move key labels into readable HTML when a diagram shrinks, and keep the consequence of an action near its control.
 
@@ -69,6 +76,8 @@ Pick the motion level from `Users and frequency` in `BRIEF.md`: a tool used ever
 - If `Assets` in `BRIEF.md` lacks what a type needs (photos, video, 3D), pick a type that code alone can do, or show an approximation that says so.
 
 ## Choose type from the atlas
+
+When limited to system fonts, skip the atlas workflow below. Establish contrast through local families, width, weight and numeral treatment that work for the actual script. Check the narrowest real labels in the rendered fallback. Record only the fonts actually used.
 
 The [type atlas](../library/type-atlas.json) lists free fonts by mood. Each entry gives the font's role (`display`, `body` or `label`), its scripts, a scene where it works, when to avoid it, the body fonts that pair with it, a Hangul partner, its license and one line on how to load it. The mood ids and their near moods are in [moods.json](../library/moods.json), the same words the [color guide](../library/color.md) starts from.
 
@@ -129,11 +138,16 @@ For your own local concepts, use this command when Playwright is available:
 node "<skill dir>/scripts/preview.mjs" "<job dir>"
 ```
 
+Append `--offline` when access is limited or the file must work without a connection. This runs Chromium offline and reports attempted HTTP(S) requests by resource type. For a standalone offline file, remove the dependencies and try the interactions offline too.
+
+For critical facts supplied as short literal text, add `--expect "value"` for each fact someone should see before acting, such as a recipient or the different prices of two options. A `check-first-view` finding means the tool could not locate it in one visible text node. Inspect split labels, illustrations and intentional scrolling by eye. Do not add hidden text, force every detail above the fold or substitute a string match for a usability check.
+
 Open the first-view captures in `captures/concepts/<id>/`. The JSON lists script errors, possible SVG cropping and labels rendered below 12 CSS pixels after scaling. Treat these as inspection cues. Preserve intentional bleeds, but repair clipped subjects and illegible information. Exit 0 means captures were made. On exit 3 (no browser) or 4 (render problem), inspect another way if possible and name any gaps. Check interaction separately.
 
 1. Without scrolling or interacting, find the action and the facts needed to choose. Check the initial state, then try a change and its reversal. If the graphic contradicts the control or a key decision depends on guessing, revise the concept before comparing it. If the same illustration fits a neighboring service unchanged, replace it with evidence of this specific offering or give that space back to the task.
 2. On the phone, check the subject's edges, legibility of text inside graphics, and whether a visitor can see what just changed. Leave room for deliberate scrolling when the page calls for it.
-3. If you cannot render the page, disclose that gap. Base the comparison only on what you could check.
+3. Review the weaker direction on its own. Can someone point to the evidence for their choice, tell what the action changes and recover if they change their mind? Repair the biggest omission before comparing. Keep a genuine trade-off. Missing information required by the brief is a defect.
+4. If you cannot render the page, disclose that gap. Base the comparison only on what you could check.
 
 ## Scan for common patterns
 

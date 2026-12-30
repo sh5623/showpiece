@@ -320,6 +320,28 @@ test('--ready matches references to adopted cards and keeps the offline path hon
   assert.match(problemsOf(readyJob({ references: CARDS.replace('_TODO_', 'None.') }), { ready: true }), /not both/);
 });
 
+test('a documented shortage keeps real cards and still checks coverage, membership and overlap', () => {
+  function inspect(cards, assignments, reason = 'Only the local captures were accessible.') {
+    const refs = cards.map((name) => `### ${name}\n- From: user\n- Principle: Show the shared selection.\n`);
+    const job = makeConceptJob([conceptA(), conceptB(), conceptC()].map((c, i) => ({
+      ...c, references: assignments[i], commonPatterns: [],
+    })), {
+      references: `## Adopted\n${refs.join('')}\n## Limited access\n${reason}\n`,
+      files: { 'BRIEF.md': brief, 'concepts/comparison.json': JSON.stringify(comparison()) },
+    });
+    return problemsOf(job, { ready: true });
+  }
+  assert.equal(inspect(['책장'], [[], ['책장'], []]), '');
+  assert.equal(inspect(['r1', 'r2', 'r3', 'r4'], [['r1'], ['r2'], ['r3', 'r4']]), '');
+  assert.match(inspect(['r1'], [[], [], []]), /unused/);
+  assert.match(inspect(['r1'], [['r1'], ['fabricated'], []]), /has no card/);
+  assert.match(inspect(['r1'], [['r1'], [' R1 '], []]), /share references/);
+  assert.match(inspect(['r1', 'r2', 'r3'], [['r1', 'r2'], ['r3'], []]), /c: needs at least 1 reference/);
+  assert.match(inspect(['r1'], [['r1'], [], []], '<!-- reason -->\n_TODO_'), /needs at least 2 references/);
+  assert.match(inspect(['r1', 'r2', 'r3', 'r4', 'r5', 'r6'], [['r1'], ['r2'], ['r3']]), /needs at least 2 references/);
+  assert.match(inspect([], [[], [], []]), /MISSING REFERENCES.md#Adopted/);
+});
+
 test('--ready checks the actual scan against the record and rejects an empty preview', () => {
   const job = readyJob({ files: {
     'concepts/a/index.html': readFileSync(path.join(SKILL, '../../tests/fixtures/slop/gradient-text.hit.html'), 'utf8'),
