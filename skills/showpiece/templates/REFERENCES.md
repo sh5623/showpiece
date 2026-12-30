@@ -11,3 +11,7 @@ _TODO_
 ## No references
 <!-- Fill this only when there are no references to adopt: say why (user has none, search was blocked, ...). Leave as _TODO_ otherwise. -->
 _TODO_
+
+## Limited access
+<!-- Only for a partial set of real cards. Describe which sources were usable and what prevented a wider search. With zero cards, fill No references instead. -->
+_TODO_

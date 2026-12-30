@@ -51,6 +51,8 @@ Give me the comparison board only. Stop before implementation.
 
 [Claude Code setup](skills/showpiece/references/agents/claude-code.md) · [Codex setup](skills/showpiece/references/agents/codex.md)
 
+To compare outputs under the same brief, use the [blind evaluation protocol](evals/blind/README.md). The [offline product suite](evals/blind/README.md#offline-product-suite) covers dispatch, shopping, film schedules, transit and visual learning. It separates first impressions from interaction checks and keeps the answer key out of the review folder.
+
 ## How it works
 
 ![The showpiece flow: Brief, Scout, Concepts, Build and Review in order, a gate before each stage, the point where you pick one concept, and a loop from Review back to Build for fixes](docs/images/flow.svg)
@@ -58,7 +60,7 @@ Give me the comparison board only. Stop before implementation.
 | Step | What happens | Leaves |
 |---|---|---|
 | 1. `brief` | Reads your project, then asks at most 5 questions a round, each with a recommended answer | `BRIEF.md` |
-| 2. `scout` | Keeps 6 to 8 real sites as cards, each with the one idea worth taking | `REFERENCES.md` |
+| 2. `scout` | Studies 6 to 8 real sites when access permits. With limited access, records what was actually available and why | `REFERENCES.md` |
 | 3. `concepts` | Draws 2 or 3 HTML concepts that differ on at least 4 of 6 axes, then compares them: what each gives up, which leads on which question, and when to pick another | `concepts/` |
 | 4. Pick | You choose in your own words. A mix is fine | `DIRECTION.md` |
 | 5. `build` | Builds it in your stack, signature move first, every state with sample data | your code |
@@ -80,7 +82,15 @@ https://github.com/user-attachments/assets/a058844e-c6bf-4b27-b0ed-7654d4028c04
 
 - **Node 20 or later.** The scripts use only Node's standard library.
 - **Playwright with Chromium** for the browser checks: `npm i -D playwright && npx playwright install chromium`. A project with `@playwright/test` already has Playwright. The agent asks before installing it. Without it the review is reduced and never called a pass.
-- **Web access** helps scout. Without it the agent works from the references you give it.
+- **Web access** helps scout. Offline, showpiece can use local examples or screenshots. With none, it derives the alternatives from the brief and records the gap.
+
+For offline work, specify “Use system fonts, keep everything local and show me the concepts only.” If Chromium is available, the agent can capture both first views without loading external resources. To check an existing job yourself, replace the example folder and text below. Repeat `--expect` for each short phrase that should be visible before a decision.
+
+```bash
+node skills/showpiece/scripts/preview.mjs ".showpiece/my-job" --offline --expect "May"
+```
+
+The report flags attempted web requests and text it could not locate in the first viewport. Check the screenshots too. Text broken across elements may be missed, and a matching string can still be covered or hard to read.
 
 ## What it leaves in your project
 

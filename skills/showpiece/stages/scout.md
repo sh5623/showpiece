@@ -28,6 +28,17 @@ Do this before you open a link, a gallery or the site list. A reference found fi
 
 From here on, a site is worth opening when it might answer one of the three lines, and each adopted card says under `In our product` which line it answers. The user's own references are studied either way, because they show taste. When one of them answers none of the three, check whether a line is wrong before you set the reference aside.
 
+## When access is limited
+
+If the user asks for offline work, skip live searches, remote fonts and requests to verify sites. If access fails, stop at the block. Keep any useful source you actually inspected, including supplied screenshots, local examples or existing product screens. Label the source and its limits, such as "still image, interaction unknown". Do not infer a live visit from a bundled card.
+
+- **Some evidence:** Keep real cards in `Adopted`. Fill `Limited access` with what was available and what was blocked. Leave `No references` empty. Use only distinct, pertinent sources even if the normal quota is out of reach.
+- **None:** Keep the three problems under `Looking for`. Fill `No references` with the reason. Do not turn invented precedents or the brief into reference cards.
+
+**Design from evidence you have.** Under `Looking for`, connect each problem to something observable in the brief or project. Identify what varies, what stays fixed, and which change matters to the visitor. Imagine two ways a person could make that judgment without reading an explanation. For example, a repair shop can show the wear to compare two parts, or show where each part fits the device. Neither is a reference. Do not count them as cards.
+
+Go to "Hand off" once the available material is exhausted. The normal search and 6 to 8 target below apply when access permits. See [concepts.md](concepts.md) for how to develop alternatives with incomplete evidence.
+
 ## Where to look
 
 Start with what the user gave you, look in the site list for at most two more, then add live sites until you have enough to choose from. Go without references only when none of these gives you anything.
