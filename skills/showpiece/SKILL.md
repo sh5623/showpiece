@@ -1,6 +1,6 @@
 ---
 name: showpiece
-description: Design or review web interfaces, landing pages and dashboards. Compare interactive HTML concepts side by side, explain the trade-offs, and wait for the user to pick or mix designs before implementation. Follow brief, scout, concepts, build and browser review. Use for visual design decisions and UI critiques. Skip routine bug fixes without a design request.
+description: Design or review web interfaces, landing pages and dashboards. Compare interactive HTML concepts side by side, explain the trade-offs, and wait for the user to pick or mix designs before implementation. Mix typography and colors in place, then replay approved interactions against the local implementation. Follow brief, scout, concepts, build and browser review. Use for visual design decisions and UI critiques. Skip routine bug fixes without a design request.
 ---
 
 # showpiece
