@@ -4,7 +4,7 @@
 
 **구현하기 전에 디자인부터 고르세요.** Claude Code나 Codex가 같은 요구사항으로 작동하는 웹 시안 두세 개를 만듭니다. 나란히 써 보고 장단점을 비교한 뒤 “B안에 A안 글꼴을 써 줘”처럼 조합할 수 있습니다.
 
-[**비교 보드 바로 열기**](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html) · [설치](#설치) · [프로젝트 사이트](https://seungho-apps.vercel.app/showpiece) · [평가 과제](evals/)
+[**비교 보드 바로 열기**](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html) · [오프라인 예제](#오프라인-예제) · [설치](#설치) · [프로젝트 사이트](https://seungho-apps.vercel.app/showpiece) · [평가 과제](evals/)
 
 [![같은 가마의 온도 변화를 실시간 차트, 기울어지는 숫자, 스크롤에 따라 바뀌는 화면으로 표현한 Conelark 시안 세 개와 각각의 장단점](docs/images/concept-board.png)](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html)
 
@@ -16,7 +16,21 @@
 2. **B**를 확대해 온도 슬라이더를 움직여 보세요. **C**에서는 화면 안을 스크롤하면 밤새 가마의 온도가 어떻게 변했는지 볼 수 있습니다.
 3. **Pick B**를 누르고 **Typography from**에서 **A**를 고른 뒤 **Copy reply**를 누르세요. B의 기울어지는 숫자는 유지하고 제목과 본문에는 A의 글꼴을 써 달라는 문장이 복사됩니다. 실제 작업에서는 이 요청을 채팅에 붙여 넣으면 에이전트가 조합한 시안을 보여 주고 확인을 기다립니다.
 
-Conelark는 가상의 제품입니다. 이 예제는 [기획서](examples/demo-job/BRIEF.md)만으로 만들었습니다. 실제 프로젝트에서는 레퍼런스를 직접 살펴보고 어떤 아이디어를 가져왔는지 기록합니다.
+Conelark는 가상의 제품입니다. 이 예제는 [기획서](examples/demo-job/BRIEF.md)만으로 만들었습니다. 실제 프로젝트에서는 직접 확인한 레퍼런스와 각 자료에서 가져온 아이디어를 기록합니다.
+
+## 오프라인 예제
+
+[**0.1.6의 새 기능**](https://github.com/sh5623/showpiece/releases/tag/v0.1.6) · 시안을 고르기 전에 데스크톱과 휴대폰에서 첫 화면을 확인합니다. 선택에 필요한 문구가 빠졌는지, SVG 글자가 너무 작거나 그림이 잘리지는 않는지, 외부 리소스를 요청하는지 점검합니다. 웹 접근이 제한되면 확인한 자료를 유지하고 부족한 부분을 기록합니다.
+
+[비교 보드 5개를 ZIP으로 내려받거나](https://github.com/sh5623/showpiece/releases/download/v0.1.6/showpiece-offline-boards.zip) 아래에서 하나씩 열어 보세요. 보드마다 HTML 파일 하나에 작동하는 시안 두 개가 들어 있습니다. 기기 기본 글꼴을 사용하므로 내려받은 뒤에는 인터넷 없이도 쓸 수 있습니다. 모든 동작은 샘플 데이터로 진행됩니다.
+
+| 비교 보드 | 직접 해 보기 | 요청 원문 |
+|---|---|---|
+| [배차 관제](https://seungho-apps.vercel.app/showpiece-assets/boards/dispatch.html) | 지연된 배송만 표시하고 M-44를 재배정한 뒤 필터를 유지한 채 취소합니다. | [배차](evals/blind/dispatch.txt) |
+| [가방 쇼핑 · 영어](https://seungho-apps.vercel.app/showpiece-assets/boards/shop.html) | 두 크기의 가격을 비교하고 5 L의 Lake 색상을 고른 뒤 Clay로 바꿉니다. | [쇼핑](evals/blind/shop.txt) |
+| [영화제 상영표](https://seungho-apps.vercel.app/showpiece-assets/boards/festival.html) | 첫 작품을 담고 상영 시간이 겹치는 다른 작품을 추가해 봅니다. | [영화제](evals/blind/festival.txt) |
+| [페리 노선 · 영어](https://seungho-apps.vercel.app/showpiece-assets/boards/transit.html) | Bikes only를 켜고 선택된 경로가 어떻게 바뀌는지 확인합니다. | [페리](evals/blind/transit.txt) |
+| [분수 학습 · 영어](https://seungho-apps.vercel.app/showpiece-assets/boards/learn.html) | 1/6에서 두 칸 더 채우고 답을 확인합니다. | [학습](evals/blind/learn.txt) |
 
 ## 설치
 

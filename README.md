@@ -4,7 +4,7 @@
 
 **Pick a design before your agent builds it.** Claude Code or Codex turns one brief into two or three working web designs. Try them side by side, compare the trade-offs, then say “B with A’s typography.”
 
-[**Open the live board**](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html) · [Install](#install) · [Project site](https://seungho-apps.vercel.app/showpiece) · [Evals](evals/)
+[**Open the live board**](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html) · [Offline examples](#offline-examples) · [Install](#install) · [Project site](https://seungho-apps.vercel.app/showpiece) · [Evals](evals/)
 
 [![Three designs for Conelark show the same kiln firing as a live chart, bending numbers and a scroll story. Each shows what you gain and give up.](docs/images/concept-board.png)](https://seungho-apps.vercel.app/showpiece-assets/demo/showpiece.html)
 
@@ -16,7 +16,21 @@
 2. Enlarge **B** and drag the heat slider. Scroll inside **C** to follow the same firing overnight.
 3. Choose **Pick B**, set **Typography from** to **A**, then **Copy reply**. The draft asks for A’s heading and body fonts while keeping B’s bending numerals. Paste it into your chat to request the mix. Your agent shows it for confirmation before building.
 
-Conelark is a fictional product. Its [brief](examples/demo-job/BRIEF.md) is the only source in this example. For your own project, showpiece looks for real references and records what it borrows.
+Conelark is a fictional product. Its [brief](examples/demo-job/BRIEF.md) is the only source in this example. For your own project, showpiece records the references it could inspect and what it borrowed from each.
+
+## Offline examples
+
+[**New in 0.1.6**](https://github.com/sh5623/showpiece/releases/tag/v0.1.6) · Preview each design at desktop and phone widths before choosing. Check for missing decision details, small SVG labels, cropped illustrations and network dependencies. When access is limited, keep the sources you could inspect and document the gaps.
+
+[Download five boards as a ZIP](https://github.com/sh5623/showpiece/releases/download/v0.1.6/showpiece-offline-boards.zip) or open one below. Each board contains two working concepts in a single HTML file. They use system fonts and run offline after download. All actions use sample data.
+
+| Board | Try this | Brief |
+|---|---|---|
+| [Dispatch · 한국어](https://seungho-apps.vercel.app/showpiece-assets/boards/dispatch.html) | Filter to late deliveries, reassign M-44 and undo it while filtered. | [Dispatch](evals/blind/dispatch.txt) |
+| [Shopping](https://seungho-apps.vercel.app/showpiece-assets/boards/shop.html) | Compare the two prices. Try 5 L in Lake, then switch to Clay. | [Shopping](evals/blind/shop.txt) |
+| [Film festival · 한국어](https://seungho-apps.vercel.app/showpiece-assets/boards/festival.html) | Save the first film, then try adding the overlapping screening. | [Film festival](evals/blind/festival.txt) |
+| [Ferry routes](https://seungho-apps.vercel.app/showpiece-assets/boards/transit.html) | Turn on Bikes only and follow the new route. | [Ferry routes](evals/blind/transit.txt) |
+| [Visual learning](https://seungho-apps.vercel.app/showpiece-assets/boards/learn.html) | Add two sixths to the starting fraction and check the result. | [Visual learning](evals/blind/learn.txt) |
 
 ## Install
 
