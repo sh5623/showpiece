@@ -28,7 +28,7 @@ Then read `BRIEF.md` and `REFERENCES.md` in the job folder. On the Extend path, 
 
 First, complete one sentence for yourself: “I am about to ___ this ___ for/to ___, with this consequence ___.” Keep the necessary facts visible beside the action in **every** proposed direction at desktop and phone sizes. A name or value inside a confirmation dialog arrives too late to inform the first click.
 
-When the choice changes a material term, put the **difference beside each option before selection**. Compare the consequences side by side rather than making people toggle back and forth to remember a number. Make an unavailable combination distinguishable from an unselected one. Keep the active summary, controls and visual in sync, including after undo.
+When the choice changes a material term, put the **difference beside each option before selection**. Compare the consequences side by side rather than making people toggle back and forth to remember a number. Make an unavailable combination distinguishable from an unselected one. Name consequential actions on the control itself. Keep the active summary, controls and visual in sync, including after undo.
 
 For each concept, start with a different way to reach that decision. What can a person tell from the arrangement, size, or position of the content before reading individual labels? When references are scarce, use the relationships under `Looking for`. If the difference disappears when you take away the color and the decorative image, change the way the content works.
 
@@ -41,6 +41,8 @@ For a product launch, distinguish what is being offered from what it depicts. Sh
 For physical products, show scale or context without hiding the construction detail that helps someone choose. Label close-ups by the part they reveal. Check that annotations still point at the right feature when the image resizes.
 
 Sketch the narrow layout independently. Preserve the meaning of the graphic, not every detail. Reframe the important subject, move key labels into readable HTML when a diagram shrinks, and keep the consequence of an action near its control.
+
+When choices depend on each other, show the relationship **before** the user runs into a conflict. For example, a shared time scale can reveal overlap. If proportional blocks squeeze short entries on a phone, separate the scale from the readable list, or mark the conflicting entries directly. Keep the same information in both layouts. Verify the shortest entry, the longest label and the last choice together, without shrinking the text to make them fit.
 
 ## Six axes
 

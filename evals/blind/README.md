@@ -36,6 +36,8 @@ Use this split to distinguish changes that fit familiar briefs from changes that
 
 Keep both the pair mean and the lower score for each task. For consistency, compare the worst concept and the number of tasks leading or tying the strongest alternative. Report action failures separately. Preserve ties, avoid comparing a standout against another condition's mean, and keep the diagnostic rounds separate from unseen tasks.
 
+Once a held-out task has informed an edit, it becomes a diagnostic task. Keep its original scores in the comparison. Label any further run separately and use a fresh control. For a timetable, check how the shortest event, the last event and an overlap read on a phone before and after saving a choice.
+
 ## Judge and check
 
 Use the [same anchored rubric](protocol.md) for every plate. Lock the rows before opening the key. Keep all four criterion scores and specific observations. Report the mean of the two totals per condition, per task. These subjective scores are for this experiment only. They do not determine a project recommendation.
