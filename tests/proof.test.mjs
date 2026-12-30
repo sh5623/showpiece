@@ -81,6 +81,7 @@ browserTest('a private proof compares the same state, flags occlusion and offscr
   await page.getByRole('button', {name:'390 px'}).click();
   await page.getByRole('button', {name:'Step 3'}).click();
   assert.match(await page.locator('img').first().getAttribute('src'), /390-0-3/);
+  await page.locator('img').first().evaluate(img => img.decode());
   assert.equal(await page.locator('img').first().evaluate(img => img.naturalWidth), 390);
   const image = join(dirname(report.file), report.runs[0].frames[0].file);
   await page.locator('#file').setInputFiles(image);
