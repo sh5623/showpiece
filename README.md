@@ -51,6 +51,8 @@ Give me the comparison board only. Stop before implementation.
 
 [Claude Code setup](skills/showpiece/references/agents/claude-code.md) · [Codex setup](skills/showpiece/references/agents/codex.md)
 
+To compare outputs under the same brief, use the [blind evaluation protocol](evals/blind/README.md). It separates first impressions from interaction checks and keeps the answer key out of the review folder.
+
 ## How it works
 
 ![The showpiece flow: Brief, Scout, Concepts, Build and Review in order, a gate before each stage, the point where you pick one concept, and a loop from Review back to Build for fixes](docs/images/flow.svg)

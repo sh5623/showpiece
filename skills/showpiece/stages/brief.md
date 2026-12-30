@@ -13,6 +13,8 @@ Turn the request into a filled `BRIEF.md` in the job folder while asking the use
 4. Check the path chosen in [SKILL.md](../SKILL.md). On Existing design, do the "Existing design" section below before your first question round. On Extend, read the "Extend path" section first.
 5. Fill every section of `BRIEF.md` you can from what you found. Only the gaps become questions.
 
+For the primary task, identify what someone must know before acting and what change should be visible after acting. Include those facts under `Screen purpose` and the relevant states under `Required states`. Use what the request already gives you.
+
 ## Ask only decisions
 
 - Ask in the user's language. Keep the `BRIEF.md` headings in English, because the gate finds sections by heading. The text under them may be in the user's language.

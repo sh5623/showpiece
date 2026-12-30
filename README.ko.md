@@ -51,6 +51,8 @@ showpiece로 동네 도예 공방 예약 페이지를 디자인해 줘.
 
 [Claude Code 설정](skills/showpiece/references/agents/claude-code.md) · [Codex 설정](skills/showpiece/references/agents/codex.md)
 
+같은 요청으로 만든 시안을 비교하려면 [블라인드 평가 방법](evals/blind/README.md)을 참고하세요. 평가자는 어떤 스킬로 만들었는지 모른 채 첫 화면을 채점하고, 조작은 별도로 검사합니다.
+
 ## 흐름
 
 ![showpiece 의 흐름: Brief, Scout, Concepts, Build, Review 다섯 단계가 차례로 있고, 단계마다 앞에 관문이 있으며, 사용자가 시안 하나를 고르는 지점과 고치기 위해 Review 에서 Build 로 돌아가는 화살표가 있다](docs/images/flow.svg)

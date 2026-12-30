@@ -23,6 +23,18 @@ Then read `BRIEF.md` and `REFERENCES.md` in the job folder. On the Extend path, 
 - **The signature move works.** In its minimal form, one interaction or one scroll section really runs. The rest may be still. For heavy types such as 3D or an image sequence, show a simplified approximation, say on the page that it is one, and list what the final version needs under `implementationRisk` in its `concept.json`.
 - **Each concept states** at least two starting references from `REFERENCES.md`, never shared with another concept; the principles it borrows from them; what it invents that no reference has; one signature move and its type; a font pairing; the three color roles; a motion level. Take one idea from each reference, never the reference whole.
 
+## Design the decision
+
+For each concept, start with a different way to help the visitor decide. Identify the next action and the facts someone needs **before** taking it. Compose those facts and controls as one group at desktop and phone sizes.
+
+For a task with repeated choices, design the working area first. Cover the global header and any artwork. Can a first-time visitor tell what the choices apply to, including the current date or scope, from that area alone? If a fact is missing, put it in the group heading or beside the options. Show a unit price with the offer. Reserve the total in the confirmation area for an actual selection, and distinguish empty, selected and committed states.
+
+Make the signature move earn its space. A visual that looks like a control should work as one. If a diagram repeats choices, show the same available, unavailable and selected states in both places, or simplify it to an unmistakable readout. A picture of the subject should reveal something the visitor can use.
+
+For a product launch, distinguish what is being offered from what it depicts. Show the product itself in use in at least one direction when the brief allows. Let a sample demonstrate the real format or interaction and a specific, verifiable detail. In every direction, make the offer clear before asking for commitment. Keep the decision terms and action together. If art breaks the frame, let it cross empty space without obscuring letters or controls.
+
+Sketch the narrow layout independently. Preserve the meaning of the graphic, not every detail. Reframe the important subject, move key labels into readable HTML when a diagram shrinks, and keep the consequence of an action near its control.
+
 ## Six axes
 
 Two concepts count as different only when they differ on most of these six axes. Describe each concept's value on each axis in a few words in its `concept.json`.
@@ -107,6 +119,22 @@ The [type atlas](../library/type-atlas.json) lists free fonts by mood. Each entr
 
    The check reads `fixedAxes` from `direction.json` when the job folder has one. To give them on the command line instead, add `--fixed typeVoice,colorAnchor`.
 
+## Inspect the first view
+
+Before judging the concepts, inspect each at its actual desktop and phone sizes. Use the requested viewports or the board defaults (1440×900 and 390×844). A scaled board thumbnail can hide clipped details and unreadable labels.
+
+For your own local concepts, use this command when Playwright is available:
+
+```
+node "<skill dir>/scripts/preview.mjs" "<job dir>"
+```
+
+Open the first-view captures in `captures/concepts/<id>/`. The JSON lists script errors, possible SVG cropping and labels rendered below 12 CSS pixels after scaling. Treat these as inspection cues. Preserve intentional bleeds, but repair clipped subjects and illegible information. Exit 0 means captures were made. On exit 3 (no browser) or 4 (render problem), inspect another way if possible and name any gaps. Check interaction separately.
+
+1. Without scrolling or interacting, find the action and the facts needed to choose. Check the initial state, then try a change and its reversal. If the graphic contradicts the control or a key decision depends on guessing, revise the concept before comparing it. If the same illustration fits a neighboring service unchanged, replace it with evidence of this specific offering or give that space back to the task.
+2. On the phone, check the subject's edges, legibility of text inside graphics, and whether a visitor can see what just changed. Leave room for deliberate scrolling when the page calls for it.
+3. If you cannot render the page, disclose that gap. Base the comparison only on what you could check.
+
 ## Scan for common patterns
 
 Before the user sees the board, run the pattern scan once on each concept folder. Scan `concepts/<id>/`, never `concepts/` itself, which also holds the generated board:
@@ -131,7 +159,7 @@ Do this after the scan and before the user sees anything. The distance rule made
    | Field | What to write |
    |---|---|
    | `criteria.purpose` | Which concept best serves `Screen purpose` in `BRIEF.md`. |
-   | `criteria.hierarchy` | Which concept makes it clearest what to look at first and what to do. |
+   | `criteria.hierarchy` | Which concept makes the next action and the information needed to take it clearest. Cite a visible difference on the phone as well as the desktop when both were checked. |
    | `criteria.brand` | Which concept could least be mistaken for another product's page. |
    | `criteria.buildRisk` | Which concept carries the least risk in the build, read from each `implementationRisk`. |
    | `lead` | In each of the four: the id of the concept that leads, a list of ids such as `["a", "c"]` when they are level, or `null` when concepts cannot answer the question. |
